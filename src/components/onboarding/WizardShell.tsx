@@ -25,7 +25,7 @@ export function WizardShell({ steps, current, children, voluntary }: WizardShell
             const left = steps.length - 1 - current
             if (left > 1) {
               return (
-                <span className="font-mono text-sm text-ll-warm-gray">
+                <span className="font-mono text-sm text-ll-ink">
                   {`Step ${current + 1} of ${steps.length}`}
                 </span>
               )
@@ -55,7 +55,7 @@ export function WizardShell({ steps, current, children, voluntary }: WizardShell
                     'grid h-7 w-7 shrink-0 place-items-center rounded-full font-mono text-xs font-bold border-1.5',
                     done && 'bg-ll-brand-sage-ink text-white border-ll-brand-sage-ink',
                     active && 'bg-ll-paper text-ll-sage-deep border-ll-sage',
-                    !done && !active && 'bg-ll-sand text-ll-warm-gray border-ll-sand',
+                    !done && !active && 'bg-ll-sand text-ll-ink border-ll-sand',
                   )}
                 >
                   {done ? (

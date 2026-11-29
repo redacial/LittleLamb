@@ -49,7 +49,7 @@ export function AdminAnalyticsPage() {
             className="mb-4 rounded-ll-card border-1.5 border-ll-terra-deep bg-ll-terra-light p-4 text-ll-ink"
           >
             <p className="font-medium">These numbers are incomplete.</p>
-            <p className="mt-1 text-sm text-ll-warm-gray">
+            <p className="mt-1 text-sm text-ll-ink">
               The platform now has more records than a single page can load, so every figure
               below is calculated from a recent subset and understates the true total. Treat
               them as indicative until reporting reads the full dataset.

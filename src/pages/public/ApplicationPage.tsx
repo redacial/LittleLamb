@@ -151,7 +151,7 @@ export function ApplicationPage() {
             <h1 className="mt-3 font-display text-display-lg leading-[0.95] text-ll-ink">
               {isFamily ? 'Find a sitter you trust' : 'Join the sitter board'}
             </h1>
-            <p className="mt-4 max-w-md text-body-md text-ll-warm-gray">
+            <p className="mt-4 max-w-md text-body-md text-ll-ink">
               {isFamily
                 ? 'Make your account here. Next, a short setup tells sitters about your family.'
                 : 'Make your free account here. Next, a short setup builds the profile families see.'}
@@ -192,7 +192,7 @@ export function ApplicationPage() {
                 ? ['First two bookings free', 'Browse local sitter profiles', 'No commitment to join']
                 : ['Always free for sitters', 'Set your own hours', 'Keep what you earn']
               ).map((line) => (
-                <li key={line} className="flex gap-2.5 text-sm text-ll-warm-gray">
+                <li key={line} className="flex gap-2.5 text-sm text-ll-ink">
                   <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-ll-sage-deep" />
                   <span>{line}</span>
                 </li>
@@ -277,7 +277,7 @@ export function ApplicationPage() {
                   onChange={(e) => setAgreedToTerms(e.target.checked)}
                   className="mt-0.5 h-5 w-5 shrink-0 rounded accent-ll-sage-deep"
                 />
-                <span className="text-sm text-ll-warm-gray">
+                <span className="text-sm text-ll-ink">
                   {isFamily
                     ? 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing, interviewing, and hiring my own sitter. '
                     : 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing which families I work with. '}
@@ -300,7 +300,7 @@ export function ApplicationPage() {
               </Button>
             </form>
 
-            <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-warm-gray">
+            <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-ink">
               <span className="h-px flex-1 bg-ll-ink/10" />
               or
               <span className="h-px flex-1 bg-ll-ink/10" />
@@ -308,7 +308,7 @@ export function ApplicationPage() {
 
             <GoogleButton onClick={handleGoogle} loading={busy} label="Continue with Google" />
 
-            <p className="mt-6 text-center text-sm text-ll-warm-gray">
+            <p className="mt-6 text-center text-sm text-ll-ink">
               Next up: a few quick setup steps, then you’re in.
             </p>
           </div>

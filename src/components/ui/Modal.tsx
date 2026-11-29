@@ -151,7 +151,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
               aria-label="Close"
               className={cn(
                 'absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full',
-                'text-xl leading-none text-ll-warm-gray transition-colors',
+                'text-xl leading-none text-ll-ink transition-colors',
                 'hover:bg-ll-sand hover:text-ll-ink',
                 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ll-sage',
               )}

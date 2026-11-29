@@ -50,7 +50,7 @@ export function NannyProfilePage() {
   const { nanny, loading } = useNanny(id)
   const canBook = profile?.role === 'family'
 
-  if (loading) return <PageBody><p className="text-ll-warm-gray">Loading…</p></PageBody>
+  if (loading) return <PageBody><p className="text-ll-ink">Loading…</p></PageBody>
   if (!nanny) return <PageBody><p>Profile not found.</p></PageBody>
 
   // The pane owns the name + experience + Book CTA (so the embedded directory version has them),
@@ -116,7 +116,7 @@ export function NannyProfilePane({ nanny, canBook }: { nanny: DirectoryNanny; ca
             <Avatar name={nanny.fullName} src={nanny.photoURL} size="lg" />
             <div className="min-w-0">
               <h2 className="font-display text-display-md leading-none text-ll-ink">{nanny.fullName}</h2>
-              {experienceText && <p className="mt-1 text-sm text-ll-warm-gray">{experienceText} of experience</p>}
+              {experienceText && <p className="mt-1 text-sm text-ll-ink">{experienceText} of experience</p>}
               {funFact && <p className="mt-1 text-sm font-medium text-ll-ink line-clamp-1">{funFact}</p>}
               {/* Compliant chips — "Santa Barbara local" + self-reported credentials. NEVER a
                   "background checked" claim (D77: Little Lamb verifies nothing). */}
@@ -154,7 +154,7 @@ export function NannyProfilePane({ nanny, canBook }: { nanny: DirectoryNanny; ca
             {nanny.introVideoURL ? (
               <IntroVideo src={nanny.introVideoURL} name={nanny.fullName} className="w-full" />
             ) : (
-              <div className="grid h-full min-h-[8rem] place-items-center rounded-ll-input border-1.5 border-dashed border-ll-sand text-sm text-ll-warm-gray">
+              <div className="grid h-full min-h-[8rem] place-items-center rounded-ll-input border-1.5 border-dashed border-ll-sand text-sm text-ll-ink">
                 No intro video yet
               </div>
             )}
@@ -206,7 +206,7 @@ export function NannyProfilePane({ nanny, canBook }: { nanny: DirectoryNanny; ca
             stance exactly (D77): Little Lamb does not verify credentials; families ask for proof. */}
         <div className="border-t-1.5 border-ll-sand pt-4">
           <CardLabel>Credentials</CardLabel>
-          <p className="mt-1 text-sm text-ll-warm-gray">
+          <p className="mt-1 text-sm text-ll-ink">
             Little Lamb does not verify credentials. We recommend asking sitters for proof.
           </p>
           <div className="mt-2 flex flex-wrap gap-1.5">
@@ -214,7 +214,7 @@ export function NannyProfilePane({ nanny, canBook }: { nanny: DirectoryNanny; ca
               <Badge key={b} label={badgeLabel(b)} type={badgeType(b)} size="sm" />
             ))}
             {allBadges.length === 0 && (
-              <span className="text-sm text-ll-warm-gray">None listed yet.</span>
+              <span className="text-sm text-ll-ink">None listed yet.</span>
             )}
           </div>
           {nanny.rateRange && <RateDisclaimer className="mt-3" />}

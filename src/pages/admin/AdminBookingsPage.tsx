@@ -71,7 +71,7 @@ export function AdminBookingsPage() {
         </div>
 
         {filtered.length === 0 ? (
-          <Card surface="paper"><p className="text-sm text-ll-warm-gray">No bookings match.</p></Card>
+          <Card surface="paper"><p className="text-sm text-ll-ink">No bookings match.</p></Card>
         ) : (
           <div className="space-y-3">
             {filtered.map((b) => (
@@ -85,7 +85,7 @@ export function AdminBookingsPage() {
                     </p>
                     <StatusPill status={b.status} tone={b.status === 'confirmed' ? 'confirmed' : b.status === 'cancelled' ? 'cancelled' : 'pending'} />
                   </div>
-                  <p className="text-sm text-ll-warm-gray">{formatDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)} · {b.address}</p>
+                  <p className="text-sm text-ll-ink">{formatDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)} · {b.address}</p>
                   {/* Late-cancel full pay owed to the nanny. Recorded when a family cancels inside
                       the 24h window; the platform doesn't charge it, so admin settles or waives it
                       off-platform. */}
@@ -93,7 +93,7 @@ export function AdminBookingsPage() {
                     <p className="mt-1 text-sm font-semibold text-ll-ink">
                       Late cancel · {money(b.lateCancelFeeCents / 100)} full pay due to{' '}
                       {b.nannyName ?? 'the nanny'}
-                      {b.lateCancelWaived && <span className="ml-1 font-normal text-ll-warm-gray">(waived)</span>}
+                      {b.lateCancelWaived && <span className="ml-1 font-normal text-ll-ink">(waived)</span>}
                     </p>
                   )}
                 </div>
@@ -186,7 +186,7 @@ function CreateBookingModal({
   return (
     <Modal open={open} onClose={onClose} title="Create a booking">
       <div className="space-y-4">
-        <p className="text-sm text-ll-warm-gray">
+        <p className="text-sm text-ll-ink">
           Full override, no availability check. Confirm details with both parties first; the
           booking is created as confirmed and appears in both records immediately.
         </p>
@@ -215,7 +215,7 @@ function CreateBookingModal({
 /** Family-to-nanny relationship arrow — inline SVG (no glyph dashes/arrows in UI copy). */
 function Arrow() {
   return (
-    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-ll-warm-gray" fill="none" stroke="currentColor" strokeWidth="2" aria-label="to">
+    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5 shrink-0 text-ll-ink" fill="none" stroke="currentColor" strokeWidth="2" aria-label="to">
       <path d="M3 8h9M8.5 4.5 12 8l-3.5 3.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   )

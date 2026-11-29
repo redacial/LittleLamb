@@ -26,7 +26,7 @@ These are the canonical token names. Use these exact names in Tailwind and CSS c
 |-------|-----|------|
 | `ll-cream` | `#F5F0E8` | Page background, illustration background |
 | `ll-cream-dark` | `#EDE6D8` | Card surfaces, input backgrounds |
-| `ll-warm-gray` | `#6B5E4E` | Body text, secondary text |
+| `ll-warm-gray` | `#6B5E4E` | Input placeholders and decorative strokes only. **Not for text** (D81): body, secondary, hint and description text all use `ll-ink`. |
 | `ll-ink` | `#2C2416` | Headlines, primary text |
 
 ### Sage — Primary Brand Color

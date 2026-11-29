@@ -47,7 +47,7 @@ export class ErrorBoundary extends Component<Props, State> {
       <div role="alert" className="min-h-screen bg-ll-cream flex items-center justify-center px-6 py-12">
         <div className="w-full max-w-md rounded-ll-card border-1.5 border-ll-sage-light bg-ll-cream-dark p-8 text-center">
           <h1 className="font-display text-display-md text-ll-ink">Something went wrong</h1>
-          <p className="mt-3 text-ll-warm-gray">
+          <p className="mt-3 text-ll-ink">
             Sorry — this page ran into a problem. Nothing you&rsquo;ve already saved is
             affected. Try again, and if it keeps happening please let us know.
           </p>
@@ -61,7 +61,7 @@ export class ErrorBoundary extends Component<Props, State> {
             </Button>
           </div>
 
-          <p className="mt-6 font-mono text-mono-sm text-ll-warm-gray">
+          <p className="mt-6 font-mono text-mono-sm text-ll-ink">
             hello@littlelambnannies.com
           </p>
         </div>

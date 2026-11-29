@@ -34,7 +34,7 @@ export function AppLayout() {
         <Avatar name={profile.fullName} size="sm" />
         <div className="min-w-0">
           <p className="truncate text-sm font-medium text-ll-ink">{profile.fullName}</p>
-          <p className="text-xs capitalize text-ll-warm-gray">{profile.role}</p>
+          <p className="text-xs capitalize text-ll-ink">{profile.role}</p>
         </div>
       </div>
       <nav className="flex-1 space-y-1 px-3">
@@ -49,7 +49,7 @@ export function AppLayout() {
                 'flex items-center gap-3 rounded-ll-input px-3 py-2.5 text-label font-medium transition-colors',
                 isActive
                   ? 'bg-ll-note-sage text-ll-sage-deep'
-                  : 'text-ll-warm-gray hover:bg-ll-sand hover:text-ll-ink',
+                  : 'text-ll-ink hover:bg-ll-sand hover:text-ll-ink',
               )
             }
           >
@@ -61,7 +61,7 @@ export function AppLayout() {
       <div className="border-t-1.5 border-ll-sand p-3">
         <button
           onClick={() => signOut()}
-          className="flex w-full items-center gap-3 rounded-ll-input px-3 py-2.5 text-label font-medium text-ll-warm-gray hover:bg-ll-sand hover:text-ll-ink"
+          className="flex w-full items-center gap-3 rounded-ll-input px-3 py-2.5 text-label font-medium text-ll-ink hover:bg-ll-sand hover:text-ll-ink"
         >
           <Icon name="settings" />
           Log out
@@ -137,7 +137,7 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
     <div className="flex flex-wrap items-end justify-between gap-4 border-b-1.5 border-ll-sand px-6 py-6 sm:px-8">
       <div>
         <h1 className="text-display-lg leading-none">{title}</h1>
-        {subtitle && <p className="mt-1 text-ll-warm-gray">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-ll-ink">{subtitle}</p>}
       </div>
       {action}
     </div>

@@ -47,9 +47,9 @@ interface StatusPillProps {
 const tones: Record<string, string> = {
   confirmed: 'bg-ll-sage-light text-ll-sage-deep',
   pending: 'bg-ll-terra-soft text-ll-ink',
-  cancelled: 'bg-ll-cream-dark text-ll-warm-gray',
+  cancelled: 'bg-ll-cream-dark text-ll-ink',
   open: 'bg-ll-peri-light text-ll-peri-ink',
-  neutral: 'bg-ll-cream-dark text-ll-warm-gray',
+  neutral: 'bg-ll-cream-dark text-ll-ink',
 }
 
 export function StatusPill({ status, tone = 'neutral' }: StatusPillProps) {

@@ -324,7 +324,7 @@ export function FamilyCalendarPage() {
                 />
                 <span className="text-sm text-ll-ink">
                   Make this recurring
-                  <span className="block text-ll-warm-gray">
+                  <span className="block text-ll-ink">
                     Hold this same time every week with this nanny.
                   </span>
                 </span>
@@ -386,10 +386,10 @@ export function FamilyCalendarPage() {
               <span className="trust-chip">
                 <ShieldIcon /> Santa Barbara sitter
               </span>
-              <p className="text-sm text-ll-warm-gray">
+              <p className="text-sm text-ll-ink">
                 {formatDate(viewBooking.date)} · {formatTimeRange(viewBooking.startTime, viewBooking.endTime)}
               </p>
-              <p className="text-sm text-ll-warm-gray">{viewBooking.address}</p>
+              <p className="text-sm text-ll-ink">{viewBooking.address}</p>
               {viewBooking.notes && (
                 <p className="rounded-ll-input bg-ll-sand px-3 py-2 text-sm text-ll-ink">
                   {viewBooking.notes}
@@ -440,7 +440,7 @@ function ViewToggle({ view, onChange }: { view: 'week' | 'month'; onChange: (v: 
           className={cn(
             'rounded-full px-3 py-1 text-label font-medium capitalize transition-colors',
             'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ll-sage',
-            view === v ? 'bg-ll-sage text-ll-sage-deep' : 'text-ll-warm-gray hover:text-ll-ink',
+            view === v ? 'bg-ll-sage text-ll-sage-deep' : 'text-ll-ink hover:text-ll-ink',
           )}
         >
           {v}

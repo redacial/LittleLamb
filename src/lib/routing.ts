@@ -16,9 +16,12 @@ export function homeRouteFor(profile: UserDoc | null): string {
     return profile.role === 'nanny' ? '/nanny/declined' : '/family/declined'
   }
 
-  // Not yet approved by an admin -> role-specific holding page.
+  // Not approved. Families self-activate (D77) and the rules reject creating an unapproved
+  // account, so a not-approved family is legacy/anomalous: there is no family holding page any
+  // more (deleted 2026-11-28); they get "Account closed", whose contact path + admin reinstate
+  // is the way back. Nannies still have their holding page.
   if (!profile.approved) {
-    return profile.role === 'nanny' ? '/nanny/pending' : '/family/pending'
+    return profile.role === 'nanny' ? '/nanny/pending' : '/family/declined'
   }
 
   // Approved but onboarding wizard not finished -> wizard (blocks dashboard).

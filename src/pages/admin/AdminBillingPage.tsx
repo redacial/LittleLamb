@@ -48,7 +48,7 @@ function InvoiceRow({ inv }: { inv: Invoice }) {
     >
       <div className="min-w-0">
         <p className="font-semibold text-ll-ink">{inv.familyName}</p>
-        <p className="text-sm text-ll-warm-gray">
+        <p className="text-sm text-ll-ink">
           <span className="font-mono">{inv.periodStart}</span> —{' '}
           <span className="font-mono">{inv.periodEnd}</span>
         </p>
@@ -57,7 +57,7 @@ function InvoiceRow({ inv }: { inv: Invoice }) {
         <span
           className={
             inv.dryRun
-              ? 'font-mono text-lg text-ll-warm-gray line-through'
+              ? 'font-mono text-lg text-ll-ink line-through'
               : 'font-mono text-lg font-medium text-ll-ink'
           }
         >
@@ -158,7 +158,7 @@ export function AdminBillingPage() {
                             <p className="text-sm">
                               <span className="font-semibold text-ll-ink">{a.familyName ?? a.familyId}</span>
                               {typeof a.amountCents === 'number' && (
-                                <span className="text-ll-warm-gray"> — {money(a.amountCents / 100)}</span>
+                                <span className="text-ll-ink"> — {money(a.amountCents / 100)}</span>
                               )}
                             </p>
                             <Button size="sm" variant="secondary">Retry payment</Button>
@@ -174,7 +174,7 @@ export function AdminBillingPage() {
               return (
                 <div className="space-y-3">
                   {families.filter((f) => f.approved).length === 0 ? (
-                    <Card surface="butter"><p className="text-sm text-ll-warm-gray">No active families yet.</p></Card>
+                    <Card surface="butter"><p className="text-sm text-ll-ink">No active families yet.</p></Card>
                   ) : (
                     families
                       .filter((f) => f.approved)
@@ -182,7 +182,7 @@ export function AdminBillingPage() {
                         <Card key={f.uid} surface="paper" inset={false} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                           <div className="min-w-0">
                             <p className="font-semibold text-ll-ink">{f.fullName}</p>
-                            <p className="text-sm text-ll-warm-gray">Subscription <span className="font-mono">{money(SUBSCRIPTION)}</span>/qtr</p>
+                            <p className="text-sm text-ll-ink">Subscription <span className="font-mono">{money(SUBSCRIPTION)}</span>/qtr</p>
                           </div>
                           <div className="flex gap-2">
                             <Button size="sm" variant="secondary">Trigger invoice</Button>
@@ -203,7 +203,7 @@ export function AdminBillingPage() {
                   ) : invoices.length === 0 ? (
                     <Card surface="butter">
                       <CardLabel>Invoice history</CardLabel>
-                      <p className="text-sm text-ll-warm-gray">
+                      <p className="text-sm text-ll-ink">
                         No invoices yet. They appear here as billing cycles close.
                       </p>
                     </Card>
@@ -239,12 +239,12 @@ export function AdminBillingPage() {
                 <Card surface="sage-note">
                   <CardLabel>Donation tracker</CardLabel>
                   <p className="mt-1 font-mono text-3xl font-medium leading-tight text-ll-ink">{money(donation)}</p>
-                  <p className="mt-1 text-sm text-ll-warm-gray">Auto-calculated as 10% of gross revenue.</p>
+                  <p className="mt-1 text-sm text-ll-ink">Auto-calculated as 10% of gross revenue.</p>
                   <Button className="mt-3" size="sm">Mark as donated</Button>
                 </Card>
                 <Card surface="paper">
                   <CardLabel>Donation history</CardLabel>
-                  <p className="text-sm text-ll-warm-gray">Date, amount, and quarter for every past donation. Included in the Excel export.</p>
+                  <p className="text-sm text-ll-ink">Date, amount, and quarter for every past donation. Included in the Excel export.</p>
                 </Card>
               </div>
             )

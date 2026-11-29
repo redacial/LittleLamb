@@ -211,7 +211,7 @@ export function FamilySetupWizard() {
     return (
       <WizardShell steps={STEPS} current={STEPS.length - 1}>
         <h1 className="text-display-md">You’re all set — welcome to Little Lamb</h1>
-        <p className="mt-3 text-ll-warm-gray">Your family profile is complete.</p>
+        <p className="mt-3 text-ll-ink">Your family profile is complete.</p>
         <Button className="mt-6" onClick={() => navigate('/family', { replace: true })}>
           Go to your dashboard
         </Button>
@@ -254,7 +254,7 @@ export function FamilySetupWizard() {
                     <Input placeholder="Name" value={c.name} onChange={(e) => updateChild(i, { name: e.target.value })} />
                     <div>
                       <Input type="date" value={c.birthday ?? ''} onChange={(e) => updateChild(i, { birthday: e.target.value })} />
-                      {age && <p className="mt-1 text-xs text-ll-warm-gray">{age} old</p>}
+                      {age && <p className="mt-1 text-xs text-ll-ink">{age} old</p>}
                     </div>
                   </div>
                   <Input placeholder="Interests & anything else (optional)" value={c.interests ?? ''} onChange={(e) => updateChild(i, { interests: e.target.value })} />
@@ -290,13 +290,13 @@ export function FamilySetupWizard() {
           transition={stepTransition}
         >
           <h1 className="text-display-md">How can we reach you?</h1>
-          <p className="text-sm font-semibold text-ll-warm-gray">Primary contact</p>
+          <p className="text-sm font-semibold text-ll-ink">Primary contact</p>
           <Input label="Primary email" value={profile?.email ?? ''} disabled />
           <Input label="Phone number" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
           <Input label="Spouse / co-parent name" hint="Optional" value={coParentName} onChange={(e) => setCoParentName(e.target.value)} />
           <Input label="Spouse / co-parent email" hint="Optional" type="email" value={coParentEmail} onChange={(e) => setCoParentEmail(e.target.value)} />
-          <p className="pt-2 text-sm font-semibold text-ll-warm-gray">Emergency contact</p>
-          <p className="text-sm text-ll-warm-gray">Someone we can reach if we can’t reach you.</p>
+          <p className="pt-2 text-sm font-semibold text-ll-ink">Emergency contact</p>
+          <p className="text-sm text-ll-ink">Someone we can reach if we can’t reach you.</p>
           <Input label="Name" hint="Optional" value={emergencyContactName} onChange={(e) => setEmergencyContactName(e.target.value)} />
           <Input label="Phone" hint="Optional" type="tel" value={emergencyContactPhone} onChange={(e) => setEmergencyContactPhone(e.target.value)} />
           {error && <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>}
@@ -318,7 +318,7 @@ export function FamilySetupWizard() {
         >
           <h1 className="text-display-md">{stripeEnabled ? 'Add a payment card' : 'You’re almost there'}</h1>
           {stripeEnabled && (
-            <p className="text-ll-warm-gray">
+            <p className="text-ll-ink">
               Your card is stored securely for your subscription — your first two bookings are free,
               then it’s $150/year. You won’t be charged today.
             </p>

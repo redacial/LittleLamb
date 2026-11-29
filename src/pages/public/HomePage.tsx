@@ -174,7 +174,7 @@ function TwoKindsOfCare() {
           <StickyNote tone="butter" rotate={-1.5} as="article" className="md:mt-6">
             <p className="font-display text-2xl leading-none text-ll-brand-terra-ink">Last-minute care</p>
             <h3 className="mt-2 font-display text-[2.6rem] leading-[0.95]">When plans fall apart</h3>
-            <p className="mt-4 leading-relaxed text-ll-warm-gray">
+            <p className="mt-4 leading-relaxed text-ll-ink">
               A sick day, a cancelled sitter, a meeting that runs late. Post a same-day or next-day
               request and it goes to local sitters at once. The first one who is free can claim it,
               and you’ll know you’re covered.
@@ -193,7 +193,7 @@ function TwoKindsOfCare() {
           <StickyNote tone="sage" rotate={1.5} as="article">
             <p className="font-display text-2xl leading-none text-ll-brand-sage-ink">Ongoing care</p>
             <h3 className="mt-2 font-display text-[2.6rem] leading-[0.95]">When you want a familiar face</h3>
-            <p className="mt-4 leading-relaxed text-ll-warm-gray">
+            <p className="mt-4 leading-relaxed text-ll-ink">
               After-school pickups, a standing date night, a regular weekday. Get to know sitters
               through their profiles and intro videos, book inside the hours they’ve set, and make
               it repeat every week.
@@ -250,7 +250,7 @@ function HowItWorks() {
         <SectionTitle kicker="how it works" center>
           Three small steps
         </SectionTitle>
-        <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-ll-warm-gray">
+        <p className="mx-auto mt-3 max-w-xl text-center text-lg leading-relaxed text-ll-ink">
           Little Lamb is a local board that helps you find each other — you choose, interview, and
           hire your own sitter.
         </p>
@@ -259,7 +259,7 @@ function HowItWorks() {
             <StickyNote key={s.n} as="li" tone={s.tone} rotate={s.rotate}>
               <span className="font-display text-6xl leading-none text-ll-brand-terra-ink">{s.n}</span>
               <h3 className="mt-2 font-display text-[2rem] leading-none text-ll-ink">{s.title}</h3>
-              <p className="mt-3 leading-relaxed text-ll-warm-gray">{s.body}</p>
+              <p className="mt-3 leading-relaxed text-ll-ink">{s.body}</p>
             </StickyNote>
           ))}
         </ol>
@@ -293,7 +293,7 @@ function ForSitters() {
           <SectionTitle kicker="for sitters">
             Steady families, on <DrawnUnderline tone="sage">your</DrawnUnderline> schedule
           </SectionTitle>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-ll-warm-gray">
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-ll-ink">
             Love caring for kids? Anyone in the Santa Barbara area can join. Build a profile, set
             your hours, and let local families find and book you — the work fits around your life.
           </p>
@@ -316,7 +316,7 @@ function WhoWeAre() {
         <SectionTitle kicker="who we are" center>
           Started at Westmont, rooted in Santa Barbara
         </SectionTitle>
-        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ll-warm-gray">
+        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-ll-ink">
           Little Lamb was founded by Lucy Behringer, a Westmont senior, as a simpler alternative to
           the group chats families and sitters juggle to find each other. We built a local board so
           finding someone for your kids doesn’t depend on who you happen to know.
@@ -339,14 +339,14 @@ function BottomCTA() {
           <h2 className="font-display text-[clamp(2.6rem,6vw,3.6rem)] leading-[0.95] text-ll-ink">
             It takes a village. Find yours.
           </h2>
-          <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-ll-warm-gray">
+          <p className="mx-auto mt-4 max-w-md text-lg leading-relaxed text-ll-ink">
             Join Little Lamb and find a local sitter you can book tonight or every week. Your first
             two bookings are free.
           </p>
           <div className="mt-8">
             <PrimaryButton to="/apply">Get started</PrimaryButton>
           </div>
-          <p className="mt-5 text-sm text-ll-warm-gray">
+          <p className="mt-5 text-sm text-ll-ink">
             Already have an account?{' '}
             <Link
               to="/login"

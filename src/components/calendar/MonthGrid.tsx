@@ -116,7 +116,7 @@ export function MonthGrid({
     <div className="overflow-hidden rounded-ll-card bg-ll-paper shadow-soft border-1.5 border-ll-sand">
       <div className="grid grid-cols-7 border-b border-ll-sand bg-ll-sand">
         {WEEKDAYS.map((d) => (
-          <div key={d} className="px-2 py-2 text-center text-mono-sm font-medium uppercase tracking-wide font-mono text-ll-warm-gray">
+          <div key={d} className="px-2 py-2 text-center text-mono-sm font-medium uppercase tracking-wide font-mono text-ll-ink">
             {d}
           </div>
         ))}
@@ -157,7 +157,7 @@ export function MonthGrid({
                 // Muted and non-interactive rather than merely inert — a dead control that
                 // still looks live is the worse experience.
                 isPast
-                  ? 'cursor-not-allowed bg-ll-sand/50 text-ll-warm-gray/60'
+                  ? 'cursor-not-allowed bg-ll-sand/50 text-ll-ink'
                   : selected
                     ? 'bg-ll-sage-light'
                     : 'hover:bg-ll-sage-light/60',
@@ -199,7 +199,7 @@ export function MonthGrid({
                     </span>
                   )
                 })}
-                {dayBookings.length > 2 && <span className="px-1 text-[0.7rem] text-ll-warm-gray">+{dayBookings.length - 2}</span>}
+                {dayBookings.length > 2 && <span className="px-1 text-[0.7rem] text-ll-ink">+{dayBookings.length - 2}</span>}
               </div>
             </button>
           )
@@ -210,7 +210,7 @@ export function MonthGrid({
         above, so the legend teaches the non-colour cue rather than being colour-only itself
         (it was three identical dots distinguished purely by hue).
       */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ll-sand bg-ll-sand/50 px-3 py-2 font-mono text-mono-sm text-ll-warm-gray">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ll-sand bg-ll-sand/50 px-3 py-2 font-mono text-mono-sm text-ll-ink">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="grid h-3.5 w-3.5 place-items-center rounded-full bg-confirmed text-[0.6rem] leading-none text-ll-ink">
             {STATUS_MARK.confirmed.glyph}

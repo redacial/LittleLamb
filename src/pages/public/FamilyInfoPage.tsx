@@ -88,7 +88,7 @@ function Hero() {
             <br />
             for your family.
           </h1>
-          <p className={cn('mt-6 max-w-md text-body-lg text-ll-warm-gray', rise)} style={delay(2)}>
+          <p className={cn('mt-6 max-w-md text-body-lg text-ll-ink', rise)} style={delay(2)}>
             Finding a sitter shouldn’t mean digging through group chats. Little Lamb is a local
             board where you post what you need, browse sitter profiles, and book directly — you
             choose, interview, and hire your own sitter. Here is exactly how it works.
@@ -104,7 +104,7 @@ function Hero() {
             </Link>
           </div>
 
-          <p className={cn('mt-4 text-sm text-ll-warm-gray', rise)} style={delay(4)}>
+          <p className={cn('mt-4 text-sm text-ll-ink', rise)} style={delay(4)}>
             Your first two bookings are free. Browse anytime, no commitment.
           </p>
         </div>
@@ -171,7 +171,7 @@ function HowItWorks() {
           Three steps to{' '}
           <DrawnUnderline tone="sage">your</DrawnUnderline> sitter
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-center text-body-md text-ll-warm-gray">
+        <p className="mx-auto mt-3 max-w-xl text-center text-body-md text-ll-ink">
           Little Lamb is a local board that connects you with sitters. You choose, interview, and
           hire — we keep the finding simple.
         </p>
@@ -241,7 +241,7 @@ function Included() {
             </ul>
           </StickyNote>
         </div>
-        <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-ll-warm-gray">
+        <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-ll-ink">
           We make the part that is hard to do alone — finding local sitters — simple. You stay in
           charge of who you hire, and wages stay direct between you and your sitter.
         </p>

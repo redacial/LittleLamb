@@ -16,7 +16,7 @@ interface Props {
 
 export function RateDisclaimer({ className, variant = 'full' }: Props) {
   return (
-    <p className={cn('flex gap-1.5 text-sm text-ll-warm-gray', className)}>
+    <p className={cn('flex gap-1.5 text-sm text-ll-ink', className)}>
       <InfoIcon />
       <span>
         {variant === 'short' ? (

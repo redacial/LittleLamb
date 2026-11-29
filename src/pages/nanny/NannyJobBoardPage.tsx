@@ -52,7 +52,7 @@ export function NannyJobBoardPage() {
         {open.length === 0 ? (
           <Card surface="sage-note" className="text-center">
             <p className="font-display text-display-md text-ll-ink">No open bookings right now</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-ll-warm-gray">
+            <p className="mx-auto mt-1 max-w-sm text-sm text-ll-ink">
               When a family needs a sitter last-minute or outside your set hours, the request shows
               up here for you to claim.
             </p>
@@ -70,7 +70,7 @@ export function NannyJobBoardPage() {
               >
                 <div className="min-w-0">
                   <p className="font-display text-display-sm leading-none text-ll-ink">{b.familyName}</p>
-                  <p className="mt-1 font-mono text-mono-sm text-ll-warm-gray">
+                  <p className="mt-1 font-mono text-mono-sm text-ll-ink">
                     {formatDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)} · {b.address}
                   </p>
                   {typeof b.rateMinCents === 'number' && typeof b.rateMaxCents === 'number' && (
@@ -78,7 +78,7 @@ export function NannyJobBoardPage() {
                       {formatRate({ minCents: b.rateMinCents, maxCents: b.rateMaxCents })}
                     </p>
                   )}
-                  {b.notes && <p className="mt-1 text-sm text-ll-warm-gray">“{b.notes}”</p>}
+                  {b.notes && <p className="mt-1 text-sm text-ll-ink">“{b.notes}”</p>}
                 </div>
                 {/*
                   `b` is passed as meta: assignNanny's email branch is guarded on receiving it, so

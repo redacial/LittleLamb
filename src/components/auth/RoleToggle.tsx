@@ -26,7 +26,7 @@ export function RoleToggle({ value, onChange }: RoleToggleProps) {
             onClick={() => onChange(role)}
             className={cn(
               'rounded-full px-4 py-2 text-sm font-bold transition-colors',
-              active ? 'bg-ll-paper text-ll-ink shadow-soft' : 'text-ll-warm-gray hover:text-ll-ink',
+              active ? 'bg-ll-paper text-ll-ink shadow-soft' : 'text-ll-ink hover:text-ll-ink',
             )}
           >
             {role === 'family' ? "I'm a Family" : "I'm a Nanny"}

@@ -67,12 +67,12 @@ function EmailCopyNote() {
       <p className="text-sm text-ll-ink">
         Email copy is currently developer-managed — there’s nothing to edit here yet.
       </p>
-      <p className="text-sm text-ll-warm-gray">
+      <p className="text-sm text-ll-ink">
         Account notices, booking confirmations and invoices are all sent automatically. Their wording lives in the platform code
         (<span className="font-mono text-mono-sm">functions/src/email/templates.ts</span>), so a
         change to any of them is a quick developer task rather than something you can edit here.
       </p>
-      <p className="text-sm text-ll-warm-gray">
+      <p className="text-sm text-ll-ink">
         The policy text these emails reference <em>is</em> yours to change, on the Policies tab.
       </p>
     </Card>
@@ -123,7 +123,7 @@ function PoliciesCard() {
   return (
     <Card surface="paper" className="max-w-2xl space-y-3">
       <CardLabel>Platform policies</CardLabel>
-      <p className="text-sm text-ll-warm-gray">
+      <p className="text-sm text-ll-ink">
         Shown on the Policies page for families and nannies. One rule per line — each line
         becomes its own paragraph. Clearing a box restores the built-in default.
       </p>
@@ -214,7 +214,7 @@ function BillingConfigCard() {
         />
         <span>
           <span className="font-semibold">Charge families for real</span>
-          <span className="block text-ll-warm-gray">
+          <span className="block text-ll-ink">
             When off, billing dry-runs: it computes totals and generates invoices but never charges
             a card. Turn on only when you’re ready to bill.
           </span>
@@ -290,7 +290,7 @@ function BadgeCatalogCard() {
   return (
     <Card surface="paper" className="max-w-2xl space-y-4">
       <CardLabel>Badge master list</CardLabel>
-      <p className="text-sm text-ll-warm-gray">
+      <p className="text-sm text-ll-ink">
         Trait (sage) badges are chosen by nannies. Credential (periwinkle) badges record what a
         sitter tells you they hold; Little Lamb does not verify them. Both show as self-reported.
         Editing a label updates it everywhere; the badge stays attached to the nannies who
@@ -298,7 +298,7 @@ function BadgeCatalogCard() {
       </p>
 
       {loading ? (
-        <p className="text-sm text-ll-warm-gray">Loading…</p>
+        <p className="text-sm text-ll-ink">Loading…</p>
       ) : (
         <div className="space-y-2">
           {draft.map((b) => (

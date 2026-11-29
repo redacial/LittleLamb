@@ -56,7 +56,7 @@ export function FamilyDashboard() {
             <h1 className="mt-2 font-display text-display-xl leading-[0.95] text-ll-ink">
               Hello, {greetName}
             </h1>
-            <p className="mt-1 max-w-md text-ll-warm-gray">
+            <p className="mt-1 max-w-md text-ll-ink">
               Here is your childcare at a glance.
             </p>
           </div>
@@ -125,7 +125,7 @@ export function FamilyDashboard() {
           <Card surface="paper">
             <CardLabel>Upcoming</CardLabel>
             {upcoming.length === 0 ? (
-              <p className="mt-2 text-sm text-ll-warm-gray">
+              <p className="mt-2 text-sm text-ll-ink">
                 Nothing booked yet. Tap "Book a sitter" to find someone for your next night out.
               </p>
             ) : (
@@ -136,7 +136,7 @@ export function FamilyDashboard() {
                       <p className="truncate font-medium text-ll-ink">
                         {b.nannyName ?? 'Finding a nanny'}
                       </p>
-                      <p className="text-sm text-ll-warm-gray">
+                      <p className="text-sm text-ll-ink">
                         {formatDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)}
                       </p>
                     </div>

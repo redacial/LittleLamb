@@ -25,7 +25,7 @@ export function AuthShell({
         <div className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           {children}
         </div>
-        {footer && <div className="mx-auto w-full max-w-sm text-sm text-ll-warm-gray">{footer}</div>}
+        {footer && <div className="mx-auto w-full max-w-sm text-sm text-ll-ink">{footer}</div>}
       </div>
 
       <aside className="relative hidden overflow-hidden bg-ll-brand-sage lg:block">

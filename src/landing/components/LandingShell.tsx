@@ -49,7 +49,7 @@ function LandingNav() {
             <a
               key={l.href}
               href={l.href}
-              className="hidden text-label font-medium text-ll-warm-gray hover:text-ll-ink lg:inline"
+              className="hidden text-label font-medium text-ll-ink hover:text-ll-ink lg:inline"
             >
               {l.label}
             </a>
@@ -76,7 +76,7 @@ function LandingFooter() {
       <div className="mx-auto grid max-w-6xl gap-8 px-5 py-12 sm:grid-cols-[1.5fr_1fr_1fr] sm:px-8">
         <div>
           <Logo />
-          <p className="mt-3 max-w-xs text-sm text-ll-warm-gray">
+          <p className="mt-3 max-w-xs text-sm text-ll-ink">
             Trusted nannies for Santa Barbara families, for last-minute help and for the everyday.
             Founded at Westmont College.
           </p>
@@ -98,12 +98,12 @@ function LandingFooter() {
         />
       </div>
       <div className="border-t-1.5 border-ll-cream-dark">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 font-mono text-mono-sm text-ll-warm-gray sm:flex-row sm:items-center sm:justify-between sm:px-8">
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-5 font-mono text-mono-sm text-ll-ink sm:flex-row sm:items-center sm:justify-between sm:px-8">
           <p>littlelambnannies.com · Santa Barbara, CA</p>
           <button
             type="button"
             onClick={() => openContact()}
-            className="w-fit text-left font-medium text-ll-warm-gray underline underline-offset-4 hover:text-ll-ink hover:no-underline"
+            className="w-fit text-left font-medium text-ll-ink underline underline-offset-4 hover:text-ll-ink hover:no-underline"
           >
             Get in touch
           </button>
@@ -123,14 +123,14 @@ function FooterCol({ title, items }: { title: string; items: FooterItem[] }) {
         {items.map((it) => (
           <li key={it.label}>
             {it.href ? (
-              <a href={it.href} className="text-sm text-ll-warm-gray hover:text-ll-ink">
+              <a href={it.href} className="text-sm text-ll-ink hover:text-ll-ink">
                 {it.label}
               </a>
             ) : (
               <button
                 type="button"
                 onClick={it.onClick}
-                className="text-left text-sm text-ll-warm-gray hover:text-ll-ink"
+                className="text-left text-sm text-ll-ink hover:text-ll-ink"
               >
                 {it.label}
               </button>

@@ -76,7 +76,7 @@ export function BookingsPage({ role }: { role: 'family' | 'nanny' }) {
       <PageHeader title="Bookings" subtitle={role === 'family' ? 'All your past and upcoming bookings.' : 'Your sessions, past and upcoming.'} />
       <PageBody>
         {loading ? (
-          <p className="text-ll-warm-gray">Loading…</p>
+          <p className="text-ll-ink">Loading…</p>
         ) : bookings.length === 0 ? (
           <Card surface="sage-note" className="text-center">
             <p className="font-display text-display-md text-ll-ink">No bookings yet</p>
@@ -105,7 +105,7 @@ export function BookingsPage({ role }: { role: 'family' | 'nanny' }) {
       <Modal open={!!cancelling} onClose={() => setCancelling(null)} title="Cancel this booking?">
         {cancelling && (
           <div className="space-y-4">
-            <p className="text-sm text-ll-warm-gray">
+            <p className="text-sm text-ll-ink">
               {formatDate(cancelling.date)} · {formatTimeRange(cancelling.startTime, cancelling.endTime)}
               {cancelling.nannyName ? ` with ${cancelling.nannyName}` : ''}.
             </p>
@@ -117,7 +117,7 @@ export function BookingsPage({ role }: { role: 'family' | 'nanny' }) {
                 If something came up — a sick child, an emergency — reach out and we’ll sort it out.
               </p>
             ) : (
-              <p className="text-sm text-ll-warm-gray">
+              <p className="text-sm text-ll-ink">
                 You’re cancelling with more than 24 hours’ notice, so there’s no charge.
               </p>
             )}
@@ -166,23 +166,23 @@ function BookingRow({
           <p className="font-semibold">{otherName ?? (role === 'family' ? 'Finding a nanny' : 'Family')}</p>
           <StatusPill status={b.status} tone={tone(b.status)} />
         </div>
-        <p className="text-sm text-ll-warm-gray">
+        <p className="text-sm text-ll-ink">
           {formatDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)}
         </p>
-        <p className="text-sm text-ll-warm-gray">{b.address}</p>
+        <p className="text-sm text-ll-ink">{b.address}</p>
         {typeof b.rateMinCents === 'number' && typeof b.rateMaxCents === 'number' && (
           // The rate a nanny needs BEFORE accepting a pending request — flagged when the
           // two sides' ranges didn't overlap, so nobody accepts on a wrong assumption.
           <p className="mt-1 font-mono text-mono-sm text-ll-ink">
             {formatRate({ minCents: b.rateMinCents, maxCents: b.rateMaxCents })}
             {b.rateAgreed === false && (
-              <span className="ml-1.5 font-sans text-ll-warm-gray">
+              <span className="ml-1.5 font-sans text-ll-ink">
                 (asking rate — outside the family&rsquo;s budget)
               </span>
             )}
           </p>
         )}
-        {b.notes && <p className="mt-1 text-sm text-ll-warm-gray">“{b.notes}”</p>}
+        {b.notes && <p className="mt-1 text-sm text-ll-ink">“{b.notes}”</p>}
       </div>
       <div className="flex gap-2">
         {/* Nannies have NO booking actions here (partner meeting 2026-09): the pending

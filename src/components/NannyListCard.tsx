@@ -83,9 +83,9 @@ export function NannyListCard({ nanny, profileBase, budget, selected, onSelect }
           <div className="flex min-w-0 flex-1 gap-3">
             <div className="min-w-0 flex-1">
               <p className="truncate font-display text-2xl leading-none text-ll-ink">{nanny.fullName}</p>
-              <p className="mt-1 text-sm text-ll-warm-gray">Santa Barbara</p>
+              <p className="mt-1 text-sm text-ll-ink">Santa Barbara</p>
               {experienceText && (
-                <p className="mt-0.5 text-sm text-ll-warm-gray">{experienceText}</p>
+                <p className="mt-0.5 text-sm text-ll-ink">{experienceText}</p>
               )}
               {credential && (
                 <div className="mt-2">
@@ -97,11 +97,11 @@ export function NannyListCard({ nanny, profileBase, budget, selected, onSelect }
             {/* Rate (top-right), Care.com style: "from $30 / per hour" */}
             {nanny.rateRange && (
               <div className="shrink-0 text-right">
-                <p className="text-xs text-ll-warm-gray">from</p>
+                <p className="text-xs text-ll-ink">from</p>
                 <p className="font-display text-2xl leading-none text-ll-ink">
                   {formatRate(nanny.rateRange).replace(/^from\s/, '').replace(/\/hr$/, '')}
                 </p>
-                <p className="text-xs text-ll-warm-gray">per hour</p>
+                <p className="text-xs text-ll-ink">per hour</p>
               </div>
             )}
           </div>
@@ -109,12 +109,12 @@ export function NannyListCard({ nanny, profileBase, budget, selected, onSelect }
 
         {/* Bio snippet across the bottom */}
         {nanny.bio && (
-          <p className="mt-3 line-clamp-2 border-t-1.5 border-ll-sand pt-3 text-sm text-ll-warm-gray">
+          <p className="mt-3 line-clamp-2 border-t-1.5 border-ll-sand pt-3 text-sm text-ll-ink">
             {nanny.bio}
           </p>
         )}
         {outOfBudget && (
-          <p className="mt-2 text-xs text-ll-warm-gray">Outside your budget — you can still ask</p>
+          <p className="mt-2 text-xs text-ll-ink">Outside your budget — you can still ask</p>
         )}
       </Link>
     </motion.article>

@@ -117,7 +117,7 @@ function WaitlistDialog({
         <SuccessState kind={kind} onClose={handleClose} />
       ) : (
         <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <p className="text-sm text-ll-warm-gray">
+          <p className="text-sm text-ll-ink">
             {isContact
               ? 'Send us a note and we’ll get back to you. We’re a small Santa Barbara team.'
               : 'Little Lamb is launching soon. Leave your details and we’ll let you know the moment we go live.'}
@@ -167,7 +167,7 @@ function WaitlistDialog({
             {isContact ? 'Send message' : 'Join the waitlist'}
           </Button>
 
-          <p className="text-center text-xs text-ll-warm-gray">
+          <p className="text-center text-xs text-ll-ink">
             We’ll only use your details to contact you about Little Lamb. No spam.
           </p>
         </form>
@@ -209,7 +209,7 @@ function RoleToggle({
               )}
             >
               <span className="block text-sm font-medium text-ll-ink">{o.label}</span>
-              <span className="mt-0.5 block text-xs text-ll-warm-gray">{o.sub}</span>
+              <span className="mt-0.5 block text-xs text-ll-ink">{o.sub}</span>
             </button>
           )
         })}
@@ -229,7 +229,7 @@ function SuccessState({ kind, onClose }: { kind: SubmissionKind; onClose: () => 
       <h2 className="font-display text-display-md text-ll-ink">
         {kind === 'contact' ? 'Message sent' : 'You’re on the list!'}
       </h2>
-      <p className="mx-auto mt-2 max-w-sm text-sm text-ll-warm-gray">
+      <p className="mx-auto mt-2 max-w-sm text-sm text-ll-ink">
         {kind === 'contact'
           ? 'Thanks for reaching out — we’ll be in touch soon.'
           : 'Thanks for your interest in Little Lamb. We’ll email you the moment we launch in Santa Barbara.'}

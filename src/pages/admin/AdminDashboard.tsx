@@ -81,7 +81,7 @@ export function AdminDashboard() {
         <h1 className="mt-2 font-display text-display-xl leading-[0.95] text-ll-ink">
           Welcome back, {firstName}
         </h1>
-        <p className="mt-1 max-w-md text-ll-warm-gray">
+        <p className="mt-1 max-w-md text-ll-ink">
           {loadError
             ? // Never claim the queue is clear when we failed to read it.
               'Some of your queue could not be loaded — see below.'
@@ -158,7 +158,7 @@ export function AdminDashboard() {
               <span className="font-mono">{sameDay.length}</span> same-day booking
               {sameDay.length > 1 ? 's' : ''} on the nanny board
             </p>
-            <p className="mt-1.5 text-sm text-ll-warm-gray">
+            <p className="mt-1.5 text-sm text-ll-ink">
               Nannies claim these themselves. Email the group if one needs a nudge.
             </p>
             <div className="mt-4 space-y-2">
@@ -170,7 +170,7 @@ export function AdminDashboard() {
                   <span className="font-semibold text-ll-ink">
                     {b.familyName} · {formatDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)}
                   </span>
-                  <span className="text-sm text-ll-warm-gray">{b.address}</span>
+                  <span className="text-sm text-ll-ink">{b.address}</span>
                 </div>
               ))}
             </div>
@@ -197,7 +197,7 @@ export function AdminDashboard() {
                   >
                     <div className="min-w-0">
                       <p className="font-semibold text-ll-ink">{b.familyName}</p>
-                      <p className="text-sm text-ll-warm-gray">
+                      <p className="text-sm text-ll-ink">
                         {formatDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)} · {b.address}
                       </p>
                     </div>
@@ -262,11 +262,11 @@ export function AdminDashboard() {
                   >
                     <p className="font-medium text-ll-ink">
                       {mail.event?.type?.replace(/_/g, ' ') ?? 'Email'}
-                      <span className="ml-2 font-mono text-xs uppercase text-ll-warm-gray">
+                      <span className="ml-2 font-mono text-xs uppercase text-ll-ink">
                         {mail.status === 'quota_exceeded' ? 'daily cap reached' : 'send failed'}
                       </span>
                     </p>
-                    <p className="mt-0.5 text-ll-warm-gray">
+                    <p className="mt-0.5 text-ll-ink">
                       {mail.status === 'quota_exceeded'
                         ? 'This sender hit the daily email cap, so this was never sent. It will not retry.'
                         : (mail.error ?? 'The email provider rejected this. It will not retry.')}
@@ -297,7 +297,7 @@ function Section({
       <div className="mb-3 flex items-center gap-2.5">
         <h2 className="font-display text-display-sm text-ll-ink">{title}</h2>
         {count != null && count > 0 && (
-          <span className="rounded-full bg-ll-sand px-2.5 py-0.5 font-mono text-mono-sm font-medium text-ll-warm-gray">
+          <span className="rounded-full bg-ll-sand px-2.5 py-0.5 font-mono text-mono-sm font-medium text-ll-ink">
             {count}
           </span>
         )}
@@ -337,7 +337,7 @@ function ApplicationList({
             >
               <div className="min-w-0">
                 <p className="font-semibold text-ll-ink">{a.fullName}</p>
-                <p className="text-sm text-ll-warm-gray">{a.email}</p>
+                <p className="text-sm text-ll-ink">{a.email}</p>
               </div>
               <div className="flex gap-2">
                 <motion.div {...btnHover} className="inline-block">
@@ -359,7 +359,7 @@ function Empty({ children }: { children: React.ReactNode }) {
   return (
     <Card surface="sage-note" inset={false} className="px-4 py-3 sm:px-5">
       <CardLabel>All clear</CardLabel>
-      <p className="text-sm text-ll-warm-gray">{children}</p>
+      <p className="text-sm text-ll-ink">{children}</p>
     </Card>
   )
 }

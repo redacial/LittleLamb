@@ -16,10 +16,10 @@ export function TermsPage() {
     <PublicShell>
       <div className="mx-auto max-w-prose px-5 py-14 sm:px-8">
         <h1 className="font-display text-display-md">Terms of Service</h1>
-        <p className="mt-2 font-mono text-mono-sm text-ll-warm-gray">
+        <p className="mt-2 font-mono text-mono-sm text-ll-ink">
           Effective {TERMS_EFFECTIVE}
         </p>
-        <p className="mt-4 text-ll-warm-gray">
+        <p className="mt-4 text-ll-ink">
           Little Lamb is a local job-listing service — a place to find each other, not an agency.
           Here’s how it works and what each side is responsible for, in plain language.
         </p>

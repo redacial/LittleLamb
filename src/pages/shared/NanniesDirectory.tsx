@@ -54,12 +54,12 @@ export function NanniesDirectory() {
       <PageBody>
         {error && <LoadErrorNotice what="the nanny directory" />}
 
-        {!error && loading && <p className="text-ll-warm-gray">Loading sitters…</p>}
+        {!error && loading && <p className="text-ll-ink">Loading sitters…</p>}
 
         {!error && !loading && nannies.length === 0 && (
           <Card tone="peri" className="text-center">
             <p className="font-display text-display-md text-ll-ink">No sitters yet — but they’re coming</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-ll-warm-gray">
+            <p className="mx-auto mt-1 max-w-sm text-sm text-ll-ink">
               Local sitters are joining the board right now. Check back soon to meet them.
             </p>
           </Card>

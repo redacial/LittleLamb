@@ -77,7 +77,7 @@ export function MfaEnrollPage() {
   return (
     <AuthShell>
       <h1 className="text-display-md">Set up two-factor</h1>
-      <p className="mt-2 text-ll-warm-gray">
+      <p className="mt-2 text-ll-ink">
         One last step. Scan this with an authenticator app (Google Authenticator, 1Password,
         Authy…), then enter the 6-digit code it shows. You’ll use that code each time you log in.
       </p>
@@ -100,7 +100,7 @@ export function MfaEnrollPage() {
           </div>
         )}
         {manualKey && (
-          <details className="w-full text-sm text-ll-warm-gray">
+          <details className="w-full text-sm text-ll-ink">
             <summary className="cursor-pointer font-semibold">Can’t scan? Enter a key instead</summary>
             <code className="mt-2 block break-all rounded-ll bg-ll-sand px-3 py-2 font-mono text-ll-ink">
               {manualKey}

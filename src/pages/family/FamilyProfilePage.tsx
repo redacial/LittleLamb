@@ -123,7 +123,7 @@ export function FamilyProfilePage() {
     }
   }
 
-  if (loading) return <PageBody><p className="text-ll-warm-gray">Loading…</p></PageBody>
+  if (loading) return <PageBody><p className="text-ll-ink">Loading…</p></PageBody>
 
   return (
     <>
@@ -175,7 +175,7 @@ export function FamilyProfilePage() {
                     <Input placeholder="Name" value={c.name} onChange={(e) => setChildren((cs) => cs.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)))} />
                     <div>
                       <Input type="date" value={c.birthday ?? ''} onChange={(e) => setChildren((cs) => cs.map((x, idx) => (idx === i ? { ...x, birthday: e.target.value } : x)))} />
-                      {age && <p className="mt-1 text-xs text-ll-warm-gray">{age} old</p>}
+                      {age && <p className="mt-1 text-xs text-ll-ink">{age} old</p>}
                     </div>
                   </div>
                   <Input placeholder="Interests & anything else (optional)" value={c.interests ?? ''} onChange={(e) => setChildren((cs) => cs.map((x, idx) => (idx === i ? { ...x, interests: e.target.value } : x)))} />
@@ -195,7 +195,7 @@ export function FamilyProfilePage() {
 
           <Card surface="paper" className="space-y-4">
             <CardLabel>Emergency contact</CardLabel>
-            <p className="text-sm text-ll-warm-gray">Someone we can reach if we can’t reach you — a grandparent, guardian, or friend.</p>
+            <p className="text-sm text-ll-ink">Someone we can reach if we can’t reach you — a grandparent, guardian, or friend.</p>
             <Input label="Name" hint="Optional" value={form.emergencyContactName} onChange={(e) => set('emergencyContactName', e.target.value)} />
             <Input label="Phone" hint="Optional" value={form.emergencyContactPhone} onChange={(e) => set('emergencyContactPhone', e.target.value)} />
           </Card>

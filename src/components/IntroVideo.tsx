@@ -62,7 +62,7 @@ export function IntroVideo({ src, name, className }: IntroVideoProps) {
         )}
       </div>
       {/* Keeps the "voice while you read" intent honest about what just happened on open. */}
-      <p className="mt-1.5 text-center text-sm text-ll-warm-gray">
+      <p className="mt-1.5 text-center text-sm text-ll-ink">
         {muted ? 'Playing on mute — tap above to hear her' : `You’re hearing ${firstName}`}
       </p>
     </div>
