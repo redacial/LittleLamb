@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, Link } from 'react-router-dom'
 import { useAuth } from '../../context/AuthContext'
 import { useMyBookings, createBooking } from '../../hooks/useBookings'
 import { useFamilyProfile } from '../../hooks/useProfile'
@@ -39,6 +39,10 @@ export function FamilyCalendarPage() {
   const [start, setStart] = useState('15:00')
   const [end, setEnd] = useState('20:00')
   const [nannyId, setNannyId] = useState(params.get('nanny') ?? '')
+  // Book-by-nanny mode: arriving from a sitter's profile (?nanny=<uid>) locks the calendar to that
+  // sitter and makes her availability a HARD constraint — an out-of-hours pick is blocked here
+  // ("sitter unavailable"), not downgraded to a board request the way the normal (soft) flow is.
+  const byNanny = !!params.get('nanny')
   const [notes, setNotes] = useState('')
   const [wantsRecurring, setWantsRecurring] = useState(false)
   const [busy, setBusy] = useState(false)
@@ -54,6 +58,9 @@ export function FamilyCalendarPage() {
   const previewWithinHours = pickedDay
     ? isWithinAvailability(selectedNanny?.availability, pickedDay, start, end)
     : false
+  // In by-nanny mode, a slot outside her hours is blocked. Surfaced live in the modal (disables
+  // Confirm + shows the notice) AND enforced in confirm() so the two can never disagree.
+  const byNannyBlocked = byNanny && !!pickedDay && !previewWithinHours
   const recurringPreview = pickedDay
     ? resolveRecurring({
         requested: wantsRecurring,
@@ -101,6 +108,15 @@ export function FamilyCalendarPage() {
     // Same helper the preview above uses, so the two can never disagree about the very
     // question the modal is previewing.
     const withinHours = isWithinAvailability(chosen?.availability, pickedDay, start, end)
+
+    // Book-by-nanny hard constraint: if the family came from this sitter's profile and picked a
+    // time outside her hours, block it — don't quietly post a board request. Same check as the
+    // live `byNannyBlocked` preview, so the disabled button and this guard agree.
+    if (byNanny && !withinHours) {
+      const who = chosen?.fullName?.split(' ')[0] ?? 'This sitter'
+      setError(`${who} isn’t available for this time. Pick a time within their shaded hours, or browse other sitters.`)
+      return
+    }
     // Rate check: do what this family will pay and what this nanny accepts overlap?
     const rateOverlaps = rangesOverlap(family?.rateRange, chosen?.rateRange)
     const status = resolveBookingStatus({ date: pickedDay, today, withinHours, rateOverlaps })
@@ -187,9 +203,11 @@ export function FamilyCalendarPage() {
       <PageHeader
         title="Calendar"
         subtitle={
-          view === 'week'
-            ? 'Drag down a day to pick a time. Green is confirmed, amber is awaiting a nanny.'
-            : 'Tap a day to book. Green is confirmed, amber is awaiting a nanny.'
+          byNanny && selectedNanny
+            ? `Booking ${selectedNanny.fullName.split(' ')[0]} — pick a time within their shaded hours.`
+            : view === 'week'
+              ? 'Drag down a day to pick a time. Green is confirmed, amber is awaiting a nanny.'
+              : 'Tap a day to book. Green is confirmed, amber is awaiting a nanny.'
         }
         action={
           <div className="flex flex-wrap items-center gap-2">
@@ -253,15 +271,27 @@ export function FamilyCalendarPage() {
               <Input label="Start" type="time" step={900} value={start} onChange={(e) => setStart(e.target.value)} />
               <Input label="End" type="time" step={900} value={end} onChange={(e) => setEnd(e.target.value)} />
             </div>
-            <Select label="Nanny" value={nannyId} onChange={(e) => setNannyId(e.target.value)}>
-              <option value="">No preference (open to any sitter)</option>
-              {nannies.map((n) => (
-                <option key={n.uid} value={n.uid}>
-                  {n.fullName}
-                  {n.rateRange ? ` · ${formatRate(n.rateRange)}` : ''}
-                </option>
-              ))}
-            </Select>
+            {byNanny ? (
+              // Locked to the sitter the family came from — no "any sitter" option, no switching.
+              <Select label="Nanny" value={nannyId} disabled onChange={() => {}}>
+                {selectedNanny && (
+                  <option value={selectedNanny.uid}>
+                    {selectedNanny.fullName}
+                    {selectedNanny.rateRange ? ` · ${formatRate(selectedNanny.rateRange)}` : ''}
+                  </option>
+                )}
+              </Select>
+            ) : (
+              <Select label="Nanny" value={nannyId} onChange={(e) => setNannyId(e.target.value)}>
+                <option value="">No preference (open to any sitter)</option>
+                {nannies.map((n) => (
+                  <option key={n.uid} value={n.uid}>
+                    {n.fullName}
+                    {n.rateRange ? ` · ${formatRate(n.rateRange)}` : ''}
+                  </option>
+                ))}
+              </Select>
+            )}
             {selectedNanny?.rateRange && (
               <div className="space-y-2">
                 <p className="text-sm text-ll-ink">
@@ -307,6 +337,20 @@ export function FamilyCalendarPage() {
                 </p>
               )}
             </div>
+            {/* By-nanny mode: live out-of-hours notice + actionable "browse other sitters" link,
+                so the block is visible BEFORE the family clicks Confirm (which is disabled). */}
+            {byNannyBlocked && (
+              <div role="alert" className="rounded-ll-input border-1.5 border-ll-terra-deep bg-ll-terra-light px-3 py-2 text-sm text-ll-ink">
+                <p>
+                  {(selectedNanny?.fullName?.split(' ')[0] ?? 'This sitter')} isn’t available for this
+                  time. Pick a time within their shaded hours, or{' '}
+                  <Link to="/family/nannies" className="font-semibold text-ll-terra-deep underline-offset-2 hover:underline">
+                    browse other sitters
+                  </Link>
+                  .
+                </p>
+              </div>
+            )}
             {error && (
               <p
                 role="alert"
@@ -315,7 +359,9 @@ export function FamilyCalendarPage() {
                 {error}
               </p>
             )}
-            <Button className="w-full" onClick={confirm} loading={busy}>Confirm booking</Button>
+            <Button className="w-full" onClick={confirm} loading={busy} disabled={byNannyBlocked}>
+              Confirm booking
+            </Button>
           </div>
         </Modal>
 

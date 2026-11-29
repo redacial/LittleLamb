@@ -82,9 +82,15 @@ vi.mock('../../context/AuthContext', () => ({
  * then steps the month header to the target month and clicks the day. The week-view drag path has
  * its own specs below.
  */
-async function openBookingModal(user: ReturnType<typeof userEvent.setup>, isoDate: string) {
+async function openBookingModal(
+  user: ReturnType<typeof userEvent.setup>,
+  isoDate: string,
+  // By-nanny mode is entered via ?nanny= in the URL (arriving from a sitter profile). Default is
+  // the normal calendar (no param) → the soft "any time / any sitter" flow.
+  initialEntries: string[] = ['/family/calendar'],
+) {
   render(
-    <MemoryRouter>
+    <MemoryRouter initialEntries={initialEntries}>
       <ToastProvider>
         <FamilyCalendarPage />
       </ToastProvider>
@@ -276,6 +282,66 @@ describe('FamilyCalendarPage — the confirmation toast (F3)', () => {
     // Out-of-hours must NOT read as confirmed — it goes to the job board, not to Priya directly.
     expect(await screen.findByText(/posted to our nannies/i)).toBeInTheDocument()
     expect(screen.queryByText(/all set/i)).toBeNull()
+  })
+})
+
+// Book-by-nanny mode: arriving from a sitter's profile (/family/calendar?nanny=n1) locks the
+// calendar to that sitter and makes her availability a HARD constraint. Picking a time OUTSIDE her
+// hours is BLOCKED ("sitter unavailable — look for another sitter"), not downgraded to a board
+// request the way the normal (soft) flow does. This is the booking logic the task adds, so it is
+// pinned test-first.
+describe('FamilyCalendarPage — book-by-nanny mode (hard availability constraint)', () => {
+  const BY_NANNY = ['/family/calendar?nanny=n1']
+
+  beforeEach(() => {
+    createBooking.mockClear()
+    vi.setSystemTime(new Date('2026-08-16T09:00:00'))
+  })
+
+  it('BLOCKS a time outside the sitter’s hours — no booking is created', async () => {
+    const user = userEvent.setup()
+    // Priya opened Monday only; TUESDAY is outside her hours.
+    await openBookingModal(user, TUESDAY, BY_NANNY)
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }))
+
+    expect(createBooking).not.toHaveBeenCalled()
+    const alert = await screen.findByRole('alert')
+    expect(alert).toHaveTextContent(/isn.t available|other sitters/i)
+  })
+
+  it('ALLOWS a time inside the sitter’s hours — books confirmed with her', async () => {
+    const user = userEvent.setup()
+    await openBookingModal(user, MONDAY, BY_NANNY) // inside Priya's Mon 15:00–20:00, ≥25h out
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }))
+
+    await waitFor(() => expect(createBooking).toHaveBeenCalled())
+    const input = createBooking.mock.calls[0][0]
+    expect(input.nannyId).toBe('n1')
+    expect(input.status).toBe('confirmed')
+  })
+
+  it('locks the sitter — the “no preference / any sitter” option is gone', async () => {
+    const user = userEvent.setup()
+    await openBookingModal(user, MONDAY, BY_NANNY)
+    expect(screen.queryByRole('option', { name: /no preference|any sitter/i })).not.toBeInTheDocument()
+  })
+})
+
+// Regression: the NORMAL (soft) flow must be untouched by the by-nanny block above — out-of-hours
+// with no ?nanny= still creates the booking and routes it to the board (mirror of the toast test).
+describe('FamilyCalendarPage — soft mode is unchanged (no ?nanny=)', () => {
+  beforeEach(() => {
+    createBooking.mockClear()
+    vi.setSystemTime(new Date('2026-08-16T09:00:00'))
+  })
+
+  it('still books an out-of-hours slot (routes to the board), not blocked', async () => {
+    const user = userEvent.setup()
+    await openBookingModal(user, TUESDAY) // no ?nanny= → soft flow
+    await user.selectOptions(screen.getByLabelText('Nanny'), 'n1')
+    await user.click(screen.getByRole('button', { name: /confirm booking/i }))
+
+    await waitFor(() => expect(createBooking).toHaveBeenCalled())
   })
 })
 
