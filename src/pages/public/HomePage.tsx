@@ -151,7 +151,7 @@ function HeroBoard() {
       <StickyNote tone="blush" rotate={4} className="absolute -right-1 top-1/3 w-40 !p-4 sm:-right-6 sm:w-44">
         <p className="font-display text-[1.45rem] leading-[1.05]">Same sitter, every week ♡</p>
       </StickyNote>
-      <StickyNote tone="sage" rotate={-2} tape={false} className="absolute bottom-0 left-4 w-48 !p-4 sm:left-0">
+      <StickyNote tone="sage" rotate={-2} className="absolute bottom-0 left-4 w-48 !p-4 sm:left-0">
         <p className="font-display text-[1.45rem] leading-[1.05]">You choose and book your own sitter</p>
       </StickyNote>
     </div>
