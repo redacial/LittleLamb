@@ -1,24 +1,26 @@
 import { useState } from 'react'
 import { useUsersByRole, useAdminActions } from '../../hooks/useAdmin'
 import { PageHeader, PageBody } from '../../components/layout/AppLayout'
-import { Card, Button, Avatar, StatusPill } from '../../components/ui'
+import { Card, Button, Avatar, StatusPill, LoadErrorNotice, TruncatedNotice, Modal } from '../../components/ui'
+import { VerifiedBadgesModal } from '../../components/admin/VerifiedBadgesModal'
+import { PersonReviewsModal } from '../../components/admin/PersonReviewsModal'
 import { cn } from '../../lib/cn'
-import type { NannyStage, Role, UserDoc } from '../../types'
+import type { Role, UserDoc } from '../../types'
 
 type Tab = 'active' | 'pending' | 'inactive' | 'rejected'
 
-const NANNY_STAGES: NannyStage[] = ['application_received', 'under_review', 'interview_scheduled', 'decision_made']
-const STAGE_LABEL: Record<NannyStage, string> = {
-  application_received: 'Application received',
-  under_review: 'Under review',
-  interview_scheduled: 'Interview scheduled',
-  decision_made: 'Decision made',
-}
-
-/** Admin management of nannies or families. Tabs by status; approve/reject + advance stage. */
+/**
+ * Admin management of sitters or families. Tabs by status; the live levers are Credentials,
+ * Reviews, and Reject/Reinstate (remove/restore — the Terms-enforcement path). Little Lamb does
+ * not approve or interview sitters (D77), so there is no application-stage / interview tracker;
+ * the Approve control remains only as a fallback for any legacy account still marked pending.
+ * Theme note: this is a dense work surface — paper rows on the paper shell, sand tab strip, no
+ * tilt or grain. Only the tab
+ * strip and status pills carry colour; motion is limited to button hover/focus.
+ */
 export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'family'> }) {
-  const { users, loading } = useUsersByRole(role)
-  const { approve, reject, advanceStage } = useAdminActions()
+  const { users, loading, error, truncated, loadMore, loadingMore } = useUsersByRole(role)
+  const { approve, reject, reinstate } = useAdminActions()
   const [tab, setTab] = useState<Tab>('pending')
 
   const filtered = users.filter((u) => {
@@ -30,27 +32,59 @@ export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'famil
 
   return (
     <>
-      <PageHeader title={role === 'nanny' ? 'Nannies' : 'Families'} subtitle="Review applications and manage accounts." />
+      <PageHeader title={role === 'nanny' ? 'Nannies' : 'Families'} subtitle="Manage accounts, credentials and reviews." />
       <PageBody>
-        <div className="mb-4 flex gap-1 rounded-full bg-cream-200 p-1">
-          {(['pending', 'active', 'inactive', 'rejected'] as Tab[]).map((t) => (
-            <button
-              key={t}
-              onClick={() => setTab(t)}
-              className={cn(
-                'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors',
-                tab === t ? 'bg-white text-charcoal shadow-soft' : 'text-charcoal-muted',
-              )}
-            >
-              {t}
-            </button>
-          ))}
+        <div
+          role="tablist"
+          className="mb-5 flex gap-1 rounded-full border-1.5 border-ll-sand bg-ll-sand p-1"
+        >
+          {(['pending', 'active', 'inactive', 'rejected'] as Tab[]).map((t) => {
+            const selected = tab === t
+            return (
+              <button
+                key={t}
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setTab(t)}
+                className={cn(
+                  'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage focus-visible:ring-offset-2 focus-visible:ring-offset-ll-sand',
+                  selected
+                    ? 'bg-ll-note-sage text-ll-sage-deep shadow-soft'
+                    : 'text-ll-warm-gray hover:text-ll-ink',
+                )}
+              >
+                {t}
+              </button>
+            )
+          })}
         </div>
 
+        {/* A failed read must never render as "Nobody in this list" — an empty approvals
+            queue reads as "no applicants" while real people sit unreviewed. */}
+        {error && <LoadErrorNotice what={role === 'nanny' ? 'the nanny list' : 'the family list'} />}
+
+        {/* Rendered per-tab, not only when the whole list is long: the tabs filter
+            client-side, so a partial read can hide pending applicants under a tab that
+            looks empty. */}
+        {truncated && !error && (
+          <div className="mb-4">
+            <TruncatedNotice
+              shown={users.length}
+              what={role === 'nanny' ? 'nannies' : 'families'}
+              onLoadMore={loadMore}
+              loadingMore={loadingMore}
+            />
+          </div>
+        )}
+
         {loading ? (
-          <p className="text-charcoal-muted">Loading…</p>
-        ) : filtered.length === 0 ? (
-          <Card className="bg-cream-100"><p className="text-sm text-charcoal-muted">Nobody in this list.</p></Card>
+          <p className="text-ll-warm-gray">Loading…</p>
+        ) : error ? null : filtered.length === 0 ? (
+          <Card surface="paper">
+            <p className="text-sm text-ll-warm-gray">
+              Nobody in this list{truncated ? ' yet — load more to keep looking.' : '.'}
+            </p>
+          </Card>
         ) : (
           <div className="space-y-3">
             {filtered.map((u) => (
@@ -58,9 +92,9 @@ export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'famil
                 key={u.uid}
                 user={u}
                 role={role}
-                onApprove={() => approve(u.uid)}
-                onReject={() => reject(u.uid)}
-                onAdvance={(s) => advanceStage(u.uid, s)}
+                onApprove={() => approve(u.uid, u.fullName, role)}
+                onReject={() => reject(u.uid, u.fullName, role)}
+                onReinstate={() => reinstate(u.uid)}
               />
             ))}
           </div>
@@ -70,50 +104,214 @@ export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'famil
   )
 }
 
+/**
+ * What the applicant actually wrote on /apply.
+ *
+ * Until this existed, Lucy approved families seeing a name, an email and nothing else — so
+ * "we personally review every family" was not backed by any data on screen. The answers were
+ * being collected and thrown away (they went to sessionStorage, which nothing read).
+ *
+ * Every field is optional by design: accounts created before this shipped have none of them,
+ * and a RETURNING Google user keeps their existing doc, so absence is normal and must render
+ * as nothing rather than as "undefined".
+ */
+function ApplicationSummary({ user: u, role }: { user: UserDoc; role: 'nanny' | 'family' }) {
+  const rows =
+    role === 'family'
+      ? [
+          { label: 'Children', value: u.children },
+          { label: 'Notes', value: u.notes },
+        ]
+      : [
+          { label: 'Experience', value: u.yearsExperience },
+          { label: 'About', value: u.personalStatement },
+        ]
+  const filled = rows.filter((r) => r.value?.trim())
+  if (!filled.length) return null
+
+  return (
+    <dl className="mt-2 space-y-1">
+      {filled.map((r) => (
+        <div key={r.label} className="flex gap-2 text-sm">
+          <dt className="shrink-0 font-mono text-mono-sm uppercase tracking-wide text-ll-warm-gray">
+            {r.label}
+          </dt>
+          {/* Free text the applicant typed — wrap it rather than truncating. An allergy note
+              cut off mid-sentence is worse than a taller row. */}
+          <dd className="min-w-0 whitespace-pre-wrap break-words text-ll-ink">{r.value}</dd>
+        </div>
+      ))}
+    </dl>
+  )
+}
+
 function PersonRow({
   user: u,
   role,
   onApprove,
   onReject,
-  onAdvance,
+  onReinstate,
 }: {
   user: UserDoc
   role: 'nanny' | 'family'
-  onApprove: () => void
-  onReject: () => void
-  onAdvance: (s: NannyStage) => void
+  // Promise-returning by contract, not `() => void`: `run` below awaits these to catch a
+  // failed write, and a void-typed callback would silently discard the rejection — which
+  // is precisely the bug this row is being fixed for.
+  onApprove: () => Promise<unknown>
+  onReject: () => Promise<unknown>
+  onReinstate: () => Promise<unknown>
 }) {
-  const nextStage =
-    role === 'nanny' && u.stage
-      ? NANNY_STAGES[Math.min(NANNY_STAGES.indexOf(u.stage) + 1, NANNY_STAGES.length - 1)]
-      : null
+  const [badgesOpen, setBadgesOpen] = useState(false)
+  const [reviewsOpen, setReviewsOpen] = useState(false)
+  const [confirmReject, setConfirmReject] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  /**
+   * Approve / reject / reinstate / advance were fire-and-forget — the promise was created
+   * and dropped. A permission-denied or an offline write produced nothing on screen, and
+   * because these rows are driven by a Firestore snapshot that never changed, the row
+   * simply stayed put. Lucy reads a row that didn't move as "the list hasn't refreshed",
+   * not as "that write failed".
+   *
+   * The rejection case is the expensive one: she confirms, sees no error, and moves on
+   * believing the applicant is declined — while the account is still pending and still
+   * approvable. That is how an unvetted family gets in the door.
+   *
+   * The error is scoped to the ROW, not the page: the message has to say which person is
+   * still sitting in the wrong state, and a page-level banner over a long list wouldn't.
+   */
+  async function run(action: () => Promise<unknown>, verb: string) {
+    setBusy(true)
+    setError(null)
+    try {
+      await action()
+    } catch {
+      setError(`We couldn’t ${verb} ${u.fullName}. Nothing was changed — please try again.`)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-3">
+    <Card surface="paper" inset={false} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
       <div className="flex items-center gap-3">
         <Avatar name={u.fullName} size="md" />
-        <div>
-          <p className="font-semibold">{u.fullName}</p>
-          <p className="text-sm text-charcoal-muted">{u.email}</p>
-          {role === 'nanny' && u.stage && (
-            <p className="mt-0.5 text-xs text-sage-700">{STAGE_LABEL[u.stage]}</p>
-          )}
+        <div className="min-w-0">
+          <p className="font-semibold text-ll-ink">{u.fullName}</p>
+          <p className="text-sm text-ll-warm-gray">{u.email}</p>
+          {u.phone && <p className="text-sm text-ll-warm-gray">{u.phone}</p>}
+          <ApplicationSummary user={u} role={role} />
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill status={u.status} tone={u.status === 'approved' ? 'confirmed' : u.status === 'rejected' ? 'cancelled' : 'pending'} />
+        {/* Records the credentials a sitter reports holding (TrustLine/CPR/First Aid) onto the
+            profile. Little Lamb does not verify them (D77); the chip shows as self-reported. */}
+        {role === 'nanny' && (
+          <Button size="sm" variant="ghost" onClick={() => setBadgesOpen(true)}>
+            Credentials
+          </Button>
+        )}
+        {/* Offered for BOTH roles: reviews run in both directions (a nanny reviews the
+            family too), and until now nothing in the app read the collection back at all. */}
+        <Button size="sm" variant="ghost" onClick={() => setReviewsOpen(true)}>
+          Reviews
+        </Button>
+        {/* Approve is a fallback only: no new account is ever pending (sitters and families
+            self-activate, D77), but a legacy pending account still needs a way in. */}
         {!u.approved && u.status === 'pending' && (
-          <>
-            {role === 'nanny' && nextStage && u.stage !== 'decision_made' && (
-              <Button size="sm" variant="ghost" onClick={() => onAdvance(nextStage)}>
-                Advance →
-              </Button>
-            )}
-            <Button size="sm" onClick={onApprove}>Approve</Button>
-            <Button size="sm" variant="secondary" onClick={onReject}>Reject</Button>
-          </>
+          <Button size="sm" disabled={busy} onClick={() => run(onApprove, 'approve')}>
+            Approve
+          </Button>
+        )}
+        {/* Remove/deactivate — the Terms-enforcement lever — on any active OR pending member.
+            Asks first (unlike the one-click actions): removal turns off their account. */}
+        {u.approved && u.status === 'approved' && (
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setConfirmReject(true)}
+          >
+            Remove
+          </Button>
+        )}
+        {!u.approved && u.status === 'pending' && (
+          <Button
+            size="sm"
+            variant="secondary"
+            disabled={busy}
+            onClick={() => setConfirmReject(true)}
+          >
+            Reject
+          </Button>
+        )}
+        {/* The way back out of a misclick. Without this the rejected tab was a dead end —
+            the row landed here and no control on the page could move it again. */}
+        {u.status === 'rejected' && (
+          <Button size="sm" variant="secondary" disabled={busy} onClick={() => run(onReinstate, 'reinstate')}>
+            Reinstate
+          </Button>
         )}
       </div>
+      {error && (
+        <p
+          role="alert"
+          className="w-full rounded-ll-input border-1.5 border-red-400 bg-white px-3 py-2 text-sm font-semibold text-red-600"
+        >
+          {error}
+        </p>
+      )}
+      {role === 'nanny' && (
+        <VerifiedBadgesModal
+          uid={u.uid}
+          fullName={u.fullName}
+          open={badgesOpen}
+          onClose={() => setBadgesOpen(false)}
+        />
+      )}
+      <PersonReviewsModal
+        uid={u.uid}
+        fullName={u.fullName}
+        open={reviewsOpen}
+        onClose={() => setReviewsOpen(false)}
+      />
+      <Modal
+        open={confirmReject}
+        onClose={() => setConfirmReject(false)}
+        title={`Remove ${u.fullName}?`}
+      >
+        <p className="text-sm text-ll-warm-gray">
+          <span className="font-semibold text-ll-ink">{u.fullName}</span> ({u.email}) will be
+          removed and moved to the rejected tab. Their account is turned off and they can’t use
+          the platform.
+        </p>
+        {/* Naming the email gap is the point. Lucy would otherwise reasonably assume the
+            platform breaks the news for her. */}
+        <p className="mt-3 text-sm text-ll-warm-gray">
+          They <span className="font-semibold text-ll-ink">won’t be notified</span> — platform
+          email isn’t live yet, so nothing is sent automatically. If they should know, contact
+          them yourself.
+        </p>
+        <p className="mt-3 text-sm text-ll-warm-gray">
+          You can undo this from the rejected tab.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-2">
+          <Button variant="ghost" onClick={() => setConfirmReject(false)}>
+            Keep them
+          </Button>
+          <Button
+            variant="danger"
+            onClick={() => {
+              setConfirmReject(false)
+              void run(onReject, 'reject')
+            }}
+          >
+            Remove
+          </Button>
+        </div>
+      </Modal>
     </Card>
   )
 }

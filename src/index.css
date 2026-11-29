@@ -2,9 +2,19 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Premium Playful design system — see DESIGN_SYSTEM.md (locked v1.0). */
+
 @layer base {
   :root {
     color-scheme: light;
+    /* CSS custom properties mirror the Tailwind ll-* tokens for raw CSS/SVG use */
+    --ll-cream: #f5f0e8;
+    --ll-cream-dark: #ede6d8;
+    --ll-warm-gray: #6b5e4e;
+    --ll-ink: #2c2416;
+    --ll-sage: #8faf8a;
+    --ll-peri: #8b9dc3;
+    --ll-terra: #c4956a;
   }
 
   html {
@@ -12,28 +22,107 @@
   }
 
   body {
-    @apply bg-cream text-charcoal font-sans antialiased;
-    font-feature-settings: 'ss01';
+    @apply bg-ll-cream text-ll-ink font-sans antialiased;
   }
 
+  /* Caveat is the display voice — headlines, section heroes, personality moments */
   h1, h2, h3, h4 {
-    @apply font-display text-charcoal;
-    font-optical-sizing: auto;
+    @apply font-display text-ll-ink;
   }
 
-  /* Visible keyboard focus everywhere — accessibility floor */
+  /* Visible keyboard focus everywhere — accessibility floor (WCAG 2.2 AA).
+     ll-sage-mid (not ll-sage) so the ring clears the 3:1 non-text contrast minimum on cream. */
   :focus-visible {
-    @apply outline-none ring-2 ring-sage-500 ring-offset-2 ring-offset-cream;
+    @apply outline-none ring-2 ring-ll-sage-mid ring-offset-2 ring-offset-ll-cream;
   }
 
   ::selection {
-    @apply bg-sage-200 text-charcoal;
+    @apply bg-ll-sage-light text-ll-ink;
   }
 }
 
 @layer components {
+  /* Mono eyebrow / trust label. ll-sage-deep (5.6:1 on cream) not ll-sage-mid
+     (3.6:1) so small eyebrow text clears WCAG AA. */
   .eyebrow {
-    @apply font-sans text-eyebrow font-bold uppercase text-sage-600;
+    @apply font-mono text-eyebrow font-medium uppercase text-ll-sage-deep;
+  }
+
+  /* Trust / verification chip — the most important signal on nanny surfaces.
+     Text is ll-peri-ink (8.1:1 on ll-peri-light) — ll-peri-deep was only 3.95:1. */
+  .trust-chip {
+    @apply inline-flex items-center gap-1.5 rounded-full border-1.5 border-ll-peri
+           bg-ll-peri-light px-2.5 py-1 font-mono text-mono-sm font-medium text-ll-peri-ink;
+  }
+
+  /* Organic blob mask for hero illustration/photo containers — never a rectangle. */
+  .mask-blob {
+    border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  }
+  .mask-blob-alt {
+    border-radius: 58% 42% 38% 62% / 56% 39% 61% 44%;
+  }
+
+  /* Sticky note (D76 — the primary marketing surface). A slightly uneven radius and a warm,
+     lifted shadow so it reads as paper stuck to a board rather than a UI card. Rotation is set
+     per note inline (via the StickyNote primitive). */
+  .sticky-note {
+    @apply relative p-6 text-ll-ink sm:p-7;
+    border-radius: 6px 18px 14px 22px / 18px 8px 22px 12px;
+    box-shadow:
+      0 1px 1px rgba(44, 36, 22, 0.06),
+      0 14px 24px -14px rgba(44, 36, 22, 0.35);
+  }
+  /* A strip of translucent washi tape across the top edge. */
+  .sticky-tape::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 92px;
+    height: 26px;
+    transform: translateX(-50%) rotate(-3deg);
+    background: rgba(250, 246, 240, 0.72);
+    border: 1px solid rgba(44, 36, 22, 0.08);
+    border-radius: 3px;
+    box-shadow: 0 1px 2px rgba(44, 36, 22, 0.08);
+  }
+
+  /* Ruled "scratch paper" lines behind prose (e.g. a nanny's bio notepad). The text's line-height
+     IS the rule spacing (1.5rem), and the rule is drawn at the BOTTOM of each line box so the
+     words sit directly on the line — like real ruled paper. The element must have NO vertical
+     padding (padding offsets the text from the gradient, which starts at the box top). */
+  .scratch-lines {
+    font-size: 0.9375rem;
+    line-height: 1.5rem;
+    background-image: repeating-linear-gradient(
+      to bottom,
+      rgba(217, 142, 115, 0.22) 0,
+      rgba(217, 142, 115, 0.22) 1px,
+      transparent 1px,
+      transparent 1.5rem
+    );
+    background-position: 0 1.5rem;
+  }
+
+}
+
+/* Hand-drawn underline self-draw (DrawnUnderline). Commits to its end state on
+   its own; disabled under reduced motion so the stroke is simply shown. */
+.ll-draw {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: llDraw 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.35s forwards;
+}
+@keyframes llDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ll-draw {
+    animation: none;
+    stroke-dashoffset: 0;
   }
 }
 

@@ -15,13 +15,29 @@ interface WizardShellProps {
  */
 export function WizardShell({ steps, current, children, voluntary }: WizardShellProps) {
   return (
-    <div className="min-h-screen bg-cream">
-      <header className="border-b border-charcoal/10 bg-cream/80 px-6 py-4 backdrop-blur">
+    <div className="min-h-screen bg-ll-paper">
+      <header className="border-b-1.5 border-ll-sand bg-ll-paper/90 px-6 py-4 backdrop-blur">
         <div className="mx-auto flex max-w-3xl items-center justify-between">
           <Logo />
-          <span className="text-sm text-charcoal-muted">
-            Step {current + 1} of {steps.length}
-          </span>
+          {/* Goal-gradient nudge: a count-down of what's left reads as "almost done" and lifts
+              completion more than a bare "step N of M" as the end nears (Kivetz et al. 2006). */}
+          {(() => {
+            const left = steps.length - 1 - current
+            if (left > 1) {
+              return (
+                <span className="font-mono text-sm text-ll-warm-gray">
+                  {`Step ${current + 1} of ${steps.length}`}
+                </span>
+              )
+            }
+            // Near the end the count-down becomes a small taped-free butter note — a warm
+            // "almost there" accent in the paper language, never wrapping any form input.
+            return (
+              <span className="inline-block -rotate-2 rounded-md bg-ll-note-butter px-3 py-1 font-display text-lg leading-none text-ll-ink shadow-soft">
+                {left <= 0 ? 'Last step!' : 'One step to go'}
+              </span>
+            )
+          })()}
         </div>
       </header>
 
@@ -36,16 +52,22 @@ export function WizardShell({ steps, current, children, voluntary }: WizardShell
                 <span
                   aria-current={active ? 'step' : undefined}
                   className={cn(
-                    'grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs font-bold ring-1',
-                    done && 'bg-sage-500 text-white ring-sage-500',
-                    active && 'bg-white text-sage-700 ring-sage-500',
-                    !done && !active && 'bg-cream-200 text-charcoal-faint ring-charcoal/10',
+                    'grid h-7 w-7 shrink-0 place-items-center rounded-full font-mono text-xs font-bold border-1.5',
+                    done && 'bg-ll-brand-sage-ink text-white border-ll-brand-sage-ink',
+                    active && 'bg-ll-paper text-ll-sage-deep border-ll-sage',
+                    !done && !active && 'bg-ll-sand text-ll-warm-gray border-ll-sand',
                   )}
                 >
-                  {done ? '✓' : i + 1}
+                  {done ? (
+                    <svg viewBox="0 0 16 16" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                      <path d="M3 8.5l3.5 3.5L13 4" />
+                    </svg>
+                  ) : (
+                    i + 1
+                  )}
                 </span>
                 {i < steps.length - 1 && (
-                  <span className={cn('h-px flex-1', done ? 'bg-sage-400' : 'bg-charcoal/10')} />
+                  <span className={cn('h-px flex-1', done ? 'bg-ll-sage' : 'bg-ll-sand')} />
                 )}
               </li>
             )

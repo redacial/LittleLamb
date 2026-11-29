@@ -1,5 +1,185 @@
 # Backlog.md — Resume Point
 
+## ⭐ TOP — Booking UX + Onboarding: major UI overhaul (David, 2026-09)
+Walking the redesigned demo, David flagged that the **booking user experience needs a major UI
+change** — not the logic (25h window / job-board routing / rate matching all work), the *flow and
+screens* a family moves through. All items below are DEFERRED to a dedicated design pass; captured
+here as INCOMPLETE. Direction/feel to be hashed out with David before building. Read
+DESIGN_SYSTEM.md first; build the calendar grid as ONE shared component (family + nanny). These
+supersede/absorb the older **F2** item below.
+
+### BK-1. Week-view calendar, click through weeks (not month-at-a-glance) ✅ DONE (2026-11-04)
+Google-Calendar-style **week view** as the default. Members page through weeks (prev/next) rather
+than seeing a whole month. Absorbs F2. (Month/Week toggle can remain per CLAUDE.md §6.1, but week
+is the primary view.)
+> **DONE:** new `src/components/calendar/WeekGrid.tsx` (time-axis × 7 day columns, LL design
+> language, reusable — props carry `availability` + `labelWith` for the future nanny view). The
+> family calendar defaults to Week with a Month/Week toggle; prev/next page by week in week view.
+> `MonthGrid` kept behind the toggle.
+
+### BK-2. Drag-to-create a booking on the time grid ✅ DONE (2026-11-04)
+Instead of click-a-day → then pick times in a modal: the user **drags down the time column** to
+define the slot directly. Rules: **minimum 1 hour**, snap to **15-minute intervals** (e.g. drag
+3:00–4:15). On release, a popover/modal opens **pre-filled with the dragged times**, and further
+editing happens from there.
+> **DONE:** drag down a day column in `WeekGrid` → on release the snapped slot (15-min, min 1h)
+> opens the existing booking modal pre-filled with the times (`src/lib/time.ts` owns the snap +
+> min-duration math, tested first). Time inputs now `step={900}`. Keyboard a11y path: a per-day
+> "+" button opens the modal with the default window (drag is pointer-only). All booking LOGIC
+> (createBooking, routing, rates, recurring) untouched — presentation only.
+
+### BK-3. Suggested time bubbles for "Book a nanny"
+When booking a specific nanny, offer **suggested time bubbles** (tappable quick-picks) to book into,
+rather than starting from a blank grid. Exact feel/logic TBD with David (likely driven off the
+nanny's availability + the family's history).
+
+### BK-4. Remember & pre-fill the family's last choices
+On a new booking, **auto-select the nanny the family used last** and remember saved booking info, so
+repeat bookings are near-one-tap. (Family already has bookings history to derive this from.)
+
+### BK-5. Pre-populate the notes field with the family's saved notes
+In the booking view's notes box, **pre-fill with the family's saved/profile notes** so the family
+sees what's already conveyed to the nanny, then adds booking-specific notes ON TOP — no duplicating
+what's already on file.
+
+### BK-6. Nanny-selection card picker with recommendation bubbling (DEFERRED — David, 2026-11-04)
+Replace the booking modal's plain nanny `<Select>` dropdown with a **card view**: tappable nanny
+cards that either (a) assign the nanny to the booking, or (b) open a **secondary modal showing the
+full nanny bio** before choosing. **Once matchmaking logic is engrained, the most-recommended
+nannies should bubble to the top** of the card list. Deferred this session because that ranking
+needs matchmaking logic that doesn't exist yet; an interim heuristic (availability overlap for the
+dragged slot via `isWithinAvailability` + rate overlap via `rangesOverlap`, both already imported
+into `FamilyCalendarPage`) can sort it until then. Reuse/extend `src/components/NannyCard.tsx`.
+Related: BK-3 (suggested time bubbles) and BK-4 (remember last nanny) feed the same "fast repeat
+booking" goal.
+
+### ONB-1. ⭐ IMPORTANT — TurboTax-style guided onboarding (INCOMPLETE — more to come)
+Rework onboarding into a **thorough, detailed, guided flow with easy select-options that work like
+TurboTax** — progressive branching questions with quick Yes/No / choice chips, then **freedom to add
+free-text notes** on top of each. Example: "Pets? Y/N" → if Yes → "Breed?" → optional notes. Applies
+across the family (and likely nanny) profile capture. This is a larger track than the booking items;
+**David has more to add — treat as INCOMPLETE and keep appending.** The existing YesNo control
+(`src/components/ui/YesNo.tsx`) and the pets-Y/N + birthday work from the 2026-09 redesign are the
+seed of this pattern.
+
+---
+
+## POST-MVP — family booking UX (found by David walking the app, 2026-08-23)
+
+Three findings from a real click-through of the family flow. (F2 is now absorbed by BK-1 above.)
+
+**Status (2026-08-30):**
+- **F1 — DONE.** The `bookingRules.ts` module + the rules-layer past-date backstop shipped
+  (the backstop was re-anchored to Pacific on 2026-08-30 after the suite caught it accepting
+  yesterday). Past days can't be opened or written.
+- **F3 — DONE (2026-08-30).** Shared `Toast` component + outcome-aware confirmation on the family
+  booking confirm. `resolveBookingStatus` drives the copy so confirmed / pending / same-day each
+  read differently.
+- **F2 — IN SCOPE FOR v1 (D71), NOT yet built.** Details below.
+
+### F1. Booking dates are not validated — a past date is accepted ✅ DONE
+**Verified.** `resolveBookingStatus` (`src/lib/rates.ts:104`) only tests `date === today` to route
+same-day bookings; **nothing anywhere tests `date < today`.** `MonthGrid` uses `today` purely for
+styling (`:104`), so past days are clickable and bookable. David booked a date that had already
+passed and it went through.
+
+David's direction: **do not over-engineer it.** One rule module owning all booking-time rules —
+past-date rejection plus the 24h and 48h thresholds that are currently scattered or implicit:
+- the 48h recurring auto-cancel window (`functions/src/scheduled/recurringCore.ts`)
+- the same-day routing rule (`rates.ts:104`)
+- the 48h nanny self-cancel threshold, still an open item in CLAUDE.md
+
+Put them in one place with one set of tests so the client, the rules layer and the scheduled jobs
+can't drift. Block past dates at BOTH the calendar (don't let the day open) and `confirm()` —
+the UI guard is the courtesy, the submit guard is the correctness.
+
+### F2. Calendar should be week-first with a real day/hour grid
+Today it is month-only (`MonthGrid`), click-a-day, with no hour resolution — so a family cannot see
+how a day is actually laid out. Wanted: **weekly by default, expandable to monthly**, Google
+Calendar-style — the full day split by hour, with drag-and-drop to create and move events.
+
+Note CLAUDE.md §6.1 already specs Month/Week/Day/List toggles, so this is closing a spec gap rather
+than adding scope. The nanny calendar (§6.2) has the same requirement plus drag-to-set-availability,
+so build the grid as one shared component, not twice.
+
+### F3. No confirmation after booking — the family gets silence
+**Verified.** `confirm()` in `FamilyCalendarPage.tsx` closes the modal and clears state; there is no
+success message, and **no Toast component exists anywhere** in `src/components/ui/`. So a family
+clicks Confirm and just... watches the modal vanish.
+
+Needs to distinguish the outcomes, because they mean different things:
+- **confirmed** → "Booked — thank you!"
+- **pending** (outside the nanny's hours, or a rate mismatch) → "Sent to [nanny] to accept — we'll
+  email you either way."
+- **same-day/open** → "Posted for our nannies to pick up."
+
+`resolveBookingStatus` already returns exactly this distinction, so the copy can be driven off its
+result. A shared Toast in `components/ui/` is the reusable fix — several other flows (approve/reject,
+badge save, policy save) currently succeed just as silently.
+
+---
+
+
+## ⚠️ HELD FOR DAVID'S REVIEW — two money-facing bugs (found 2026-08-18, NOT fixed)
+
+Both are verified and neither is fixed, at David's instruction. Both are display/consistency bugs
+rather than mischarges — **no card is charged incorrectly today** — but both mislead people about
+money, and one is a trap for whoever touches it next.
+
+### M1. Billing rates hardcoded in three UIs ✅ DONE (verified 2026-08-30, shipped earlier)
+All three files now read `useBillingConfig()`: `FamilyBillingPage` uses the hook directly,
+`AdminBillingPage` derives `SUBSCRIPTION`/`PER_BOOKING` from `billingConfig.subscriptionCents/100`,
+`AdminAnalyticsPage` uses the hook. Tests exist (`FamilyBillingPage.test.tsx`,
+`AdminBillingPage.rates.test.tsx`, `AdminAnalyticsPage.test.tsx`). D72 confirmed shipping it now
+(billing-off is the safest window). The original description is kept below for history.
+
+### M1 (original). Billing rates are hardcoded in three UIs while `config/billing` is authoritative
+`src/pages/family/FamilyBillingPage.tsx:9-10`, `src/pages/admin/AdminBillingPage.tsx:9-10`,
+`src/pages/admin/AdminAnalyticsPage.tsx:7-8` each declare `const SUBSCRIPTION = 25` /
+`const PER_BOOKING = 1`.
+
+The server reads rates from `config/billing` (`quarterlyCharge.ts` → `loadRates()`), and the admin
+Settings > Billing tab writes that doc. So the moment anyone changes the price in Settings:
+- the family's "estimated next bill" keeps showing the OLD price while their card is charged the NEW one,
+- the admin's CSV export — the file handed to a bookkeeper — is computed from the stale constant,
+- Analytics revenue is wrong.
+
+`useBillingConfig()` already exists (`src/hooks/useAdmin.ts:43-69`) and is the fix: read the live
+rates in all three files. Low effort. Held only because it touches money display.
+
+### M2. Invoices are written by the server and read by nobody, and the type doesn't match
+`grep "collection(db, 'invoices')" src/` → **zero matches.** Both invoice-history UIs are static
+placeholder text, and `FamilyBillingPage`'s Download button regenerates a *client-side estimate*
+rather than the stored invoice (`pdfPath` is written and stored but never offered).
+
+The trap: the client `Invoice` type (`src/types/index.ts`) does not describe what is stored.
+**`total` (dollars) vs the server's `totalCents`** — a $27.00 invoice is stored as `2700`. Wiring a
+list to the declared type renders `$undefined`; "fixing" it by renaming without dividing ships a
+100× overstatement. A full warning now sits at the type definition.
+
+Recommended when David is ready: pick cents as the single representation, convert only at render,
+and reconcile the whole type in ONE change rather than field-by-field.
+
+---
+
+
+> **UPDATE (Phase 6–7, 2026-06-11):** Two further phases shipped after the Phase 5 snapshot below.
+> - **Phase 6 — Design System Migration ✅** Full migration off the old Warm Editorial system to the
+>   locked **Premium Playful** `DESIGN_SYSTEM.md` (`ll-*` tokens, Caveat/DM Sans/DM Mono, Framer Motion
+>   springs). Zero old tokens remain in `src/`. Decisions D19–D24.
+> - **Phase 7 — Deferred Phase 4 polish ✅** All 7 deferred items done: public marketing site
+>   (`/`, `/for-families`, `/for-nannies`, `/apply`); reviews on nanny dashboard + bookings page;
+>   `notifications.ts` no-op email layer wired into booking writes (provider still BLOCKING);
+>   `recurring.ts` 48h-conflict detection (+tests); `exporters.ts` CSV/PDF wired into billing;
+>   admin Create-Booking override; MonthGrid drag-to-select. Plus resilience fixes (auth loader
+>   watchdog, CSS-keyframe hero) and a full **design sweep** (`design-audit.md`) that caught and
+>   fixed WCAG-AA contrast failures on the primary CTA, trust chips, and focus ring + added skip
+>   links. Decisions D25–D34. **26 tests green, tsc clean, build OK.**
+> - **Top remaining (not code-blockers):** emulator rules unit tests (Firebase CLI now installed);
+>   real nanny photos + testimonials + founder bios (product/content, see design-audit.md);
+>   Phase 7b design sweep of the authenticated screens; clear dev-only npm advisories via vite 8.
+
+
 > **How to resume (per CLAUDE.md › Context Management):**
 > 1. Read `CLAUDE.md` (spec + flows), `DECISIONS.md` (decisions so far), and this file.
 > 2. Run `git log --oneline` to confirm what's committed.
@@ -128,3 +308,37 @@ Work all 17 checklist sections in `docs/security-checklist.md`. Specific TODOs a
 - Intro video storage approach (direct-to-Storage upload with rules-enforced size cap).
 - Calendly: env-config field only (no live integration) — it's a BLOCKING open item in the flow docs.
 - Email provider (SendGrid/Resend) and Calendar API are BLOCKING open items — build UI/triggers as no-op stubs documented as pending.
+
+---
+
+## CURRENTLY OPEN (2026-08-11)
+
+Live tracker for work that is still outstanding. Everything above this line is the original
+build plan and is historical — read `session-log/NEXT-SESSION.md` for the actual next steps.
+
+### Small / mechanical
+- ✅ ~~Root `npm run lint` is broken.~~ **Done 2026-08-11 (D59).** ESLint 9 + flat config at
+  root and in `functions/`; 0 errors in both, lint step re-added to CI. Note the regression it
+  caused and how it was fixed — a root flat config silently switches `functions/` into flat
+  mode, which broke the `firebase deploy` predeploy hook.
+- **`--max-warnings 0` ratchet.** 3 `react-refresh/only-export-components` warnings remain
+  (`MonthGrid.tsx:172`, `RateRangeInput.tsx:28`, `WaitlistModal.tsx:32`). Move the
+  non-component exports to sibling files, then add the flag so new warnings can't accumulate.
+- **Mail quota has no admin surface.** `quota_exceeded` mail docs are terminal and logged but
+  invisible in the UI — if a legitimate user trips the cap, nobody finds out.
+
+### Configuration tasks (console, not code — need David)
+> Use the **`launch-concierge`** agent (`.claude/agents/launch-concierge.md`) for these — it
+> carries the project IDs, click-paths and current state, and runs in a parallel terminal.
+
+- ✅ ~~Blaze upgrade~~ — **done 2026-08-11.** Unblocked all 7 functions, email, and billing.
+- ✅ ~~Firestore backups / PITR~~ — **done 2026-08-11.** The one item whose downside was
+  permanent, unrecoverable data loss. Deferred five sessions before it landed.
+- **Stripe test keys** — highest value remaining; 15 min, no business verification needed.
+- **Resend API key** — not actually DNS-blocked: `onboarding@resend.dev` works immediately for
+  pipeline testing. Only the real sender domain needs DNS.
+- **App Check reCAPTCHA v3 site key.** Enforcement is wired but inert until a key exists.
+  `createSetupIntent`/`savePaymentMethod` set `enforceAppCheck: true`, so card capture is
+  dead-on-arrival until then. See `docs/app-check-runbook.md`.
+- **Wix DNS access** — the only blocker that can slip launch by months, and the only one with
+  no workaround. Owner unknown.

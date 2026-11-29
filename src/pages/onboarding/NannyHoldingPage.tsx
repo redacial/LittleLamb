@@ -1,82 +1,47 @@
 import { Link } from 'react-router-dom'
+import { motion } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
 import { signOut } from '../../lib/auth'
 import { Logo, Button, Card } from '../../components/ui'
-import { cn } from '../../lib/cn'
-import type { NannyStage } from '../../types'
+import { useSpringIn } from '../../lib/motion'
 
-const STAGES: { key: NannyStage; label: string }[] = [
-  { key: 'application_received', label: 'Application received' },
-  { key: 'under_review', label: 'Under review' },
-  { key: 'interview_scheduled', label: 'Interview scheduled' },
-  { key: 'decision_made', label: 'Decision made' },
-]
-
-// Configured in admin Settings (Calendly is a documented open item). Placeholder until set.
-const CALENDLY_URL = 'https://calendly.com/littlelamb/interview'
-
+/**
+ * Sitter "holding" page at /nanny/setup's old gateway. Under the listing-service model (D77)
+ * Little Lamb does not approve or interview sitters, so there is no review/interview tracker and
+ * no approval gate — a new sitter is active the moment they sign up and comes straight here on
+ * their way to the setup wizard. This page is now just a warm welcome into profile setup.
+ * (A legacy/deactivated account would be routed to /nanny/declined by homeRouteFor, not here.)
+ */
 export function NannyHoldingPage() {
   const { profile } = useAuth()
-  const stage = profile?.stage ?? 'application_received'
-  const currentIndex = STAGES.findIndex((s) => s.key === stage)
+  const springIn = useSpringIn()
+  const firstName = profile?.fullName?.split(' ')[0] ?? 'there'
 
   return (
-    <main className="min-h-screen bg-cream">
+    <main className="min-h-screen bg-ll-paper">
       <header className="flex items-center justify-between px-6 py-4">
         <Logo />
         <Button variant="ghost" size="sm" onClick={() => signOut()}>Log out</Button>
       </header>
       <div className="mx-auto max-w-xl px-6 py-12">
-        <p className="eyebrow">Your application</p>
-        <h1 className="mt-2 text-display-md">
-          We’ve got your application, {profile?.fullName?.split(' ')[0] ?? 'there'}
-        </h1>
-        <p className="mt-3 text-charcoal-muted">
-          Here’s where you are in our review. We’ll email you at each step.
+        <p className="eyebrow font-mono text-ll-sage-deep">Welcome to Little Lamb</p>
+        <h1 className="mt-2 text-display-md">You’re in, {firstName} — let’s build your profile</h1>
+        <p className="mt-3 text-ll-warm-gray">
+          Build your profile so Santa Barbara families can find you: a photo, a short bio, your
+          badges, and the hours you want to work. You can stop and come back any time — progress
+          is saved.
         </p>
-
-        <Card className="mt-8">
-          <ol className="space-y-4">
-            {STAGES.map((s, i) => {
-              const done = i < currentIndex
-              const active = i === currentIndex
-              return (
-                <li key={s.key} className="flex items-center gap-3">
-                  <span
-                    className={cn(
-                      'grid h-7 w-7 place-items-center rounded-full text-xs font-bold ring-1',
-                      done && 'bg-sage-500 text-white ring-sage-500',
-                      active && 'bg-white text-sage-700 ring-sage-500',
-                      !done && !active && 'bg-cream-200 text-charcoal-faint ring-charcoal/10',
-                    )}
-                  >
-                    {done ? '✓' : i + 1}
-                  </span>
-                  <span className={cn('font-semibold', active ? 'text-charcoal' : 'text-charcoal-muted')}>
-                    {s.label}
-                  </span>
-                </li>
-              )
-            })}
-          </ol>
-
-          {stage === 'interview_scheduled' && (
-            <a href={CALENDLY_URL} target="_blank" rel="noreferrer">
-              <Button className="mt-5">Book your interview slot</Button>
-            </a>
-          )}
-        </Card>
-
-        <Card className="mt-6">
-          <h2 className="font-display text-xl">Get a head start</h2>
-          <p className="mt-1 text-sm text-charcoal-muted">
-            Build your profile now — photo, bio, video, and availability — so you’re live the
-            instant you’re approved. Progress is saved.
-          </p>
-          <Link to="/nanny/setup">
-            <Button className="mt-4">Complete your profile</Button>
-          </Link>
-        </Card>
+        <motion.div className="mt-8" {...springIn}>
+          <Card surface="paper">
+            <h2 className="font-display text-display-sm">One more step</h2>
+            <p className="mt-1 text-sm text-ll-warm-gray">
+              Families see your profile before they book, so this is worth a few minutes.
+            </p>
+            <Link to="/nanny/setup">
+              <Button className="mt-4">Continue to your profile</Button>
+            </Link>
+          </Card>
+        </motion.div>
       </div>
     </main>
   )

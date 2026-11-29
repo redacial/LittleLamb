@@ -3,7 +3,8 @@
 import { useEffect, useState, useCallback } from 'react'
 import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore'
 import { db } from '../lib/firebase'
-import type { FamilyProfile, NannyProfile } from '../types'
+import { parseRateDollars, nannyFloorRange, familyCeilingRange } from '../lib/rates'
+import type { Child, FamilyProfile, NannyProfile } from '../types'
 
 function stripUndefined<T extends object>(obj: T): Partial<T> {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>
@@ -70,4 +71,54 @@ export function useNannyProfile(uid: string | undefined) {
 // ---- Mark onboarding wizard complete (flips users/{uid}.wizardComplete) -----
 export async function completeWizard(uid: string) {
   await updateDoc(doc(db, 'users', uid), { wizardComplete: true, updatedAt: serverTimestamp() })
+}
+
+// ---- Wizard resume + partial-entry preservation -----------------------------
+// Everything below exists because the setup wizards used to DISCARD half-finished input.
+// These are pure helpers so both wizards share one definition of "the user typed
+// something here", and so that definition is unit-testable on its own.
+
+/**
+ * Where to reopen a wizard, given whatever the profile has. Anything missing, negative,
+ * fractional or beyond the last step falls back to the first step — a stored value we
+ * don't recognise must never strand someone on a blank screen.
+ */
+export function resumeStep(stored: number | undefined, stepCount: number): number {
+  if (!Number.isInteger(stored)) return 0
+  const step = stored as number
+  if (step < 0 || step > stepCount - 1) return 0
+  return step
+}
+
+/**
+ * Has the parent put ANY content in this child row?
+ *
+ * The old test was `c.name` alone, which silently deleted a row where an age and
+ * interests had been typed but the name hadn't yet. A row counts as real if any of its
+ * three fields has content; only a row left completely untouched is dropped.
+ */
+export function childHasContent(c: Child): boolean {
+  return Boolean(c.name.trim() || (c.birthday ?? '').trim() || (c.interests ?? '').trim())
+}
+
+/**
+ * The rate patch to merge into a profile save (partner meeting 2026-09: single value, not a pair).
+ * A nanny types a FLOOR, a family a CEILING; the value is mapped to the internal RateRange via the
+ * role's range builder. A raw string that doesn't parse yet is kept in rateDraft.min (max unused)
+ * so an abandoned wizard doesn't lose it, and is hydrated back from there.
+ *
+ * `rateDraft: null` (rather than omitting it) is deliberate: it must actively CLEAR a previously
+ * stored draft, and stripUndefined only strips `undefined`, so null survives to Firestore as a
+ * delete-by-overwrite.
+ */
+export function ratePatchValue(
+  value: string,
+  role: 'family' | 'nanny',
+): Partial<FamilyProfile & NannyProfile> {
+  const cents = parseRateDollars(value)
+  if (cents !== null) {
+    return { rateRange: role === 'nanny' ? nannyFloorRange(cents) : familyCeilingRange(cents), rateDraft: null }
+  }
+  const touched = value.trim() !== ''
+  return { rateDraft: touched ? { min: value.trim(), max: '' } : null }
 }

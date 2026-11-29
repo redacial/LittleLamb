@@ -2,10 +2,33 @@ node_modules/
 .env
 .env.local
 .env.*.local
+.env.production
+.env.staging
 dist/
+dist-landing/
 *.tsbuildinfo
 .firebase/
 firebase-debug.log
 firestore-debug.log
 *-debug.log
 .DS_Store
+
+# Design knowledge/gate layer (local only, not shipped)
+vendor/
+scripts.zip
+
+# Firebase emulator state (--import/--export-on-exit)
+.emulator-data/
+
+# Session scratch dir (temp files, never committed)
+scratchpad/
+
+# Launch-video media + local-only artifacts (scripts/docs in video-brief/ are tracked)
+video-brief/clips/*.mp4
+video-brief/clips/raw/
+video-brief/voiceover/*.aiff
+video-brief/voiceover/*.m4a
+video-brief/rough-cut.mp4
+video-brief/rough-cut-work/
+video-brief/scout/
+video-brief/tools/.auth/

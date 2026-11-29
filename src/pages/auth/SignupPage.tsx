@@ -15,7 +15,7 @@ import { useReferralCapture, clearCapturedReferral } from '../../hooks/useReferr
 import { AuthShell } from '../../components/auth/AuthShell'
 import { RoleToggle, type SignupRole } from '../../components/auth/RoleToggle'
 import { GoogleButton } from '../../components/auth/GoogleButton'
-import { Button, Input } from '../../components/ui'
+import { Button, Input, BetaNotice } from '../../components/ui'
 
 /**
  * Account creation. The full application questionnaires (neighborhood, children, experience,
@@ -33,6 +33,7 @@ export function SignupPage() {
   const [email, setEmail] = useState('')
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
+  const [agreedToTerms, setAgreedToTerms] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
@@ -42,9 +43,24 @@ export function SignupPage() {
 
   if (user && profile) return <Navigate to={homeRouteFor(profile)} replace />
 
+  /**
+   * The Terms acknowledgment is a required, affirmative step (D77 / business plan): Little Lamb
+   * is a job-LISTING service, so a family must actively accept that THEY choose, vet, and hire
+   * sitters before any account is created. Both signup paths run this first, so neither
+   * createAccount nor signInWithGoogle fires without an acceptance to record.
+   */
+  function termsBlock(): boolean {
+    if (!agreedToTerms) {
+      setError('Please accept the Terms of Service to continue.')
+      return true
+    }
+    return false
+  }
+
   async function handleSignup(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
+    if (termsBlock()) return
 
     const name = cleanLine(fullName, 80)
     const cleanedPhone = cleanPhone(phone)
@@ -59,7 +75,7 @@ export function SignupPage() {
         email: email.trim().toLowerCase(),
         password,
         fullName: name,
-        phone: cleanedPhone,
+        phone: role === 'nanny' ? cleanedPhone : '',
         role,
         referredBy: referralCode,
         referralSource: referralCode ? 'referral_link' : null,
@@ -74,6 +90,7 @@ export function SignupPage() {
 
   async function handleGoogle() {
     setError(null)
+    if (termsBlock()) return
     setBusy(true)
     try {
       await signInWithGoogle(role, {
@@ -92,24 +109,28 @@ export function SignupPage() {
       footer={
         <p>
           Already have an account?{' '}
-          <Link to="/login" className="font-bold text-sage-600 underline-offset-2 hover:underline">
+          <Link to="/login" className="font-bold text-ll-sage-deep underline-offset-2 hover:underline">
             Log in
           </Link>
         </p>
       }
     >
       <h1 className="text-display-md">Join Little Lamb</h1>
-      <p className="mt-2 text-charcoal-muted">
+      <p className="mt-2 text-ll-warm-gray">
         {role === 'family'
-          ? 'Create your family account. We review every application before your account goes live.'
-          : 'Apply to join the nanny network. We review and interview before approval.'}
+          ? 'Create your family account. Your first two bookings are free.'
+          : 'Create your free sitter account, build a profile, and set your own hours.'}
       </p>
 
       {referralCode && (
-        <p className="mt-4 rounded-xl bg-sage-50 px-3 py-2 text-sm text-sage-700 ring-1 ring-sage-200">
+        <p className="mt-4 rounded-ll-input border-1.5 border-ll-sage-wash bg-ll-note-sage px-3 py-2 text-sm text-ll-ink">
           You were referred — welcome! We'll note who sent you.
         </p>
       )}
+
+      <div className="mt-4">
+        <BetaNotice context="signup" />
+      </div>
 
       <div className="mt-6">
         <RoleToggle value={role} onChange={setRole} />
@@ -131,13 +152,16 @@ export function SignupPage() {
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <Input
-          label="Phone"
-          type="tel"
-          autoComplete="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
+        {/* Families give their phone in the setup wizard; only sitters are asked here. */}
+        {role === 'nanny' && (
+          <Input
+            label="Phone"
+            type="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        )}
         <Input
           label="Password"
           type="password"
@@ -147,8 +171,34 @@ export function SignupPage() {
           onChange={(e) => setPassword(e.target.value)}
           required
         />
+        {/* Affirmative Terms acknowledgment (D77 / business plan). Little Lamb is a job
+            LISTING service, not an agency — the family actively accepts that THEY choose, vet,
+            and hire sitters. Required: both signup paths are gated on it. The label text after
+            "I'm responsible for choosing…" is the checkbox's accessible name. */}
+        <label className="flex cursor-pointer items-start gap-3 rounded-ll-input border-1.5 border-ll-sand bg-ll-paper p-3">
+          <input
+            type="checkbox"
+            checked={agreedToTerms}
+            onChange={(e) => setAgreedToTerms(e.target.checked)}
+            className="mt-0.5 h-5 w-5 shrink-0 rounded accent-ll-sage-deep"
+          />
+          <span className="text-sm text-ll-warm-gray">
+            {role === 'family'
+              ? 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing, interviewing, and hiring my own sitter. '
+              : 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing which families I work with. '}
+            I agree to the{' '}
+            <Link to="/terms" className="font-semibold text-ll-sage-deep underline-offset-2 hover:underline">
+              Terms of Service
+            </Link>{' '}
+            and{' '}
+            <Link to="/privacy" className="font-semibold text-ll-sage-deep underline-offset-2 hover:underline">
+              Privacy Policy
+            </Link>
+            .
+          </span>
+        </label>
         {error && (
-          <p role="alert" className="text-sm font-semibold text-terracotta-600">
+          <p role="alert" className="text-sm font-semibold text-red-600">
             {error}
           </p>
         )}
@@ -157,10 +207,10 @@ export function SignupPage() {
         </Button>
       </form>
 
-      <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-charcoal-faint">
-        <span className="h-px flex-1 bg-charcoal/10" />
+      <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-warm-gray">
+        <span className="h-px flex-1 bg-ll-sand" />
         or
-        <span className="h-px flex-1 bg-charcoal/10" />
+        <span className="h-px flex-1 bg-ll-sand" />
       </div>
 
       <GoogleButton onClick={handleGoogle} loading={busy} label="Sign up with Google" />

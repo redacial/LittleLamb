@@ -65,8 +65,10 @@ Status legend: ✅ done · ⚠️ done with a noted follow-up · ⏭️ deferred
   (e.g. failed-payment / abuse alerts) to be configured in the console pre-launch.
 
 ## 11. Security Testing and Audits ⚠️
-- This document + line-by-line rules review + dependency scan. Penetration testing and rules
-  emulator tests scheduled before launch.
+- This document + line-by-line rules review + dependency scan.
+- Rules emulator unit tests are **done** (`firestore-tests/`, 19 cases) — this section
+  previously said they were "scheduled before launch", which line 114 below already superseded.
+- Penetration testing still outstanding before launch.
 
 ## 12. Backup and Disaster Recovery ⏭️
 - Enable scheduled Firestore exports (PITR / daily export to GCS) in the project. Configuration
@@ -78,12 +80,30 @@ Status legend: ✅ done · ⚠️ done with a noted follow-up · ⏭️ deferred
   (esbuild dev server, vite dev server, vitest UI) — none ship in the production bundle or run
   in a user's browser. Fully clearing them needs vite 8 (breaking); deferred, tracked in Backlog.
 
-## 14. Rate Limiting and Anti-Abuse ✅
-- Firebase App Check (reCAPTCHA v3) wired in `firebase.ts` — attests requests originate from our
-  app before backends accept them, mitigating credential-stuffing and scripted abuse. Activates
-  when `VITE_FIREBASE_APPCHECK_SITE_KEY` is set (no-op in local/emulator dev).
-- Firebase Auth applies its own brute-force throttling (`auth/too-many-requests`, surfaced
-  generically).
+## 14. Rate Limiting and Anti-Abuse ⚠️
+**Previously marked ✅ — that was an overstatement. Corrected 2026-08-10.** App Check is code-wired
+but has never actually been in effect, in two independent ways:
+- **No site key anywhere.** `VITE_FIREBASE_APPCHECK_SITE_KEY` is **empty** in `.env`,
+  `.env.staging`, and `.env.production`, so the `if (appCheckSiteKey)` guard in
+  `src/lib/firebase.ts` / `src/landing/firebase.ts` never fires and `initializeAppCheck` has
+  never run in any deployed build. No request has ever carried an attestation token.
+- **No backend enforcement.** Before this session there was **zero** `enforceAppCheck` in
+  `functions/src/` and **zero** `request.app` in `firestore.rules` — so even with a key pasted
+  in, nothing would have rejected a token-less request. The earlier claim that backends "accept
+  them" only after attestation was wrong.
+
+Fixed this session (partially): `enforceAppCheck: true` added to both callables
+(`createSetupIntent`, `savePaymentMethod`) so the key becomes a real switch. `request.app` is
+**deliberately not** required in `firestore.rules` — a misconfigured key must never be able to
+take the public `waitlist` form (the pre-launch site's only conversion path) offline. Turning the
+key on is a console task: see **`docs/app-check-runbook.md`**.
+
+**The section title also overstates.** There is no rate limiting on the platform's own write
+paths. Firebase Auth's brute-force throttle (`auth/too-many-requests`, surfaced generically) is
+real but applies only to *login*; it does nothing for the `mail` and `waitlist` create paths,
+which are the actual abusable surfaces (public/signed-in create, email-triggering). Server-side
+quota work on the `mail` path is landing separately this session — that, not App Check, is the
+real abuse control on the outbound-email path.
 
 ## 15. Data Privacy Compliance ⚠️
 - Data minimization: only fields the product needs are collected. Account deactivation requests
@@ -108,10 +128,65 @@ Status legend: ✅ done · ⚠️ done with a noted follow-up · ⏭️ deferred
    update; admin-only.
 4. **Dependencies** — firebase 10 → 12; remaining advisories are dev-only.
 5. **CSP** — added a tight Content-Security-Policy to hosting headers.
-6. **App Check** — wired reCAPTCHA v3 attestation.
+6. **App Check** — wired reCAPTCHA v3 attestation **in client code only**. Not in effect: no
+   site key is configured in any env, so it never initializes, and at the time this line was
+   written nothing enforced it server-side either. See the corrected §14.
 
 ## Outstanding before launch (tracked in Backlog.md)
-- Rules emulator unit tests (Firebase CLI unavailable in build env).
+- ~~Rules emulator unit tests~~ ✅ **Done** — see the backend section below.
 - Firestore scheduled backups / PITR.
 - In-app MFA, privacy policy content, monitoring alerts, incident runbook.
 - Clear dev-only `npm audit` advisories via vite 8 upgrade.
+
+---
+
+## Backend surface audit (Cloud Functions — 2026-08-04)
+
+The `functions/` backend and its client seams were added this session (written, not yet
+deployed — Blaze-gated). Security review of the new surface:
+
+### New/changed authorization (verified by rules unit tests)
+The repo's **first security-rules unit tests** now live in `firestore-tests/`
+(`@firebase/rules-unit-testing`, run against the emulator, 11 cases green). They cover the
+rules added/changed this session:
+- **`mail`** — create-only for signed-in users, restricted to a **known `event.type`**,
+  `status=='pending'`, server timestamp; admin-read-only (cannot be enumerated). Verified:
+  unknown event type denied, non-pending status denied, unauthenticated create denied,
+  non-admin read denied.
+- **`families` billing fields** — `hasPaymentMethod` and `stripeCustomerId` are
+  **server-write-only** (set only by the `savePaymentMethod` function). Verified: a family
+  cannot self-set either field, but can still edit non-billing profile fields.
+- **`invoices`** — family reads only its own; create/update admin-only. Verified.
+- **`billing_alerts`** — admin-only read + write (server-written). Verified.
+- **`storage.rules`** — `invoices/{familyId}/…` readable only by that family; no client writes.
+
+### Function-level authz
+- Callables (`createSetupIntent`, `savePaymentMethod`) reject unauthenticated callers
+  (`request.auth` check → `HttpsError('unauthenticated')`) and scope every write to the
+  caller's own `uid`.
+- The **Stripe webhook** verifies the `stripe-signature` against `STRIPE_WEBHOOK_SECRET`
+  before acting — unsigned/forged events are rejected with 400.
+- All provider keys (Resend, Stripe secret + webhook) are **`defineSecret` secrets**, bound
+  per-function, never in client env or source. Publishable Stripe key is client-public by design.
+- Email sending is server-side only; the client just enqueues a `mail` doc, so no provider
+  key ever reaches the browser.
+
+### Billing safety
+- The quarterly charge is **inert by default**: it only charges when deployed AND
+  `config/billing.enabled === true` (default false → dry-run computes totals + writes
+  invoices but never moves money). Session code targets Stripe **test mode** only.
+
+### npm advisories (new `functions/` package)
+- **Production deps** (`firebase-functions`, `firebase-admin`, `resend`, `stripe`, `pdfkit`):
+  8 *moderate* advisories, all a single transitive `uuid` bounds-check issue pulled in via
+  Google's own `@google-cloud/*`/`teeny-request` chain inside `firebase-admin`. Fixing
+  requires an upstream Google bump; forcing it would downgrade `firebase-admin` to v10
+  (breaking, net-worse). **Wait-for-upstream**, not actionable locally.
+- **Dev-only** (`vitest`/`vite`/`esbuild`): high/critical advisories exist but are test
+  tooling that never ships in the deployed function bundle. Same class as the client's
+  dev-only advisories; cleared by a future vitest/vite major bump.
+
+### Still Blaze-gated (cannot verify until deploy)
+Real card charges, live Resend delivery, live webhook round-trip, and the `onSchedule` crons
+firing. Exercisable in the emulator against Stripe test + a Resend test key; production
+behavior confirmed on Blaze day.
