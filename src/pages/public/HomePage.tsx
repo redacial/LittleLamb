@@ -106,8 +106,7 @@ function Hero() {
             Santa Barbara · opening January 2027
           </p>
           <h1 className="mt-5 font-display text-[clamp(3rem,8vw,5rem)] leading-[0.9] text-ll-ink">
-            Care you can trust, <DrawnUnderline tone="terra">tonight</DrawnUnderline> or every
-            Tuesday.
+            It takes a <DrawnUnderline tone="terra">village</DrawnUnderline>. Find yours.
           </h1>
           <p className="mt-6 max-w-[34rem] text-lg leading-relaxed text-ll-ink">
             Little Lamb is a local board where Santa Barbara families and sitters find each other.
