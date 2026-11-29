@@ -133,7 +133,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
             data-ll-modal-panel
             tabIndex={-1}
             className={cn(
-              'relative w-full max-w-lg rounded-t-ll-modal bg-ll-cream p-6 shadow-lift sm:rounded-ll-modal',
+              'relative w-full max-w-lg rounded-t-ll-modal bg-ll-paper p-6 shadow-lift sm:rounded-ll-modal',
               'max-h-[90vh] overflow-y-auto outline-none',
               className,
             )}
@@ -152,7 +152,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
               className={cn(
                 'absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full',
                 'text-xl leading-none text-ll-warm-gray transition-colors',
-                'hover:bg-ll-cream-dark hover:text-ll-ink',
+                'hover:bg-ll-sand hover:text-ll-ink',
                 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ll-sage',
               )}
             >
