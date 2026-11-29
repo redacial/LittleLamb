@@ -62,20 +62,18 @@ export function AdminSettingsPage() {
  */
 function EmailCopyNote() {
   return (
-    <Card className="max-w-2xl space-y-3">
+    <Card surface="paper" className="max-w-2xl space-y-3">
       <CardLabel>Automated emails</CardLabel>
       <p className="text-sm text-ll-ink">
         Email copy is currently developer-managed — there’s nothing to edit here yet.
       </p>
       <p className="text-sm text-ll-warm-gray">
-        Approval and rejection notices, booking confirmations, application status updates and
-        quarterly invoices are all sent automatically. Their wording lives in the platform code
+        Account notices, booking confirmations and invoices are all sent automatically. Their wording lives in the platform code
         (<span className="font-mono text-mono-sm">functions/src/email/templates.ts</span>), so a
         change to any of them is a quick developer task rather than something you can edit here.
       </p>
       <p className="text-sm text-ll-warm-gray">
-        The links these emails point to <em>are</em> yours to change: the interview booking link
-        lives on the Calendly tab, and the policy text they reference lives on the Policies tab.
+        The policy text these emails reference <em>is</em> yours to change, on the Policies tab.
       </p>
     </Card>
   )
@@ -123,7 +121,7 @@ function PoliciesCard() {
   }
 
   return (
-    <Card className="max-w-2xl space-y-3">
+    <Card surface="paper" className="max-w-2xl space-y-3">
       <CardLabel>Platform policies</CardLabel>
       <p className="text-sm text-ll-warm-gray">
         Shown on the Policies page for families and nannies. One rule per line — each line
@@ -188,7 +186,7 @@ function BillingConfigCard() {
   }
 
   return (
-    <Card className="max-w-lg space-y-4">
+    <Card surface="paper" className="max-w-lg space-y-4">
       <CardLabel>Billing configuration</CardLabel>
       <Input
         label="Yearly subscription ($)"
@@ -290,12 +288,13 @@ function BadgeCatalogCard() {
   }
 
   return (
-    <Card className="max-w-2xl space-y-4">
+    <Card surface="paper" className="max-w-2xl space-y-4">
       <CardLabel>Badge master list</CardLabel>
       <p className="text-sm text-ll-warm-gray">
-        Self-reported (sage) badges are chosen by nannies. Admin-verified (periwinkle) badges are
-        assigned by you after an interview. Editing a label updates it everywhere; the badge stays
-        attached to the nannies who already have it.
+        Trait (sage) badges are chosen by nannies. Credential (periwinkle) badges record what a
+        sitter tells you they hold; Little Lamb does not verify them. Both show as self-reported.
+        Editing a label updates it everywhere; the badge stays attached to the nannies who
+        already have it.
       </p>
 
       {loading ? (
@@ -319,7 +318,7 @@ function BadgeCatalogCard() {
         </div>
       )}
 
-      <div className="flex flex-wrap items-end gap-2 border-t-1.5 border-ll-cream-dark pt-4">
+      <div className="flex flex-wrap items-end gap-2 border-t-1.5 border-ll-sand pt-4">
         <Input
           label="New badge label"
           placeholder="e.g. Infant Sleep Trained"
@@ -332,8 +331,8 @@ function BadgeCatalogCard() {
           value={newType}
           onChange={(e) => setNewType(e.target.value === 'verified' ? 'verified' : 'self')}
         >
-          <option value="self">Self-reported</option>
-          <option value="verified">Admin-verified</option>
+          <option value="self">Trait</option>
+          <option value="verified">Credential</option>
         </Select>
         <Button size="sm" variant="secondary" onClick={addBadge} disabled={!newLabel.trim()}>
           Add

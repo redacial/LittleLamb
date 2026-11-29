@@ -14,7 +14,8 @@ type Tab = 'active' | 'pending' | 'inactive' | 'rejected'
  * Reviews, and Reject/Reinstate (remove/restore — the Terms-enforcement path). Little Lamb does
  * not approve or interview sitters (D77), so there is no application-stage / interview tracker;
  * the Approve control remains only as a fallback for any legacy account still marked pending.
- * Theme note: this is a dense work surface — rows stay calm (no tilt, no grain). Only the tab
+ * Theme note: this is a dense work surface — paper rows on the paper shell, sand tab strip, no
+ * tilt or grain. Only the tab
  * strip and status pills carry colour; motion is limited to button hover/focus.
  */
 export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'family'> }) {
@@ -31,11 +32,11 @@ export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'famil
 
   return (
     <>
-      <PageHeader title={role === 'nanny' ? 'Nannies' : 'Families'} subtitle="Review applications and manage accounts." />
+      <PageHeader title={role === 'nanny' ? 'Nannies' : 'Families'} subtitle="Manage accounts, credentials and reviews." />
       <PageBody>
         <div
           role="tablist"
-          className="mb-5 flex gap-1 rounded-full border-1.5 border-ll-cream-dark bg-ll-cream-dark p-1"
+          className="mb-5 flex gap-1 rounded-full border-1.5 border-ll-sand bg-ll-sand p-1"
         >
           {(['pending', 'active', 'inactive', 'rejected'] as Tab[]).map((t) => {
             const selected = tab === t
@@ -46,9 +47,9 @@ export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'famil
                 aria-selected={selected}
                 onClick={() => setTab(t)}
                 className={cn(
-                  'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage focus-visible:ring-offset-2 focus-visible:ring-offset-ll-cream',
+                  'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage focus-visible:ring-offset-2 focus-visible:ring-offset-ll-sand',
                   selected
-                    ? 'bg-ll-sage-light text-ll-sage-deep shadow-soft'
+                    ? 'bg-ll-note-sage text-ll-sage-deep shadow-soft'
                     : 'text-ll-warm-gray hover:text-ll-ink',
                 )}
               >
@@ -79,7 +80,7 @@ export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'famil
         {loading ? (
           <p className="text-ll-warm-gray">Loading…</p>
         ) : error ? null : filtered.length === 0 ? (
-          <Card className="bg-ll-cream">
+          <Card surface="paper">
             <p className="text-sm text-ll-warm-gray">
               Nobody in this list{truncated ? ' yet — load more to keep looking.' : '.'}
             </p>
@@ -193,7 +194,7 @@ function PersonRow({
   }
 
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-3">
+    <Card surface="paper" inset={false} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
       <div className="flex items-center gap-3">
         <Avatar name={u.fullName} size="md" />
         <div className="min-w-0">

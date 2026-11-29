@@ -30,7 +30,7 @@ export function AdminWaitlistPage() {
       <PageBody>
         <div
           role="tablist"
-          className="mb-5 flex gap-1 rounded-full border-1.5 border-ll-cream-dark bg-ll-cream-dark p-1"
+          className="mb-5 flex gap-1 rounded-full border-1.5 border-ll-sand bg-ll-sand p-1"
         >
           {(['all', 'waitlist', 'contact'] as Tab[]).map((t) => {
             const selected = tab === t
@@ -41,8 +41,8 @@ export function AdminWaitlistPage() {
                 aria-selected={selected}
                 onClick={() => setTab(t)}
                 className={cn(
-                  'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage focus-visible:ring-offset-2 focus-visible:ring-offset-ll-cream',
-                  selected ? 'bg-ll-cream text-ll-ink shadow-sm' : 'text-ll-warm-gray hover:text-ll-ink',
+                  'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage focus-visible:ring-offset-2 focus-visible:ring-offset-ll-sand',
+                  selected ? 'bg-ll-paper text-ll-ink shadow-sm' : 'text-ll-warm-gray hover:text-ll-ink',
                 )}
               >
                 {t === 'all' ? 'All' : t === 'waitlist' ? 'Waitlist' : 'Messages'}
@@ -56,7 +56,7 @@ export function AdminWaitlistPage() {
         ) : loading ? (
           <p className="text-ll-warm-gray">Loading…</p>
         ) : filtered.length === 0 ? (
-          <Card>
+          <Card surface="butter">
             <p className="text-ll-warm-gray">
               {tab === 'contact'
                 ? 'No contact messages yet.'
@@ -86,7 +86,7 @@ export function AdminWaitlistPage() {
 function WaitlistRow({ entry }: { entry: WaitlistEntry }) {
   const when = entry.createdAt?.toDate?.()
   return (
-    <Card>
+    <Card surface="paper" inset={false} className="px-4 py-3 sm:px-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">

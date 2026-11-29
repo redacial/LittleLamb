@@ -49,7 +49,7 @@ export function PersonReviewsModal({
         ) : loading ? (
           <p className="text-sm text-ll-warm-gray">Loading…</p>
         ) : items.length === 0 ? (
-          <Card className="bg-ll-cream">
+          <Card surface="butter">
             <p className="text-sm text-ll-warm-gray">No reviews yet for {fullName}.</p>
           </Card>
         ) : (
@@ -78,7 +78,7 @@ export function PersonReviewsModal({
 
 function ReviewRow({ review: r }: { review: Review }) {
   return (
-    <Card className="bg-ll-cream">
+    <Card surface="paper" inset={false} className="px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-mono-sm text-ll-terra-deep">{r.rating} / 5</p>
         <p className="text-sm text-ll-warm-gray">

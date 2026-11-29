@@ -70,7 +70,7 @@ export function VerifiedBadgesModal({
             return (
               <label
                 key={b.id}
-                className="flex cursor-pointer items-center gap-3 rounded-ll-input border-1.5 border-ll-cream-dark bg-ll-cream p-3 transition-colors hover:bg-ll-cream-dark focus-within:border-ll-sage"
+                className="flex cursor-pointer items-center gap-3 rounded-ll-input border-1.5 border-ll-sand bg-white p-3 transition-colors hover:bg-ll-sand focus-within:border-ll-sage"
               >
                 <input
                   type="checkbox"

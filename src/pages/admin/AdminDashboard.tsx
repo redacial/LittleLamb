@@ -18,8 +18,9 @@ import { formatDate, formatTimeRange } from '../../lib/format'
  * → failed payments. Metrics live on Analytics, not here.
  *
  * Theme note: admin is the work surface — calm and legible. The warm hero band (grain + Caveat
- * greeting) is the only flourish; the same-day banner gets real terracotta dominance because it
- * is the #1 action item. Interactive tilt lives only on action cards, never on dense rows.
+ * greeting) is the only flourish. Sticky-note surfaces are reserved for the priority callouts
+ * (taped blush same-day note, butter open-to-sitters notes) and the sage "all clear" empty
+ * states; dense rows sit on paper cards. Interactive tilt lives only on action cards.
  */
 export function AdminDashboard() {
   const { profile } = useAuth()
@@ -71,7 +72,7 @@ export function AdminDashboard() {
     <>
       {/* Warm welcoming hero band — the one place grain + a Caveat greeting live on admin.
           Lighter-touch than the consumer dashboards: no CTA, just orientation. */}
-      <div className="relative overflow-hidden border-b-1.5 border-ll-cream-dark px-6 py-7 sm:px-8">
+      <div className="relative overflow-hidden border-b-1.5 border-ll-sand px-6 py-7 sm:px-8">
         <Grain />
         <p className="eyebrow inline-flex items-center gap-2">
           <Sparkle className="h-4 w-4 text-ll-terra" />
@@ -143,33 +144,33 @@ export function AdminDashboard() {
           <motion.div
             {...springIn}
             role="alert"
-            className="mb-6 overflow-hidden rounded-ll-card border-1.5 border-ll-terra-soft bg-ll-terra-deep p-5 text-white shadow-lift sm:p-6"
+            className="sticky-note sticky-tape mb-8 mt-3 bg-ll-note-blush"
           >
             <div className="flex items-center gap-2.5">
-              <span className="motion-safe:animate-bob text-white">
+              <span className="motion-safe:animate-bob text-ll-brand-terra-ink">
                 <Sparkle className="h-5 w-5" />
               </span>
-              <p className="font-mono text-eyebrow font-medium uppercase tracking-[0.14em] text-white/90">
+              <p className="font-mono text-eyebrow font-medium uppercase tracking-[0.14em] text-ll-ink">
                 Same-day requests
               </p>
             </div>
-            <p className="mt-2 font-display text-display-md leading-tight">
+            <p className="mt-2 font-display text-display-md leading-tight text-ll-ink">
               <span className="font-mono">{sameDay.length}</span> same-day booking
               {sameDay.length > 1 ? 's' : ''} on the nanny board
             </p>
-            <p className="mt-1.5 text-sm text-white/85">
+            <p className="mt-1.5 text-sm text-ll-warm-gray">
               Nannies claim these themselves. Email the group if one needs a nudge.
             </p>
             <div className="mt-4 space-y-2">
               {sameDay.map((b) => (
                 <div
                   key={b.id}
-                  className="flex flex-wrap items-center justify-between gap-2 rounded-ll-input bg-white/15 px-4 py-2.5"
+                  className="flex flex-wrap items-center justify-between gap-2 rounded-ll-input border-1.5 border-ll-brand-terra/40 bg-white/70 px-4 py-2.5"
                 >
-                  <span className="font-semibold">
+                  <span className="font-semibold text-ll-ink">
                     {b.familyName} · {formatDate(b.date)} · {formatTimeRange(b.startTime, b.endTime)}
                   </span>
-                  <span className="text-sm text-white/85">{b.address}</span>
+                  <span className="text-sm text-ll-warm-gray">{b.address}</span>
                 </div>
               ))}
             </div>
@@ -190,9 +191,9 @@ export function AdminDashboard() {
                 {unmatched.map((b) => (
                   <Card
                     key={b.id}
-                    interactive
-                    tone="peri"
-                    className="flex flex-wrap items-center justify-between gap-3"
+                    surface="butter"
+                    inset={false}
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"
                   >
                     <div className="min-w-0">
                       <p className="font-semibold text-ll-ink">{b.familyName}</p>
@@ -257,7 +258,7 @@ export function AdminDashboard() {
                 {undeliveredMail.map((mail) => (
                   <div
                     key={mail.id}
-                    className="rounded-ll-input border-1.5 border-ll-cream-dark bg-white px-3 py-2 text-sm"
+                    className="rounded-ll-input border-1.5 border-ll-sand bg-white px-3 py-2 text-sm"
                   >
                     <p className="font-medium text-ll-ink">
                       {mail.event?.type?.replace(/_/g, ' ') ?? 'Email'}
@@ -296,7 +297,7 @@ function Section({
       <div className="mb-3 flex items-center gap-2.5">
         <h2 className="font-display text-display-sm text-ll-ink">{title}</h2>
         {count != null && count > 0 && (
-          <span className="rounded-full bg-ll-cream-dark px-2.5 py-0.5 font-mono text-mono-sm font-medium text-ll-warm-gray">
+          <span className="rounded-full bg-ll-sand px-2.5 py-0.5 font-mono text-mono-sm font-medium text-ll-warm-gray">
             {count}
           </span>
         )}
@@ -330,7 +331,9 @@ function ApplicationList({
             <Card
               key={a.uid}
               interactive
-              className="flex flex-wrap items-center justify-between gap-3"
+              surface="paper"
+              inset={false}
+              className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5"
             >
               <div className="min-w-0">
                 <p className="font-semibold text-ll-ink">{a.fullName}</p>
@@ -354,7 +357,7 @@ function ApplicationList({
 
 function Empty({ children }: { children: React.ReactNode }) {
   return (
-    <Card className="bg-ll-cream">
+    <Card surface="sage-note" inset={false} className="px-4 py-3 sm:px-5">
       <CardLabel>All clear</CardLabel>
       <p className="text-sm text-ll-warm-gray">{children}</p>
     </Card>

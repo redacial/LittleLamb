@@ -35,12 +35,15 @@ const STATUS_STYLE: Record<Invoice['status'], string> = {
  */
 function InvoiceRow({ inv }: { inv: Invoice }) {
   return (
-    <Card
+    // A plain div, not <Card>: the dry-run variant needs its own dashed border + sand fill, and
+    // cn() does not merge Tailwind classes, so overriding Card's border/bg via className is
+    // unreliable. Same radius/border weight as a paper Card.
+    <div
       data-testid={`invoice-${inv.invoiceId}`}
       className={
         inv.dryRun
-          ? 'flex flex-wrap items-center justify-between gap-3 border-dashed border-ll-warm-gray bg-ll-cream'
-          : 'flex flex-wrap items-center justify-between gap-3'
+          ? 'flex flex-wrap items-center justify-between gap-3 rounded-ll-card border-1.5 border-dashed border-ll-warm-gray bg-ll-sand px-4 py-3 sm:px-5'
+          : 'flex flex-wrap items-center justify-between gap-3 rounded-ll-card border-1.5 border-ll-sand bg-ll-paper px-4 py-3 shadow-soft sm:px-5'
       }
     >
       <div className="min-w-0">
@@ -74,7 +77,7 @@ function InvoiceRow({ inv }: { inv: Invoice }) {
           </span>
         )}
       </div>
-    </Card>
+    </div>
   )
 }
 
@@ -147,7 +150,7 @@ export function AdminBillingPage() {
                     <SummaryCard label="Donation owed (10%)" value={money(donation)} />
                   </div>
                   {billingAlerts.length > 0 && (
-                    <Card className="border-red-200 bg-red-50">
+                    <div className="rounded-ll-card border-1.5 border-red-200 bg-red-50 p-5 shadow-soft sm:p-6">
                       <CardLabel>Failed payments</CardLabel>
                       <div className="mt-2 space-y-2">
                         {billingAlerts.map((a) => (
@@ -162,7 +165,7 @@ export function AdminBillingPage() {
                           </div>
                         ))}
                       </div>
-                    </Card>
+                    </div>
                   )}
                 </div>
               )
@@ -171,12 +174,12 @@ export function AdminBillingPage() {
               return (
                 <div className="space-y-3">
                   {families.filter((f) => f.approved).length === 0 ? (
-                    <Card className="bg-ll-cream"><p className="text-sm text-ll-warm-gray">No active families yet.</p></Card>
+                    <Card surface="butter"><p className="text-sm text-ll-warm-gray">No active families yet.</p></Card>
                   ) : (
                     families
                       .filter((f) => f.approved)
                       .map((f) => (
-                        <Card key={f.uid} className="flex flex-wrap items-center justify-between gap-3">
+                        <Card key={f.uid} surface="paper" inset={false} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                           <div className="min-w-0">
                             <p className="font-semibold text-ll-ink">{f.fullName}</p>
                             <p className="text-sm text-ll-warm-gray">Subscription <span className="font-mono">{money(SUBSCRIPTION)}</span>/qtr</p>
@@ -198,7 +201,7 @@ export function AdminBillingPage() {
                   {invoicesError ? (
                     <LoadErrorNotice what="invoices" />
                   ) : invoices.length === 0 ? (
-                    <Card className="bg-ll-cream">
+                    <Card surface="butter">
                       <CardLabel>Invoice history</CardLabel>
                       <p className="text-sm text-ll-warm-gray">
                         No invoices yet. They appear here as billing cycles close.
@@ -207,13 +210,13 @@ export function AdminBillingPage() {
                   ) : (
                     <>
                       {invoices.some((i) => i.dryRun) && (
-                        <Card className="border-red-300 bg-red-50">
+                        <div className="rounded-ll-card border-1.5 border-red-300 bg-red-50 px-4 py-3 sm:px-5">
                           <p className="text-sm text-red-900">
                             <span className="font-semibold">Some invoices below were never charged.</span>{' '}
                             Dry-run invoices are recorded when billing runs with payments disabled — they
                             are not revenue.
                           </p>
-                        </Card>
+                        </div>
                       )}
                       {invoices.map((inv) => (
                         <InvoiceRow key={inv.invoiceId} inv={inv} />
@@ -233,13 +236,13 @@ export function AdminBillingPage() {
 
             return (
               <div className="space-y-4">
-                <Card tone="sage" className="bg-ll-sage-light">
+                <Card surface="sage-note">
                   <CardLabel>Donation tracker</CardLabel>
                   <p className="mt-1 font-mono text-3xl font-medium leading-tight text-ll-ink">{money(donation)}</p>
                   <p className="mt-1 text-sm text-ll-warm-gray">Auto-calculated as 10% of gross revenue.</p>
                   <Button className="mt-3" size="sm">Mark as donated</Button>
                 </Card>
-                <Card className="bg-ll-cream">
+                <Card surface="paper">
                   <CardLabel>Donation history</CardLabel>
                   <p className="text-sm text-ll-warm-gray">Date, amount, and quarter for every past donation. Included in the Excel export.</p>
                 </Card>

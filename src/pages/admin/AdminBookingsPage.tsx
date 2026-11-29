@@ -71,11 +71,11 @@ export function AdminBookingsPage() {
         </div>
 
         {filtered.length === 0 ? (
-          <Card className="bg-ll-cream"><p className="text-sm text-ll-warm-gray">No bookings match.</p></Card>
+          <Card surface="paper"><p className="text-sm text-ll-warm-gray">No bookings match.</p></Card>
         ) : (
           <div className="space-y-3">
             {filtered.map((b) => (
-              <Card key={b.id} className="flex flex-wrap items-center justify-between gap-3">
+              <Card key={b.id} surface="paper" inset={false} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="inline-flex items-center gap-1.5 font-semibold text-ll-ink">
