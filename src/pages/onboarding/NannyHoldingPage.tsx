@@ -32,7 +32,7 @@ export function NannyHoldingPage() {
           is saved.
         </p>
         <motion.div className="mt-8" {...springIn}>
-          <Card>
+          <Card surface="paper">
             <h2 className="font-display text-display-sm">One more step</h2>
             <p className="mt-1 text-sm text-ll-warm-gray">
               Families see your profile before they book, so this is worth a few minutes.

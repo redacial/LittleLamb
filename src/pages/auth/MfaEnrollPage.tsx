@@ -87,14 +87,14 @@ export function MfaEnrollPage() {
           <img
             src={qrDataUrl}
             alt="QR code for authenticator app setup"
-            className="rounded-ll border border-ll-ink/10 bg-white p-2"
+            className="rounded-ll border-1.5 border-ll-sand bg-white p-2"
             width={220}
             height={220}
           />
         ) : (
           <div
             aria-label="Loading setup code"
-            className="grid h-[220px] w-[220px] place-items-center rounded-ll border border-dashed border-ll-ink/15"
+            className="grid h-[220px] w-[220px] place-items-center rounded-ll border-1.5 border-dashed border-ll-sand"
           >
             <span className="h-5 w-5 animate-spin rounded-full border-2 border-ll-sage border-t-transparent" />
           </div>
@@ -102,7 +102,7 @@ export function MfaEnrollPage() {
         {manualKey && (
           <details className="w-full text-sm text-ll-warm-gray">
             <summary className="cursor-pointer font-semibold">Can’t scan? Enter a key instead</summary>
-            <code className="mt-2 block break-all rounded-ll bg-ll-ink/5 px-3 py-2 font-mono text-ll-ink">
+            <code className="mt-2 block break-all rounded-ll bg-ll-sand px-3 py-2 font-mono text-ll-ink">
               {manualKey}
             </code>
           </details>

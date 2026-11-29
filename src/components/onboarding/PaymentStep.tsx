@@ -93,8 +93,8 @@ export function PaymentStep({ onComplete, saving }: Props) {
   if (!stripeEnabled) {
     return (
       <div className="space-y-4">
-        <div className="rounded-ll-card border-1.5 border-dashed border-ll-sage bg-ll-sage/5 p-5">
-          <p className="text-sm text-ll-warm-gray">
+        <div className="rounded-ll-card border-1.5 border-dashed border-ll-sage bg-ll-note-sage p-5">
+          <p className="text-sm text-ll-ink">
             Little Lamb is <span className="font-bold text-ll-sage-deep">free</span> for families
             during our beta — there’s nothing to pay and no card to add. You’re ready to go.
           </p>
@@ -112,7 +112,7 @@ export function PaymentStep({ onComplete, saving }: Props) {
 
   if (!clientSecret || !stripeJs) {
     return (
-      <div className="rounded-ll-card border-1.5 border-dashed border-ll-warm-gray bg-white p-5">
+      <div className="rounded-ll-card border-1.5 border-dashed border-ll-warm-gray bg-ll-paper p-5">
         <Input label="Card" placeholder="Loading secure card field…" disabled />
       </div>
     )

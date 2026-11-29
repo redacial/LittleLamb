@@ -249,7 +249,7 @@ export function FamilySetupWizard() {
             {children.map((c, i) => {
               const age = formatAge(c.birthday ?? '')
               return (
-                <div key={i} className="space-y-2 rounded-ll-input border-1.5 border-ll-cream-dark p-3">
+                <div key={i} className="space-y-2 rounded-ll-input border-1.5 border-ll-sand bg-ll-paper p-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input placeholder="Name" value={c.name} onChange={(e) => updateChild(i, { name: e.target.value })} />
                     <div>

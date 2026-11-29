@@ -183,9 +183,9 @@ export function LoginPage() {
       </form>
 
       <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-warm-gray">
-        <span className="h-px flex-1 bg-ll-ink/10" />
+        <span className="h-px flex-1 bg-ll-sand" />
         or
-        <span className="h-px flex-1 bg-ll-ink/10" />
+        <span className="h-px flex-1 bg-ll-sand" />
       </div>
 
       <GoogleButton onClick={handleGoogle} loading={busy} />

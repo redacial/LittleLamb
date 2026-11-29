@@ -327,7 +327,7 @@ export function NannySetupWizard() {
           {videoURL ? (
             <video src={videoURL} controls className="w-full rounded-ll-card bg-ll-ink/5" />
           ) : (
-            <div className="grid place-items-center rounded-ll-card border-1.5 border-dashed border-ll-warm-gray bg-white p-10 text-center text-ll-warm-gray">
+            <div className="grid place-items-center rounded-ll-card border-1.5 border-dashed border-ll-warm-gray bg-ll-paper p-10 text-center text-ll-warm-gray">
               No video yet
             </div>
           )}
@@ -398,7 +398,7 @@ export function NannySetupWizard() {
                     'rounded-full px-3 py-1.5 font-mono text-mono-sm font-medium border-1.5 transition-colors',
                     on
                       ? 'bg-ll-sage-light text-ll-sage-deep border-ll-sage'
-                      : 'bg-white text-ll-warm-gray border-ll-cream-dark hover:border-ll-sage',
+                      : 'bg-ll-paper text-ll-warm-gray border-ll-sand hover:border-ll-sage',
                   )}
                 >
                   {b.label}

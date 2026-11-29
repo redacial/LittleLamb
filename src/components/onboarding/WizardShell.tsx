@@ -21,14 +21,23 @@ export function WizardShell({ steps, current, children, voluntary }: WizardShell
           <Logo />
           {/* Goal-gradient nudge: a count-down of what's left reads as "almost done" and lifts
               completion more than a bare "step N of M" as the end nears (Kivetz et al. 2006). */}
-          <span className="font-mono text-sm text-ll-warm-gray">
-            {(() => {
-              const left = steps.length - 1 - current
-              if (left <= 0) return 'Last step!'
-              if (left === 1) return 'One step to go'
-              return `Step ${current + 1} of ${steps.length}`
-            })()}
-          </span>
+          {(() => {
+            const left = steps.length - 1 - current
+            if (left > 1) {
+              return (
+                <span className="font-mono text-sm text-ll-warm-gray">
+                  {`Step ${current + 1} of ${steps.length}`}
+                </span>
+              )
+            }
+            // Near the end the count-down becomes a small taped-free butter note — a warm
+            // "almost there" accent in the paper language, never wrapping any form input.
+            return (
+              <span className="inline-block -rotate-2 rounded-md bg-ll-note-butter px-3 py-1 font-display text-lg leading-none text-ll-ink shadow-soft">
+                {left <= 0 ? 'Last step!' : 'One step to go'}
+              </span>
+            )
+          })()}
         </div>
       </header>
 
@@ -44,9 +53,9 @@ export function WizardShell({ steps, current, children, voluntary }: WizardShell
                   aria-current={active ? 'step' : undefined}
                   className={cn(
                     'grid h-7 w-7 shrink-0 place-items-center rounded-full font-mono text-xs font-bold border-1.5',
-                    done && 'bg-ll-sage-mid text-white border-ll-sage-mid',
-                    active && 'bg-white text-ll-sage-deep border-ll-sage',
-                    !done && !active && 'bg-ll-cream-dark text-ll-warm-gray border-ll-ink/10',
+                    done && 'bg-ll-brand-sage-ink text-white border-ll-brand-sage-ink',
+                    active && 'bg-ll-paper text-ll-sage-deep border-ll-sage',
+                    !done && !active && 'bg-ll-sand text-ll-warm-gray border-ll-sand',
                   )}
                 >
                   {done ? (
@@ -58,7 +67,7 @@ export function WizardShell({ steps, current, children, voluntary }: WizardShell
                   )}
                 </span>
                 {i < steps.length - 1 && (
-                  <span className={cn('h-px flex-1', done ? 'bg-ll-sage' : 'bg-ll-ink/10')} />
+                  <span className={cn('h-px flex-1', done ? 'bg-ll-sage' : 'bg-ll-sand')} />
                 )}
               </li>
             )

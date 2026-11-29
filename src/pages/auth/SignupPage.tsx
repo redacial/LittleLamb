@@ -123,7 +123,7 @@ export function SignupPage() {
       </p>
 
       {referralCode && (
-        <p className="mt-4 rounded-ll-input bg-ll-sage-light px-3 py-2 text-sm text-ll-sage-deep border-1.5 border-ll-sage-light">
+        <p className="mt-4 rounded-ll-input border-1.5 border-ll-sage-wash bg-ll-note-sage px-3 py-2 text-sm text-ll-ink">
           You were referred — welcome! We'll note who sent you.
         </p>
       )}
@@ -175,7 +175,7 @@ export function SignupPage() {
             LISTING service, not an agency — the family actively accepts that THEY choose, vet,
             and hire sitters. Required: both signup paths are gated on it. The label text after
             "I'm responsible for choosing…" is the checkbox's accessible name. */}
-        <label className="flex cursor-pointer items-start gap-3 rounded-ll-input border-1.5 border-ll-sand bg-ll-cream/60 p-3">
+        <label className="flex cursor-pointer items-start gap-3 rounded-ll-input border-1.5 border-ll-sand bg-ll-paper p-3">
           <input
             type="checkbox"
             checked={agreedToTerms}
@@ -208,9 +208,9 @@ export function SignupPage() {
       </form>
 
       <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-warm-gray">
-        <span className="h-px flex-1 bg-ll-ink/10" />
+        <span className="h-px flex-1 bg-ll-sand" />
         or
-        <span className="h-px flex-1 bg-ll-ink/10" />
+        <span className="h-px flex-1 bg-ll-sand" />
       </div>
 
       <GoogleButton onClick={handleGoogle} loading={busy} label="Sign up with Google" />

@@ -73,7 +73,7 @@ export function MfaVerifyEmailPage() {
         will move you on automatically.
       </p>
       {sent && (
-        <p className="mt-4 rounded-ll bg-ll-sage/10 px-4 py-3 text-sm text-ll-sage-deep">
+        <p className="mt-4 rounded-ll bg-ll-note-sage px-4 py-3 text-sm text-ll-ink">
           Verification email sent. Check your inbox (and spam folder).
         </p>
       )}

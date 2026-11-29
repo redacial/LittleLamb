@@ -40,7 +40,7 @@ export function AvailabilityEditor({
             key={label}
             className={cn(
               'flex flex-wrap items-center gap-3 rounded-ll-input border-1.5 p-3',
-              on ? 'border-ll-sage bg-ll-sage-light' : 'border-ll-ink/10 bg-white',
+              on ? 'border-ll-sage bg-ll-note-sage' : 'border-ll-sand bg-ll-paper',
             )}
           >
             <label className="flex w-32 items-center gap-2 font-semibold">

@@ -45,7 +45,7 @@ export function DeclinedPage({ role: _role }: { role: 'family' | 'nanny' }) {
             : 'Your account has been removed from Little Lamb under our Terms of Service, so bookings and your profile are turned off. If you think this was a mistake, get in touch below.'}
         </p>
         <motion.div className="mt-8" {...springIn}>
-          <Card>
+          <Card surface="paper">
             <h2 className="font-display text-display-sm">If you think this is a mistake</h2>
             <p className="mt-1 text-sm text-ll-warm-gray">
               We’d rather hear from you than have you wonder. Lucy and David read this inbox

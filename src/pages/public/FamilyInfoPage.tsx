@@ -1,9 +1,17 @@
+import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import { PublicShell } from './PublicShell'
 import { LambMark } from '../../components/ui'
-import { Grain, Blob, DrawnUnderline, StickerBadge, FloatLoop, Sparkle } from '../../components/theme'
-import { useTiltHover, useButtonHover } from '../../lib/motion'
+import {
+  DrawnUnderline,
+  StickyNote,
+  CheckDoodle,
+  ArrowDoodle,
+  HeartDoodle,
+  type NoteTone,
+} from '../../components/theme'
+import { useButtonHover } from '../../lib/motion'
 import { cn } from '../../lib/cn'
 
 /**
@@ -11,8 +19,11 @@ import { cn } from '../../lib/cn'
  * "Get started" path. Explains how the listing service works and what's included before
  * sending families into /apply. Little Lamb is a job-listing service, NOT an agency — it
  * does not vet, screen, interview, or verify sitters; families choose and hire their own
- * (D77 + the business-plan legal copy rules). Layout varies per section (Variance Mandate):
- * asymmetric hero, staggered how-it-works row, two-column ledger, centered closing band.
+ * (D77 + the business-plan legal copy rules).
+ *
+ * Theming: the paper + sticky-note language of the HomePage (Phase 5). Paper hero with taped
+ * notes around the lamb, a sand wash for the steps, a two-note ledger for what is / isn't
+ * included, and a terra brand band for the close. Text on notes and bands is always ll-ink.
  */
 export function FamilyInfoPage() {
   return (
@@ -25,27 +36,51 @@ export function FamilyInfoPage() {
   )
 }
 
+/* --------------------------------------------------------------- Shared bits */
+function PrimaryButton({ to, children }: { to: string; children: ReactNode }) {
+  const btnHover = useButtonHover()
+  return (
+    <motion.div {...btnHover} className="inline-block">
+      <Link
+        to={to}
+        className="inline-flex h-12 items-center rounded-full bg-ll-brand-terra-ink px-7 text-base font-medium text-white shadow-[-4px_4px_0_0_rgba(169,87,58,0.25)] transition-colors hover:bg-ll-ink"
+      >
+        {children}
+      </Link>
+    </motion.div>
+  )
+}
+
+function Kicker({ children, center }: { children: ReactNode; center?: boolean }) {
+  return (
+    <p className={cn('font-display text-2xl leading-none text-ll-brand-terra-ink', center && 'text-center')}>
+      {children}
+    </p>
+  )
+}
+
 /* ----------------------------------------------------------------------- Hero */
 function Hero() {
   const rise = 'motion-safe:animate-spring-in'
   const delay = (i: number) => ({ animationDelay: `${i * 70}ms` })
-  const btnHover = useButtonHover()
 
   return (
-    <section className="relative overflow-hidden">
-      <Grain />
-      <Blob tone="sage" className="left-[-10%] top-[-8%] h-72 w-72" />
-      <Blob tone="peri" className="bottom-[-14%] right-[-8%] h-80 w-80" />
-
+    <section className="relative overflow-hidden bg-ll-paper">
       <div className="mx-auto grid max-w-6xl items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.05fr_0.95fr] lg:py-24">
         {/* Left — copy */}
         <div>
-          <p className={cn('eyebrow inline-flex items-center gap-2', rise)} style={delay(0)}>
-            <Sparkle className="h-4 w-4 text-ll-terra" />
+          <p
+            className={cn(
+              'inline-flex -rotate-2 items-center gap-2 rounded-full bg-ll-note-sage px-4 py-1.5 font-display text-xl leading-none text-ll-brand-sage-ink',
+              rise,
+            )}
+            style={delay(0)}
+          >
+            <HeartDoodle className="h-4 w-4" />
             For families
           </p>
           <h1
-            className={cn('mt-4 font-display text-display-xl leading-[0.92] text-ll-ink', rise)}
+            className={cn('mt-5 font-display text-display-xl leading-[0.92] text-ll-ink', rise)}
             style={delay(1)}
           >
             How Little Lamb{' '}
@@ -59,20 +94,13 @@ function Hero() {
             choose, interview, and hire your own sitter. Here is exactly how it works.
           </p>
 
-          <div className={cn('mt-8 flex flex-wrap items-center gap-4', rise)} style={delay(3)}>
-            <motion.div {...btnHover} className="inline-block">
-              <Link
-                to="/apply"
-                className="inline-flex h-12 items-center rounded-full bg-ll-terra-deep px-7 text-base font-medium text-white shadow-pop-terra transition-colors hover:bg-ll-ink"
-              >
-                Get started
-              </Link>
-            </motion.div>
+          <div className={cn('mt-8 flex flex-wrap items-center gap-x-6 gap-y-4', rise)} style={delay(3)}>
+            <PrimaryButton to="/apply">Get started</PrimaryButton>
             <Link
               to="/for-nannies"
-              className="text-label font-medium text-ll-sage-deep underline-offset-4 hover:underline"
+              className="inline-flex items-center gap-1 font-display text-2xl leading-none text-ll-ink hover:underline"
             >
-              Are you a nanny? Apply here
+              Are you a nanny? Apply here <ArrowDoodle className="h-5 w-8" />
             </Link>
           </div>
 
@@ -81,74 +109,65 @@ function Hero() {
           </p>
         </div>
 
-        {/* Right — blob-masked scene with floating credential stickers */}
+        {/* Right — the lamb on a sage circle with taped notes stuck around it */}
         <div className={cn('relative mx-auto w-full max-w-sm', rise)} style={delay(2)}>
-          <HeroScene />
+          <HeroBoard />
         </div>
       </div>
     </section>
   )
 }
 
-function HeroScene() {
+function HeroBoard() {
   return (
-    <div className="relative">
-      <FloatLoop speed="slow">
-        <div className="mask-blob border-1.5 border-ll-peri-soft bg-ll-cream p-10 shadow-lift">
-          <div className="mask-blob-alt grid place-items-center bg-ll-sage-light/50 py-12">
-            <LambMark className="h-44 w-44" />
-          </div>
-        </div>
-      </FloatLoop>
-
-      <div className="absolute -right-2 top-4">
-        <StickerBadge tone="peri" rotate={4} delay={0.1}>
-          <CheckBadgeIcon /> Post a job
-        </StickerBadge>
+    <div className="relative pb-6 pt-10">
+      <div className="mx-auto grid aspect-square w-[80%] place-items-center rounded-full bg-ll-sage-wash">
+        <LambMark className="w-[74%]" />
       </div>
-      <div className="absolute -left-3 top-1/2">
-        <StickerBadge tone="terra" rotate={-3} delay={0.3}>
-          <ShieldIcon /> Book directly
-        </StickerBadge>
-      </div>
-      <div className="absolute -bottom-2 right-6">
-        <StickerBadge tone="sage" rotate={2} delay={0.5}>
-          Santa Barbara local
-        </StickerBadge>
-      </div>
+      <StickyNote tone="butter" rotate={-4} className="absolute -left-1 top-0 w-36 !p-4 sm:-left-6 sm:w-40">
+        <p className="font-display text-[1.45rem] leading-[1.05]">Post a job</p>
+      </StickyNote>
+      <StickyNote tone="blush" rotate={4} className="absolute -right-1 top-1/3 w-36 !p-4 sm:-right-6 sm:w-40">
+        <p className="font-display text-[1.45rem] leading-[1.05]">Book directly</p>
+      </StickyNote>
+      <StickyNote tone="sage" rotate={-2} className="absolute bottom-0 left-4 w-44 !p-4 sm:left-0">
+        <p className="font-display text-[1.45rem] leading-[1.05]">Santa Barbara local</p>
+      </StickyNote>
     </div>
   )
 }
 
 /* ---------------------------------------------------------------- HowItWorks */
-/** How the listing service works: post → browse → book & pay directly. Staggered tilt cards. */
+/** How the listing service works: post → browse → book & pay directly. Taped step notes. */
 function HowItWorks() {
-  const steps = [
+  const steps: { n: string; title: string; tone: NoteTone; rotate: number; body: string }[] = [
     {
       n: '01',
       title: 'Post what you need',
-      tone: 'peri' as const,
+      tone: 'blush',
+      rotate: -2,
       body: 'Share the dates, hours, and any details — a date night, after-school pickups, or last-minute help when plans fall apart. It goes out to local sitters.',
     },
     {
       n: '02',
       title: 'Browse and choose',
-      tone: 'sage' as const,
+      tone: 'butter',
+      rotate: 1.5,
       body: 'See sitter profiles with photos, bios, self-reported credentials, and a one-minute intro video. You interview and choose whoever feels right for your family.',
     },
     {
       n: '03',
       title: 'Book and pay directly',
-      tone: 'terra' as const,
+      tone: 'sage',
+      rotate: -1,
       body: 'Book inside a sitter’s posted hours, or ask for a time that works. You pay your sitter directly — no money passes through Little Lamb.',
     },
   ]
   return (
-    <section className="relative overflow-hidden border-y-1.5 border-ll-cream-dark bg-ll-cream-dark/30">
-      <Blob tone="terra" className="right-[-8%] top-1/4 h-64 w-64" />
-      <div className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
-        <p className="eyebrow text-center">How it works</p>
-        <h2 className="mt-2 text-center font-display text-display-lg text-ll-ink">
+    <section className="bg-ll-sand py-16 lg:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <Kicker center>How it works</Kicker>
+        <h2 className="mt-1 text-center font-display text-display-lg text-ll-ink">
           Three steps to{' '}
           <DrawnUnderline tone="sage">your</DrawnUnderline> sitter
         </h2>
@@ -156,54 +175,23 @@ function HowItWorks() {
           Little Lamb is a local board that connects you with sitters. You choose, interview, and
           hire — we keep the finding simple.
         </p>
-        <ol className="mt-12 grid gap-6 sm:grid-cols-3">
+        <ol className="mt-14 grid gap-10 sm:grid-cols-3 sm:gap-8">
           {steps.map((s, i) => (
-            <PromiseCard key={s.n} step={s} index={i} />
+            <StickyNote
+              key={s.n}
+              as="li"
+              tone={s.tone}
+              rotate={s.rotate}
+              className={cn(i === 1 && 'sm:-mt-5')}
+            >
+              <span className="font-display text-5xl leading-none text-ll-brand-terra-ink">{s.n}</span>
+              <h3 className="mt-2 font-display text-display-sm text-ll-ink">{s.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-ll-ink">{s.body}</p>
+            </StickyNote>
           ))}
         </ol>
       </div>
     </section>
-  )
-}
-
-function PromiseCard({
-  step,
-  index,
-}: {
-  step: { n: string; title: string; tone: 'sage' | 'peri' | 'terra'; body: string }
-  index: number
-}) {
-  const tilt = useTiltHover()
-  const shadow = {
-    sage: 'hover:shadow-pop-sage',
-    peri: 'hover:shadow-pop-peri',
-    terra: 'hover:shadow-pop-terra',
-  }[step.tone]
-  // Deep inks so the small mono number clears AA on cream-dark (peri-deep/terra fail).
-  const numColor = {
-    sage: 'text-ll-sage-deep',
-    peri: 'text-ll-peri-ink',
-    terra: 'text-ll-ink',
-  }[step.tone]
-  const border = {
-    sage: 'border-ll-sage-light',
-    peri: 'border-ll-peri-soft',
-    terra: 'border-ll-terra-soft',
-  }[step.tone]
-  return (
-    <motion.li
-      {...tilt}
-      className={cn(
-        'rounded-ll-card border-1.5 bg-ll-cream p-7 shadow-soft transition-shadow',
-        border,
-        shadow,
-      )}
-      style={{ marginTop: index === 1 ? '-1.25rem' : undefined }}
-    >
-      <span className={cn('font-mono text-mono-sm font-medium', numColor)}>{step.n}</span>
-      <h3 className="mt-2 font-display text-display-sm text-ll-ink">{step.title}</h3>
-      <p className="mt-2 text-sm text-ll-warm-gray">{step.body}</p>
-    </motion.li>
   )
 }
 
@@ -222,110 +210,69 @@ function Included() {
     'Verifying credentials — sitter badges are self-reported, not verified by Little Lamb',
     'Time tracking or clock in / clock out. Hours are between you and your sitter.',
   ]
-  const inHover = useTiltHover()
-  const outHover = useTiltHover()
   return (
-    <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-24">
-      <p className="eyebrow text-center">What to expect</p>
-      <h2 className="mt-2 text-center font-display text-display-lg text-ll-ink">
-        What is included, and what is not
-      </h2>
-      <div className="mt-12 grid gap-6 sm:grid-cols-[1.1fr_0.9fr]">
-        <motion.div
-          {...inHover}
-          className="rounded-ll-card border-1.5 border-ll-sage bg-ll-sage-light/40 p-7 shadow-soft transition-shadow hover:shadow-pop-sage"
-        >
-          <h3 className="font-display text-display-sm text-ll-sage-deep">What you get</h3>
-          <ul className="mt-4 space-y-3">
-            {included.map((item) => (
-              <li key={item} className="flex gap-2.5 text-sm text-ll-warm-gray">
-                <CheckIcon className="mt-0.5 h-4 w-4 shrink-0 text-ll-sage-deep" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
-        <motion.div
-          {...outHover}
-          className="rounded-ll-card border-1.5 border-ll-cream-dark bg-ll-cream-dark/40 p-7 shadow-soft transition-shadow hover:shadow-pop-terra"
-        >
-          <h3 className="font-display text-display-sm text-ll-ink">Handled off-platform</h3>
-          <ul className="mt-4 space-y-3">
-            {notIncluded.map((item) => (
-              <li key={item} className="flex gap-2.5 text-sm text-ll-warm-gray">
-                <DotIcon className="mt-1.5 h-2 w-2 shrink-0 text-ll-terra-deep" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        </motion.div>
+    <section className="bg-ll-paper py-16 lg:py-24">
+      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <Kicker center>What to expect</Kicker>
+        <h2 className="mt-1 text-center font-display text-display-lg text-ll-ink">
+          What is included, and what is not
+        </h2>
+        <div className="mt-14 grid gap-10 sm:grid-cols-[1.1fr_0.9fr] sm:gap-8">
+          <StickyNote tone="sage" rotate={-1} as="article">
+            <h3 className="font-display text-display-sm text-ll-brand-sage-ink">What you get</h3>
+            <ul className="mt-4 space-y-3">
+              {included.map((item) => (
+                <li key={item} className="flex items-start gap-2.5 text-sm text-ll-ink">
+                  <CheckDoodle className="mt-0.5 h-5 w-5 shrink-0 text-ll-brand-sage-ink" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </StickyNote>
+          <StickyNote tone="blush" rotate={1.5} as="article" className="sm:mt-6">
+            <h3 className="font-display text-display-sm text-ll-ink">Handled off-platform</h3>
+            <ul className="mt-4 space-y-3">
+              {notIncluded.map((item) => (
+                <li key={item} className="flex gap-2.5 text-sm text-ll-ink">
+                  <DotIcon className="mt-1.5 h-2 w-2 shrink-0 text-ll-brand-terra-ink" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          </StickyNote>
+        </div>
+        <p className="mx-auto mt-10 max-w-2xl text-center text-sm text-ll-warm-gray">
+          We make the part that is hard to do alone — finding local sitters — simple. You stay in
+          charge of who you hire, and wages stay direct between you and your sitter.
+        </p>
       </div>
-      <p className="mx-auto mt-8 max-w-2xl text-center text-sm text-ll-warm-gray">
-        We make the part that is hard to do alone — finding local sitters — simple. You stay in
-        charge of who you hire, and wages stay direct between you and your sitter.
-      </p>
     </section>
   )
 }
 
 /* ------------------------------------------------------------------ BottomCTA */
 function BottomCTA() {
-  const btnHover = useButtonHover()
   return (
-    <section className="relative overflow-hidden border-t-1.5 border-ll-cream-dark bg-ll-cream-dark/30">
-      <Grain />
-      <div className="mx-auto max-w-3xl px-5 py-20 text-center sm:px-8">
-        <FloatLoop speed="slow" className="mx-auto mb-6 w-fit">
-          <span className="grid h-16 w-16 place-items-center rounded-full border-1.5 border-ll-sage bg-ll-sage-light shadow-pop-sage">
-            <LambMark className="h-10 w-10" />
-          </span>
-        </FloatLoop>
-        <h2 className="mx-auto max-w-xl font-display text-display-lg text-ll-ink">
-          Ready to find your next sitter?
-        </h2>
-        <p className="mx-auto mt-3 max-w-md text-body-md text-ll-warm-gray">
-          Tell us a little about your family and you’re in — your first two bookings are free.
-        </p>
-        <motion.div {...btnHover} className="mt-8 inline-block">
-          <Link
-            to="/apply"
-            className="inline-flex h-12 items-center rounded-full bg-ll-terra-deep px-8 text-base font-medium text-white shadow-pop-terra transition-colors hover:bg-ll-ink"
-          >
-            Apply now
-          </Link>
-        </motion.div>
+    <section className="bg-ll-brand-terra py-20 lg:py-24">
+      <div className="mx-auto max-w-3xl px-5 sm:px-8">
+        <StickyNote tone="butter" rotate={-1} className="text-center sm:!p-12">
+          <LambMark className="mx-auto mb-4 h-12 w-24" />
+          <h2 className="mx-auto max-w-xl font-display text-display-lg text-ll-ink">
+            Ready to find your next sitter?
+          </h2>
+          <p className="mx-auto mt-3 max-w-md text-body-md text-ll-ink">
+            Tell us a little about your family and you’re in — your first two bookings are free.
+          </p>
+          <div className="mt-8">
+            <PrimaryButton to="/apply">Apply now</PrimaryButton>
+          </div>
+        </StickyNote>
       </div>
     </section>
   )
 }
 
 /* ---------------------------------------------------------------------- Icons */
-function ShieldIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
-      <path d="M8 1l5 2v4c0 3.5-2.3 6.4-5 7.5C5.3 13.4 3 10.5 3 7V3l5-2z" opacity="0.25" />
-      <path d="M8 1l5 2v4c0 3.5-2.3 6.4-5 7.5C5.3 13.4 3 10.5 3 7V3l5-2zm0 1.6L4.2 4.1v2.9c0 2.7 1.6 5 3.8 6 2.2-1 3.8-3.3 3.8-6V4.1L8 2.6zm2.3 2.6l.9.9-3.6 3.6-2-2 .9-.9 1.1 1.1 2.7-2.7z" />
-    </svg>
-  )
-}
-
-function CheckBadgeIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" aria-hidden>
-      <circle cx="8" cy="8" r="6.2" strokeWidth="1.5" opacity="0.4" />
-      <path d="M5.2 8.2l1.9 1.9 3.7-3.9" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function CheckIcon({ className }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" aria-hidden>
-      <path d="M3 8.5l3 3 7-7" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
 function DotIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 8 8" className={className} fill="currentColor" aria-hidden>
