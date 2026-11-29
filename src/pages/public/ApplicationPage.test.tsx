@@ -4,24 +4,13 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { ApplicationPage } from './ApplicationPage'
 
-// THE BUG THIS PINS:
+// WHAT THIS PINS (2026-11-28, David): /apply is ACCOUNT CREATION ONLY. Everything the setup
+// wizard asks — children, notes, and phone for families; experience and a personal statement
+// for sitters — must not also be asked here. Asking twice is redundant, and the wizard's
+// version (structured children with birthdays, the experience band, the bio) is the one that
+// actually drives the product, so the /apply copy was the stale duplicate.
 //
-// /apply collects the actual application — children, notes for families;
-// years of experience and a personal statement for nannies — and wrote it to
-// sessionStorage under 'll_application_draft'. Nothing in src/ ever read that key. It was
-// write-only, and sessionStorage dies with the tab.
-//
-// Two consequences, the second far worse than the first:
-//   1. The applicant retypes everything in the setup wizard, despite the holding page
-//      promising "your progress is saved".
-//   2. Lucy approves families having seen name, email and stage and nothing else. The
-//      product's core promise — "we personally review every family" — was not backed by
-//      any data reaching the database, let alone the screen. An admin cannot review what
-//      was never persisted.
-//
-// So these tests assert on what reaches createAccount(), i.e. what is written to
-// users/{uid}: the application answers must survive signup, and must arrive sanitized and
-// length-capped rather than raw (this is untrusted input from an unauthenticated form).
+// Sitters keep Phone: their wizard never asks for one, so it isn't a duplicate.
 
 const createAccount = vi.fn()
 const signInWithGoogle = vi.fn()
@@ -51,12 +40,11 @@ function renderPage() {
   )
 }
 
-/** Fills the four fields shared by both roles with valid values, and ticks the required
- *  Terms acknowledgment — signup cannot proceed without it (D77). */
+/** Fills the account fields every role has, and ticks the required Terms acknowledgment —
+ *  signup cannot proceed without it (D77). */
 async function fillSharedFields(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/full name/i), 'Dana Whitfield')
   await user.type(screen.getByLabelText(/^email/i), 'dana@example.com')
-  await user.type(screen.getByLabelText(/phone/i), '805-555-0142')
   await user.type(screen.getByLabelText(/password/i), 'lambs1234')
   await user.click(screen.getByRole('checkbox', { name: /responsible for choosing/i }))
 }
@@ -67,125 +55,57 @@ function submittedPayload(): Record<string, unknown> {
   return createAccount.mock.calls[createAccount.mock.calls.length - 1][0] as Record<string, unknown>
 }
 
-describe('ApplicationPage — the family application reaches the database', () => {
-  it('persists children and notes so an admin can review the family', async () => {
-    const user = userEvent.setup()
+async function chooseNanny(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('radio', { name: /i'm a nanny/i }))
+}
+
+describe('ApplicationPage — the family form asks nothing the family wizard asks', () => {
+  it('has no children, notes, or phone fields', () => {
     renderPage()
-
-    await fillSharedFields(user)
-    await user.type(screen.getByLabelText(/number of children/i), 'Two kids, ages 3 and 6')
-    await user.type(screen.getByLabelText(/special needs or notes/i), 'Peanut allergy.')
-
-    await user.click(screen.getByRole('button', { name: /create account/i }))
-
-    await waitFor(() => expect(createAccount).toHaveBeenCalled())
-    const payload = submittedPayload()
-
-    expect(payload.children).toBe('Two kids, ages 3 and 6')
-    expect(payload.notes).toBe('Peanut allergy.')
+    expect(screen.queryByLabelText(/number of children/i)).toBeNull()
+    expect(screen.queryByLabelText(/special needs or notes/i)).toBeNull()
+    expect(screen.queryByLabelText(/phone/i)).toBeNull()
   })
 
-  it('does not carry nanny-only fields onto a family application', async () => {
+  it('creates the account with no application answers attached', async () => {
     const user = userEvent.setup()
     renderPage()
-
     await fillSharedFields(user)
-    await user.type(screen.getByLabelText(/number of children/i), 'One kid, age 4')
-
     await user.click(screen.getByRole('button', { name: /create account/i }))
 
     await waitFor(() => expect(createAccount).toHaveBeenCalled())
     const payload = submittedPayload()
-
+    expect(payload.role).toBe('family')
+    expect(payload.children).toBeUndefined()
+    expect(payload.notes).toBeUndefined()
     expect(payload.yearsExperience).toBeUndefined()
     expect(payload.personalStatement).toBeUndefined()
   })
 })
 
-describe('ApplicationPage — the nanny application reaches the database', () => {
-  /** Switches the role toggle to nanny. */
-  async function chooseNanny(user: ReturnType<typeof userEvent.setup>) {
-    await user.click(screen.getByRole('radio', { name: /i'm a nanny/i }))
-  }
-
-  it('persists years of experience and the personal statement', async () => {
+describe('ApplicationPage — the sitter form asks nothing the sitter wizard asks', () => {
+  it('has no experience or personal-statement fields', async () => {
     const user = userEvent.setup()
     renderPage()
     await chooseNanny(user)
+    expect(screen.queryByLabelText(/years of childcare experience/i)).toBeNull()
+    expect(screen.queryByLabelText(/personal statement/i)).toBeNull()
+  })
 
+  it('still collects phone, which the sitter wizard never asks for', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await chooseNanny(user)
     await fillSharedFields(user)
-    await user.type(screen.getByLabelText(/years of childcare experience/i), '5')
-    await user.type(
-      screen.getByLabelText(/short personal statement/i),
-      'I have cared for toddlers for five years.',
-    )
-
+    await user.type(screen.getByLabelText(/phone/i), '805-555-0142')
     await user.click(screen.getByRole('button', { name: /create sitter account/i }))
 
     await waitFor(() => expect(createAccount).toHaveBeenCalled())
     const payload = submittedPayload()
-
     expect(payload.role).toBe('nanny')
-    expect(payload.yearsExperience).toBe('5')
-    expect(payload.personalStatement).toBe('I have cared for toddlers for five years.')
-  })
-
-  it('does not carry family-only fields onto a nanny application', async () => {
-    const user = userEvent.setup()
-    renderPage()
-    await chooseNanny(user)
-
-    await fillSharedFields(user)
-    await user.type(screen.getByLabelText(/years of childcare experience/i), '2')
-
-    await user.click(screen.getByRole('button', { name: /create sitter account/i }))
-
-    await waitFor(() => expect(createAccount).toHaveBeenCalled())
-    const payload = submittedPayload()
-
-    expect(payload.children).toBeUndefined()
-    expect(payload.notes).toBeUndefined()
-  })
-})
-
-describe('ApplicationPage — answers are handed over for sanitization', () => {
-  // The page's job is to hand the RIGHT fields over; cleaning and length-capping happen at
-  // the write boundary in createAccount() and are covered in src/lib/auth.test.ts. This case
-  // pins only that the page does not pre-mangle or drop the raw answer on the way.
-  it('passes the typed answer through to createAccount untruncated', async () => {
-    const user = userEvent.setup()
-    renderPage()
-
-    await fillSharedFields(user)
-    await user.click(screen.getByLabelText(/special needs or notes/i))
-    await user.paste('Peanut allergy, and a nap at two.')
-
-    await user.click(screen.getByRole('button', { name: /create account/i }))
-
-    await waitFor(() => expect(createAccount).toHaveBeenCalled())
-    expect(submittedPayload().notes).toBe('Peanut allergy, and a nap at two.')
-  })
-})
-
-describe('ApplicationPage — Google signup carries the application too', () => {
-  it('passes the family application fields through signInWithGoogle', async () => {
-    const user = userEvent.setup()
-    renderPage()
-
-    await user.type(screen.getByLabelText(/number of children/i), 'One, age 4')
-    // Google signup is gated behind the same required Terms acknowledgment.
-    await user.click(screen.getByRole('checkbox', { name: /responsible for choosing/i }))
-
-    await user.click(screen.getByRole('button', { name: /continue with google/i }))
-
-    await waitFor(() => expect(signInWithGoogle).toHaveBeenCalled())
-    const [role, options] = signInWithGoogle.mock.calls[signInWithGoogle.mock.calls.length - 1] as [
-      string,
-      Record<string, unknown>,
-    ]
-
-    expect(role).toBe('family')
-    expect(options.children).toBe('One, age 4')
+    expect(payload.phone).toBe('805-555-0142')
+    expect(payload.yearsExperience).toBeUndefined()
+    expect(payload.personalStatement).toBeUndefined()
   })
 })
 
@@ -201,7 +121,6 @@ describe('ApplicationPage — Terms must be actively accepted', () => {
     // Everything valid EXCEPT the acknowledgment.
     await user.type(screen.getByLabelText(/full name/i), 'Dana Whitfield')
     await user.type(screen.getByLabelText(/^email/i), 'dana@example.com')
-    await user.type(screen.getByLabelText(/phone/i), '805-555-0142')
     await user.type(screen.getByLabelText(/password/i), 'lambs1234')
 
     await user.click(screen.getByRole('button', { name: /create account/i }))

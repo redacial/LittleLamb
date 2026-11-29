@@ -40,7 +40,6 @@ function renderPage() {
 async function fillValidFields(user: ReturnType<typeof userEvent.setup>) {
   await user.type(screen.getByLabelText(/full name/i), 'Dana Whitfield')
   await user.type(screen.getByLabelText(/^email/i), 'dana@example.com')
-  await user.type(screen.getByLabelText(/phone/i), '805-555-0142')
   await user.type(screen.getByLabelText(/password/i), 'lambs1234')
 }
 
@@ -75,5 +74,21 @@ describe('SignupPage — Terms must be actively accepted', () => {
     await user.click(screen.getByRole('button', { name: /create account/i }))
 
     expect(createAccount).toHaveBeenCalled()
+  })
+})
+
+// Same rule as /apply (2026-11-28): families give their phone in the setup wizard's contact
+// step, so the signup form must not ask for it too. Sitters' wizard never asks, so they keep it.
+describe('SignupPage — asks nothing the setup wizard asks', () => {
+  it('does not ask a family for a phone number', () => {
+    renderPage()
+    expect(screen.queryByLabelText(/phone/i)).toBeNull()
+  })
+
+  it('still asks a sitter for a phone number', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    await user.click(screen.getByRole('radio', { name: /i'm a nanny/i }))
+    expect(screen.getByLabelText(/phone/i)).toBeInTheDocument()
   })
 })

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom'
 import { FirebaseError } from 'firebase/app'
-import { motion } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
 import { createAccount, signInWithGoogle } from '../../lib/auth'
 import { homeRouteFor } from '../../lib/routing'
@@ -15,9 +14,8 @@ import {
 import { useReferralCapture, clearCapturedReferral } from '../../hooks/useReferralCapture'
 import { RoleToggle, type SignupRole } from '../../components/auth/RoleToggle'
 import { GoogleButton } from '../../components/auth/GoogleButton'
-import { Button, Input, Textarea, Select, LambMark } from '../../components/ui'
-import { Grain, Blob, StickerBadge, FloatLoop } from '../../components/theme'
-import { useTiltHover } from '../../lib/motion'
+import { Button, Input, Select } from '../../components/ui'
+import { StickyNote, CheckDoodle } from '../../components/theme'
 import type { ReferralSource } from '../../types'
 import { PublicShell } from './PublicShell'
 
@@ -27,16 +25,14 @@ import { PublicShell } from './PublicShell'
  * account in the pending state via createAccount(), then the existing auth redirect carries
  * the user to their holding page.
  *
- * The application answers (neighborhood, children, notes / experience, statement) are passed
- * to createAccount() and persisted onto users/{uid}. They used to be written to sessionStorage
- * under 'll_application_draft', which NOTHING ever read — so the answers died with the tab and
- * an admin approved applicants having seen only a name and an email. They are the substance of
- * the application; they belong in the database. createAccount() sanitizes them at the write
- * boundary (this form is public and unauthenticated).
+ * Account creation ONLY (2026-11-28). Everything the setup wizard asks — children, notes and
+ * phone for families; experience and a personal statement for sitters — is asked there, not
+ * here, so nobody answers the same question twice. Sitters keep Phone because their wizard
+ * never asks for it. createAccount() still accepts the legacy application answers (older
+ * accounts carry them and the admin view reads them); this form simply no longer sends any.
  *
- * Theming note: this is a real form, so it stays clean and functional — straight borders on
- * inputs (wobble is marketing-only per DESIGN_SYSTEM.md). Warmth comes from the grain canvas,
- * a friendly blob-masked side panel with a sticker credential, and a tilt on the submit card.
+ * Theming: paper + sticky notes, matching the marketing HomePage (D77). Inputs stay
+ * straight-bordered — wobble is marketing-only per DESIGN_SYSTEM.md.
  */
 const SOURCE_OPTIONS: { value: ReferralSource; label: string }[] = [
   { value: 'google', label: 'Google' },
@@ -61,20 +57,10 @@ export function ApplicationPage() {
   const [password, setPassword] = useState('')
   const [source, setSource] = useState<'' | ReferralSource>('')
 
-  // Family-only fields
-  const [children, setChildren] = useState('')
-  const [notes, setNotes] = useState('')
-
-  // Nanny-only fields
-  const [experience, setExperience] = useState('')
-  const [statement, setStatement] = useState('')
-
   const [agreedToTerms, setAgreedToTerms] = useState(false)
 
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-
-  const submitTilt = useTiltHover()
 
   useEffect(() => {
     if (user && profile) navigate(homeRouteFor(profile), { replace: true })
@@ -90,18 +76,6 @@ export function ApplicationPage() {
     : source === ''
       ? null
       : source
-
-  /**
-   * The application answers for the role currently selected. Only the active role's fields
-   * are returned: the two field sets share one form, so a user who types into the family
-   * fields and then switches to nanny must not have those stale answers filed against a
-   * nanny application. Sanitizing and length-capping happen in createAccount().
-   */
-  function applicationAnswers() {
-    return role === 'family'
-      ? { children, notes }
-      : { yearsExperience: experience, personalStatement: statement }
-  }
 
   /**
    * The Terms acknowledgment is a required, affirmative step (D77 / business plan): Little Lamb
@@ -136,11 +110,11 @@ export function ApplicationPage() {
         email: email.trim().toLowerCase(),
         password,
         fullName: name,
-        phone: cleanedPhone,
+        // Families give their phone in the wizard's contact step; only sitters give it here.
+        phone: role === 'nanny' ? cleanedPhone : '',
         role,
         referredBy: referralCode,
         referralSource,
-        ...applicationAnswers(),
       })
       clearCapturedReferral()
       // Redirect handled by the effect once the new profile snapshot arrives.
@@ -158,7 +132,6 @@ export function ApplicationPage() {
       await signInWithGoogle(role, {
         referredBy: referralCode,
         referralSource,
-        ...applicationAnswers(),
       })
       clearCapturedReferral()
     } catch (err) {
@@ -171,45 +144,50 @@ export function ApplicationPage() {
 
   return (
     <PublicShell>
-      <section className="relative overflow-hidden">
-        <Grain />
-        <Blob tone="sage" className="left-[-12%] top-[-6%] h-72 w-72" />
-        <Blob tone="peri" className="bottom-[-14%] right-[-10%] h-80 w-80" />
-
+      <section className="relative overflow-hidden bg-ll-paper">
         <div className="mx-auto grid max-w-6xl items-start gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-16">
-          {/* Friendly side panel — warmth without touching the form mechanics */}
           <aside className="lg:sticky lg:top-24">
-            <p className="eyebrow">Apply to Little Lamb</p>
+            <p className="eyebrow">{isFamily ? 'Join as a family' : 'Join as a sitter'}</p>
             <h1 className="mt-3 font-display text-display-lg leading-[0.95] text-ll-ink">
               {isFamily ? 'Find a sitter you trust' : 'Join the sitter board'}
             </h1>
             <p className="mt-4 max-w-md text-body-md text-ll-warm-gray">
               {isFamily
-                ? 'Create your family account and tell us a little about your family. Your first two bookings are free.'
-                : 'Create your free account and tell us about your experience. Build your profile and set your own hours — anyone local can join.'}
+                ? 'Make your account here. Next, a short setup tells sitters about your family.'
+                : 'Make your free account here. Next, a short setup builds the profile families see.'}
             </p>
 
-            <div className="relative mt-10 hidden max-w-xs lg:block">
-              <FloatLoop speed="slow">
-                <div className="mask-blob border-1.5 border-ll-peri-soft bg-ll-cream p-9 shadow-lift">
-                  <div className="mask-blob-alt grid place-items-center bg-ll-sage-light/50 py-10">
-                    <LambMark className="h-32 w-32" />
-                  </div>
-                </div>
-              </FloatLoop>
-              <div className="absolute -right-2 top-2">
-                <StickerBadge tone="peri" rotate={4} delay={0.2}>
-                  <ShieldIcon /> Santa Barbara board
-                </StickerBadge>
-              </div>
-              <div className="absolute -bottom-1 -left-2">
-                <StickerBadge tone="sage" rotate={-3} delay={0.4}>
-                  Santa Barbara local
-                </StickerBadge>
-              </div>
-            </div>
+            {/* Taped sticky notes — the same paper language as the homepage hero. */}
+            <ul className="relative mt-10 hidden max-w-sm gap-6 lg:grid">
+              {(isFamily
+                ? [
+                    { tone: 'butter' as const, rotate: -3, text: 'First two bookings free' },
+                    { tone: 'sage' as const, rotate: 2, text: 'Browse local sitter profiles' },
+                    { tone: 'blush' as const, rotate: -1.5, text: 'No commitment to join' },
+                  ]
+                : [
+                    { tone: 'butter' as const, rotate: -3, text: 'Always free for sitters' },
+                    { tone: 'sage' as const, rotate: 2, text: 'Set your own hours' },
+                    { tone: 'blush' as const, rotate: -1.5, text: 'Keep what you earn' },
+                  ]
+              ).map((n, i) => (
+                <StickyNote
+                  key={n.text}
+                  as="li"
+                  tone={n.tone}
+                  rotate={n.rotate}
+                  className={i % 2 ? 'ml-10 !p-4' : '!p-4'}
+                >
+                  <p className="flex items-center gap-2 font-display text-[1.45rem] leading-[1.05]">
+                    <CheckDoodle className="h-5 w-5 shrink-0 text-ll-brand-sage-ink" />
+                    {n.text}
+                  </p>
+                </StickyNote>
+              ))}
+            </ul>
 
-            <ul className="mt-8 space-y-3 lg:mt-10">
+            {/* Mobile: the same three points as a compact list (notes are desktop-only). */}
+            <ul className="mt-6 space-y-3 lg:hidden">
               {(isFamily
                 ? ['First two bookings free', 'Browse local sitter profiles', 'No commitment to join']
                 : ['Always free for sitters', 'Set your own hours', 'Keep what you earn']
@@ -253,13 +231,15 @@ export function ApplicationPage() {
                 onChange={(e) => setEmail(e.target.value)}
                 required
               />
-              <Input
-                label="Phone"
-                type="tel"
-                autoComplete="tel"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
+              {!isFamily && (
+                <Input
+                  label="Phone"
+                  type="tel"
+                  autoComplete="tel"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                />
+              )}
               <Input
                 label="Password"
                 type="password"
@@ -269,39 +249,6 @@ export function ApplicationPage() {
                 onChange={(e) => setPassword(e.target.value)}
                 required
               />
-
-              {isFamily ? (
-                <>
-                  <Textarea
-                    label="Number of children and their ages"
-                    hint="A quick note is perfect. For example, two kids, ages 3 and 6."
-                    value={children}
-                    onChange={(e) => setChildren(e.target.value)}
-                  />
-                  <Textarea
-                    label="Special needs or notes (optional)"
-                    hint="Anything we should know, like allergies, routines, or preferences."
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                  />
-                </>
-              ) : (
-                <>
-                  <Input
-                    label="Years of childcare experience"
-                    inputMode="numeric"
-                    placeholder="e.g. 5"
-                    value={experience}
-                    onChange={(e) => setExperience(e.target.value)}
-                  />
-                  <Textarea
-                    label="Short personal statement"
-                    hint="Tell families a little about you and why you love working with kids."
-                    value={statement}
-                    onChange={(e) => setStatement(e.target.value)}
-                  />
-                </>
-              )}
 
               {showSourceDropdown && (
                 <Select
@@ -323,7 +270,7 @@ export function ApplicationPage() {
                   THEY choose, vet, and hire sitters. Required: both signup paths are gated on
                   it, so a passive "by signing up you agree" line won't do. The label text that
                   follows "I'm responsible for choosing…" is the checkbox's accessible name. */}
-              <label className="flex cursor-pointer items-start gap-3 rounded-ll-input border-1.5 border-ll-sand bg-ll-cream/60 p-3.5">
+              <label className="flex cursor-pointer items-start gap-3 rounded-ll-input border-1.5 border-ll-sand bg-ll-sand/50 p-3.5">
                 <input
                   type="checkbox"
                   checked={agreedToTerms}
@@ -348,15 +295,9 @@ export function ApplicationPage() {
                 </p>
               )}
 
-              {/* Submit card — the one tilt-hover moment, hard offset shadow */}
-              <motion.div
-                {...submitTilt}
-                className="rounded-ll-card border-1.5 border-ll-terra-soft bg-ll-terra-light/40 p-5 shadow-soft transition-shadow hover:shadow-pop-terra"
-              >
-                <Button type="submit" className="w-full" loading={busy}>
-                  {isFamily ? 'Create account' : 'Create sitter account'}
-                </Button>
-              </motion.div>
+              <Button type="submit" className="w-full" loading={busy}>
+                {isFamily ? 'Create account' : 'Create sitter account'}
+              </Button>
             </form>
 
             <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-warm-gray">
@@ -368,7 +309,7 @@ export function ApplicationPage() {
             <GoogleButton onClick={handleGoogle} loading={busy} label="Continue with Google" />
 
             <p className="mt-6 text-center text-sm text-ll-warm-gray">
-              You can log in right away. You will see a holding page until you are approved.
+              Next up: a few quick setup steps, then you’re in.
             </p>
           </div>
         </div>
@@ -378,15 +319,6 @@ export function ApplicationPage() {
 }
 
 /* ---------------------------------------------------------------------- Icons */
-function ShieldIcon() {
-  return (
-    <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="currentColor" aria-hidden>
-      <path d="M8 1l5 2v4c0 3.5-2.3 6.4-5 7.5C5.3 13.4 3 10.5 3 7V3l5-2z" opacity="0.25" />
-      <path d="M8 1l5 2v4c0 3.5-2.3 6.4-5 7.5C5.3 13.4 3 10.5 3 7V3l5-2zm0 1.6L4.2 4.1v2.9c0 2.7 1.6 5 3.8 6 2.2-1 3.8-3.3 3.8-6V4.1L8 2.6zm2.3 2.6l.9.9-3.6 3.6-2-2 .9-.9 1.1 1.1 2.7-2.7z" />
-    </svg>
-  )
-}
-
 function CheckIcon({ className }: { className?: string }) {
   return (
     <svg viewBox="0 0 16 16" className={className} fill="none" stroke="currentColor" aria-hidden>

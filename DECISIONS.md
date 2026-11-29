@@ -825,3 +825,19 @@ model. Recording so no future session re-attempts it:
   data migration + back-compat read for zero user-visible gain, so it is left as-is.
 
 Net: KEEP the `selfBadges`/`verifiedBadges` split and the `'verified'` type value. Item closed.
+
+### D80. Signup is account creation only — the setup wizard owns every profile question (2026-11-28)
+David: the signup form must not ask anything the setup wizard asks. Before this, `/apply` asked
+families for phone, children/ages, and special needs, and asked sitters for years of experience and a
+personal statement. The wizard then asked all of it again, in better shape: structured children
+with birthdays, an experience band, and a bio that writes the same `personalStatement` field.
+- `/apply` and `/signup` now collect only **name, email, password, referral source, and the Terms
+  acknowledgment** (D78). **Sitters keep Phone** because the sitter wizard never asks for it. Families
+  give their phone in the wizard's contact step.
+- `createAccount()` and `ApplicationAnswers` are left unchanged. Older accounts carry those
+  answers, and the admin `ApplicationSummary` still reads them. The form just stops sending them.
+- With admin pre-approval gone (D77, self-activation), the application answers had no reviewer
+  left. The wizard data is the profile.
+- `/apply` left panel: the old floating blob mask + sticker badges became taped sticky notes,
+  matching the homepage (D77 paper language). The stale "holding page until approved" footer was
+  rewritten too.

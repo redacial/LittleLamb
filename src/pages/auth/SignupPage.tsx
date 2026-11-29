@@ -75,7 +75,7 @@ export function SignupPage() {
         email: email.trim().toLowerCase(),
         password,
         fullName: name,
-        phone: cleanedPhone,
+        phone: role === 'nanny' ? cleanedPhone : '',
         role,
         referredBy: referralCode,
         referralSource: referralCode ? 'referral_link' : null,
@@ -152,13 +152,16 @@ export function SignupPage() {
           onChange={(e) => setEmail(e.target.value)}
           required
         />
-        <Input
-          label="Phone"
-          type="tel"
-          autoComplete="tel"
-          value={phone}
-          onChange={(e) => setPhone(e.target.value)}
-        />
+        {/* Families give their phone in the setup wizard; only sitters are asked here. */}
+        {role === 'nanny' && (
+          <Input
+            label="Phone"
+            type="tel"
+            autoComplete="tel"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+        )}
         <Input
           label="Password"
           type="password"
