@@ -50,7 +50,7 @@ export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'famil
                   'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage focus-visible:ring-offset-2 focus-visible:ring-offset-ll-sand',
                   selected
                     ? 'bg-ll-note-sage text-ll-sage-deep shadow-soft'
-                    : 'text-ll-warm-gray hover:text-ll-ink',
+                    : 'text-ll-ink hover:text-ll-ink',
                 )}
               >
                 {t}
@@ -78,10 +78,10 @@ export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'famil
         )}
 
         {loading ? (
-          <p className="text-ll-warm-gray">Loading…</p>
+          <p className="text-ll-ink">Loading…</p>
         ) : error ? null : filtered.length === 0 ? (
           <Card surface="paper">
-            <p className="text-sm text-ll-warm-gray">
+            <p className="text-sm text-ll-ink">
               Nobody in this list{truncated ? ' yet — load more to keep looking.' : '.'}
             </p>
           </Card>
@@ -133,7 +133,7 @@ function ApplicationSummary({ user: u, role }: { user: UserDoc; role: 'nanny' | 
     <dl className="mt-2 space-y-1">
       {filled.map((r) => (
         <div key={r.label} className="flex gap-2 text-sm">
-          <dt className="shrink-0 font-mono text-mono-sm uppercase tracking-wide text-ll-warm-gray">
+          <dt className="shrink-0 font-mono text-mono-sm uppercase tracking-wide text-ll-ink">
             {r.label}
           </dt>
           {/* Free text the applicant typed — wrap it rather than truncating. An allergy note
@@ -199,8 +199,8 @@ function PersonRow({
         <Avatar name={u.fullName} size="md" />
         <div className="min-w-0">
           <p className="font-semibold text-ll-ink">{u.fullName}</p>
-          <p className="text-sm text-ll-warm-gray">{u.email}</p>
-          {u.phone && <p className="text-sm text-ll-warm-gray">{u.phone}</p>}
+          <p className="text-sm text-ll-ink">{u.email}</p>
+          {u.phone && <p className="text-sm text-ll-ink">{u.phone}</p>}
           <ApplicationSummary user={u} role={role} />
         </div>
       </div>
@@ -282,19 +282,19 @@ function PersonRow({
         onClose={() => setConfirmReject(false)}
         title={`Remove ${u.fullName}?`}
       >
-        <p className="text-sm text-ll-warm-gray">
+        <p className="text-sm text-ll-ink">
           <span className="font-semibold text-ll-ink">{u.fullName}</span> ({u.email}) will be
           removed and moved to the rejected tab. Their account is turned off and they can’t use
           the platform.
         </p>
         {/* Naming the email gap is the point. Lucy would otherwise reasonably assume the
             platform breaks the news for her. */}
-        <p className="mt-3 text-sm text-ll-warm-gray">
+        <p className="mt-3 text-sm text-ll-ink">
           They <span className="font-semibold text-ll-ink">won’t be notified</span> — platform
           email isn’t live yet, so nothing is sent automatically. If they should know, contact
           them yourself.
         </p>
-        <p className="mt-3 text-sm text-ll-warm-gray">
+        <p className="mt-3 text-sm text-ll-ink">
           You can undo this from the rejected tab.
         </p>
         <div className="mt-6 flex flex-wrap justify-end gap-2">

@@ -26,7 +26,7 @@ export function NannyHoldingPage() {
       <div className="mx-auto max-w-xl px-6 py-12">
         <p className="eyebrow font-mono text-ll-sage-deep">Welcome to Little Lamb</p>
         <h1 className="mt-2 text-display-md">You’re in, {firstName} — let’s build your profile</h1>
-        <p className="mt-3 text-ll-warm-gray">
+        <p className="mt-3 text-ll-ink">
           Build your profile so Santa Barbara families can find you: a photo, a short bio, your
           badges, and the hours you want to work. You can stop and come back any time — progress
           is saved.
@@ -34,7 +34,7 @@ export function NannyHoldingPage() {
         <motion.div className="mt-8" {...springIn}>
           <Card surface="paper">
             <h2 className="font-display text-display-sm">One more step</h2>
-            <p className="mt-1 text-sm text-ll-warm-gray">
+            <p className="mt-1 text-sm text-ll-ink">
               Families see your profile before they book, so this is worth a few minutes.
             </p>
             <Link to="/nanny/setup">

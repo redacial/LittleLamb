@@ -41,7 +41,7 @@ export function RateRangeInput({ value, onChange, role }: Props) {
         <p id={groupId} className="text-label font-medium text-ll-ink">
           {heading}
         </p>
-        <p className="mt-1 text-sm text-ll-warm-gray">{help}</p>
+        <p className="mt-1 text-sm text-ll-ink">{help}</p>
       </div>
 
       <Input

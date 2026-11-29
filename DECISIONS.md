@@ -841,3 +841,11 @@ with birthdays, an experience band, and a bio that writes the same `personalStat
 - `/apply` left panel: the old floating blob mask + sticker badges became taped sticky notes,
   matching the homepage (D77 paper language). The stale "holding page until approved" footer was
   rewritten too.
+
+### D81. All descriptive text is ink (black), not warm gray (2026-11-28)
+David asked for descriptive text to be black instead of the greyish `ll-warm-gray`. Every
+`text-ll-warm-gray` (212 uses in 59 files: body, hints, subtitles, captions, inactive tabs) became
+`text-ll-ink`. Kept on purpose: white text on filled buttons; `placeholder:text-ll-warm-gray/60`
+(a black placeholder reads as a typed value); the faded `text-ll-ink/20` of the unfilled review
+stars. Hierarchy now comes from size, weight and font (Caveat / DM Sans / DM Mono), not grey.
+DESIGN_SYSTEM.md's `ll-warm-gray` row now says it is not for text.

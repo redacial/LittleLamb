@@ -56,13 +56,13 @@ export function VerifiedBadgesModal({
 
   return (
     <Modal open={open} onClose={onClose} title={`Credentials — ${fullName}`}>
-      <p className="mb-4 text-sm text-ll-warm-gray">
+      <p className="mb-4 text-sm text-ll-ink">
         Tick the credentials {fullName} has told us they hold (TrustLine, CPR, First Aid). These
         show on their profile as self-reported — Little Lamb does not verify them.
       </p>
 
       {loading || catalogLoading ? (
-        <p className="text-sm text-ll-warm-gray">Loading…</p>
+        <p className="text-sm text-ll-ink">Loading…</p>
       ) : (
         <div className="space-y-2">
           {catalog.map((b) => {
@@ -83,7 +83,7 @@ export function VerifiedBadgesModal({
             )
           })}
           {catalog.length === 0 && (
-            <p className="text-sm text-ll-warm-gray">
+            <p className="text-sm text-ll-ink">
               No credential badges defined yet — add them in Settings → Badges.
             </p>
           )}

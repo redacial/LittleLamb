@@ -99,7 +99,7 @@ function Hero() {
             or every Tuesday.
           </h1>
           <p
-            className={cn('mt-6 max-w-md text-body-lg text-ll-warm-gray', rise)}
+            className={cn('mt-6 max-w-md text-body-lg text-ll-ink', rise)}
             style={delay(2)}
           >
             Little Lamb is a small, local circle of nannies we have met in person. When a sitter
@@ -120,7 +120,7 @@ function Hero() {
             </button>
           </div>
 
-          <p className={cn('mt-4 text-sm text-ll-warm-gray', rise)} style={delay(4)}>
+          <p className={cn('mt-4 text-sm text-ll-ink', rise)} style={delay(4)}>
             Free to join the list. No commitment.
           </p>
 
@@ -190,7 +190,7 @@ function TrustStrip() {
         {items.map((it) => (
           <div key={it.stat} className="text-center sm:text-left">
             <p className="font-mono text-3xl font-medium text-ll-peri-ink">{it.stat}</p>
-            <p className="mt-1.5 text-sm text-ll-warm-gray">{it.label}</p>
+            <p className="mt-1.5 text-sm text-ll-ink">{it.label}</p>
           </div>
         ))}
       </div>
@@ -279,7 +279,7 @@ function CareCard({
         {eyebrow}
       </p>
       <h3 className="mt-2 font-display text-display-md text-ll-ink">{title}</h3>
-      <p className="mt-3 text-body-md leading-relaxed text-ll-warm-gray">{body}</p>
+      <p className="mt-3 text-body-md leading-relaxed text-ll-ink">{body}</p>
       <Checklist items={items} />
     </motion.article>
   )
@@ -318,7 +318,7 @@ function HowWeVet() {
           <SectionHeading kicker="How we vet">
             Who gets into our circle
           </SectionHeading>
-          <p className="mt-6 max-w-md text-body-lg text-ll-warm-gray">
+          <p className="mt-6 max-w-md text-body-lg text-ll-ink">
             We would rather have a small circle we know well than a long list of strangers. Our
             nannies come from Westmont College and Santa Barbara’s church community, and nobody
             appears to families until they’ve passed every step.
@@ -344,7 +344,7 @@ function HowWeVet() {
                 </span>
                 <div>
                   <p className="text-body-md font-medium text-ll-ink">{v.title}</p>
-                  <p className="mt-0.5 text-body-sm text-ll-warm-gray">{v.note}</p>
+                  <p className="mt-0.5 text-body-sm text-ll-ink">{v.note}</p>
                 </div>
               </li>
             ))}
@@ -418,7 +418,7 @@ function StepCard({
     >
       <span className={cn('font-mono text-mono-sm font-medium', numColor)}>{step.n}</span>
       <h3 className="mt-2 font-display text-display-md text-ll-ink">{step.title}</h3>
-      <p className="mt-2 text-body-sm text-ll-warm-gray">{step.body}</p>
+      <p className="mt-2 text-body-sm text-ll-ink">{step.body}</p>
     </motion.li>
   )
 }
@@ -435,7 +435,7 @@ function ForNannies() {
           <SectionHeading kicker="For nannies">
             Steady families, on <DrawnUnderline tone="sage">your</DrawnUnderline> schedule
           </SectionHeading>
-          <p className="mt-6 max-w-md text-body-lg text-ll-warm-gray">
+          <p className="mt-6 max-w-md text-body-lg text-ll-ink">
             Love caring for kids? Join a circle where families already trust you before you arrive,
             and the work fits around your classes and your life.
           </p>
@@ -475,7 +475,7 @@ function WhoWeAre() {
         <SectionHeading kicker="Who we are" center>
           Started at Westmont, rooted in Santa Barbara
         </SectionHeading>
-        <p className="mx-auto mt-6 max-w-xl text-body-lg text-ll-warm-gray">
+        <p className="mx-auto mt-6 max-w-xl text-body-lg text-ll-ink">
           We’re Lucy Behringer and David Melesse, two Westmont seniors. Lucy brings firsthand
           childcare experience and runs the day to day; David builds the platform. We started Little
           Lamb because finding someone you trust with your kids shouldn’t depend on who you happen
@@ -505,14 +505,14 @@ function BottomCTA() {
         <h2 className="mx-auto max-w-2xl font-display text-display-lg text-ll-ink">
           Save your spot
         </h2>
-        <p className="mx-auto mt-4 max-w-md text-body-lg text-ll-warm-gray">
+        <p className="mx-auto mt-4 max-w-md text-body-lg text-ll-ink">
           We’re opening to Santa Barbara families soon. Join the waitlist and we’ll write to you
           when it’s your turn.
         </p>
         <div className="mt-8">
           <PrimaryButton onClick={() => openWaitlist()}>Join the waitlist</PrimaryButton>
         </div>
-        <p className="mt-4 text-sm text-ll-warm-gray">
+        <p className="mt-4 text-sm text-ll-ink">
           Questions?{' '}
           <button
             type="button"

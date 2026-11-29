@@ -234,7 +234,7 @@ export function NannySetupWizard() {
     return (
       <WizardShell steps={STEPS} current={STEPS.length - 1}>
         <h1 className="text-display-md">You’re all set — welcome to Little Lamb</h1>
-        <p className="mt-3 text-ll-warm-gray">Your profile is live for families to discover.</p>
+        <p className="mt-3 text-ll-ink">Your profile is live for families to discover.</p>
         <Button className="mt-6" onClick={() => navigate('/nanny', { replace: true })}>
           Go to your dashboard
         </Button>
@@ -270,7 +270,7 @@ export function NannySetupWizard() {
 
           <div>
             <p className="label mb-1 text-ll-ink">A little about you</p>
-            <p className="mb-2 text-sm text-ll-warm-gray">Optional — a sentence or two helps families get to know you.</p>
+            <p className="mb-2 text-sm text-ll-ink">Optional — a sentence or two helps families get to know you.</p>
             <Textarea
               label=""
               aria-label="Bio"
@@ -283,7 +283,7 @@ export function NannySetupWizard() {
 
           <div>
             <p className="label mb-1 text-ll-ink">Add a fun fact</p>
-            <p className="mb-2 text-sm text-ll-warm-gray">Optional, but it helps families get to know you. Pick a prompt, then finish the line.</p>
+            <p className="mb-2 text-sm text-ll-ink">Optional, but it helps families get to know you. Pick a prompt, then finish the line.</p>
             <ChipGroup options={FUN_FACT_PROMPTS.map((p) => ({ id: p.id, label: p.label }))} value={funFactPrompt} onChange={setFunFactPrompt} idPrefix="prompt-" />
             {funFactPrompt[0] && (
               <div className="mt-3">
@@ -318,7 +318,7 @@ export function NannySetupWizard() {
           transition={stepTransition}
         >
           <h1 className="text-display-md">Record a one-minute intro</h1>
-          <p className="text-ll-warm-gray">
+          <p className="text-ll-ink">
             Say your name, your years of experience, and a little about yourself. Keep it under a
             minute — families love seeing a friendly face before they book.{' '}
             <span className="font-semibold text-ll-ink">This is optional</span> — you can skip it now
@@ -327,7 +327,7 @@ export function NannySetupWizard() {
           {videoURL ? (
             <video src={videoURL} controls className="w-full rounded-ll-card bg-ll-ink/5" />
           ) : (
-            <div className="grid place-items-center rounded-ll-card border-1.5 border-dashed border-ll-warm-gray bg-ll-paper p-10 text-center text-ll-warm-gray">
+            <div className="grid place-items-center rounded-ll-card border-1.5 border-dashed border-ll-warm-gray bg-ll-paper p-10 text-center text-ll-ink">
               No video yet
             </div>
           )}
@@ -357,7 +357,7 @@ export function NannySetupWizard() {
           transition={stepTransition}
         >
           <h1 className="text-display-md">Tell families about you</h1>
-          <p className="text-ll-warm-gray">
+          <p className="text-ll-ink">
             Tap whatever fits — it helps families find the right sitter for them. Everything here is optional.
           </p>
 
@@ -380,7 +380,7 @@ export function NannySetupWizard() {
 
           <div>
             <p className="label mb-2 text-ll-ink">Badges</p>
-            <p className="mb-2 text-sm text-ll-warm-gray">
+            <p className="mb-2 text-sm text-ll-ink">
               Pick the traits that fit you. Credentials like TrustLine, CPR, and First Aid are added
               to your profile as self-reported — Little Lamb does not verify them.
             </p>
@@ -398,7 +398,7 @@ export function NannySetupWizard() {
                     'rounded-full px-3 py-1.5 font-mono text-mono-sm font-medium border-1.5 transition-colors',
                     on
                       ? 'bg-ll-sage-light text-ll-sage-deep border-ll-sage'
-                      : 'bg-ll-paper text-ll-warm-gray border-ll-sand hover:border-ll-sage',
+                      : 'bg-ll-paper text-ll-ink border-ll-sand hover:border-ll-sage',
                   )}
                 >
                   {b.label}
@@ -433,7 +433,7 @@ export function NannySetupWizard() {
           transition={stepTransition}
         >
           <h1 className="text-display-md">Set your weekly availability</h1>
-          <p className="text-ll-warm-gray">
+          <p className="text-ll-ink">
             Choose the days and hours you’re generally free. You can fine-tune any specific date
             later from your calendar.
           </p>
@@ -456,7 +456,7 @@ export function NannySetupWizard() {
           transition={stepTransition}
         >
           <h1 className="text-display-md">What do you charge?</h1>
-          <p className="text-ll-warm-gray">
+          <p className="text-ll-ink">
             Families pay you directly — your rate just helps families whose budget fits yours find
             you on the board. You can change it any time, or skip it for now.
           </p>

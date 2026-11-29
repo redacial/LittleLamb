@@ -142,7 +142,7 @@ export function WeekGrid({
           const past = isPastDate(date, today)
           return (
             <div key={date} className="flex flex-col items-center gap-1 px-1 py-2 text-center">
-              <span className="font-mono text-mono-sm uppercase tracking-wide text-ll-warm-gray">
+              <span className="font-mono text-mono-sm uppercase tracking-wide text-ll-ink">
                 {WEEKDAYS[d.getDay()]}
               </span>
               <span
@@ -182,7 +182,7 @@ export function WeekGrid({
             {hours.map((min) => (
               <div
                 key={min}
-                className="absolute right-1.5 -translate-y-1/2 font-mono text-[0.65rem] text-ll-warm-gray"
+                className="absolute right-1.5 -translate-y-1/2 font-mono text-[0.65rem] text-ll-ink"
                 style={{ top: ((min - DAY_START_MIN) / SLOT_MINUTES) * ROW_PX }}
               >
                 {to12h(minutesToHHMM(min))}
@@ -285,7 +285,7 @@ export function WeekGrid({
       </div>
 
       {/* Legend + drag tip — mirrors MonthGrid, teaching the non-colour glyphs. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ll-sand bg-ll-sand/50 px-3 py-2 font-mono text-mono-sm text-ll-warm-gray">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ll-sand bg-ll-sand/50 px-3 py-2 font-mono text-mono-sm text-ll-ink">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="grid h-3.5 w-3.5 place-items-center rounded-full bg-confirmed text-[0.6rem] leading-none text-ll-ink">
             {STATUS_MARK.confirmed.glyph}

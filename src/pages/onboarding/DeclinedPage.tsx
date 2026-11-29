@@ -33,13 +33,13 @@ export function DeclinedPage({ role: _role }: { role: 'family' | 'nanny' }) {
         <Button variant="ghost" size="sm" onClick={() => signOut()}>Log out</Button>
       </header>
       <div className="mx-auto max-w-xl px-6 py-12">
-        <p className="eyebrow font-mono text-ll-warm-gray">Account closed</p>
+        <p className="eyebrow font-mono text-ll-ink">Account closed</p>
         <h1 className="mt-2 text-display-md">
           {deactivated
             ? `${firstName}, your Little Lamb account is closed`
             : `${firstName}, your Little Lamb account has been removed`}
         </h1>
-        <p className="mt-3 text-ll-warm-gray">
+        <p className="mt-3 text-ll-ink">
           {deactivated
             ? 'Your account is no longer active, so bookings and your profile are turned off.'
             : 'Your account has been removed from Little Lamb under our Terms of Service, so bookings and your profile are turned off. If you think this was a mistake, get in touch below.'}
@@ -47,7 +47,7 @@ export function DeclinedPage({ role: _role }: { role: 'family' | 'nanny' }) {
         <motion.div className="mt-8" {...springIn}>
           <Card surface="paper">
             <h2 className="font-display text-display-sm">If you think this is a mistake</h2>
-            <p className="mt-1 text-sm text-ll-warm-gray">
+            <p className="mt-1 text-sm text-ll-ink">
               We’d rather hear from you than have you wonder. Lucy and David read this inbox
               themselves.
             </p>

@@ -37,7 +37,7 @@ export function YesNo({
                 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ll-sage',
                 selected
                   ? 'border-ll-sage bg-ll-sage-light text-ll-sage-deep'
-                  : 'border-ll-cream-dark bg-white text-ll-warm-gray hover:border-ll-sage-mid',
+                  : 'border-ll-cream-dark bg-white text-ll-ink hover:border-ll-sage-mid',
               )}
             >
               {opt.text}

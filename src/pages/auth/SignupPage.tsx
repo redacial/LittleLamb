@@ -116,7 +116,7 @@ export function SignupPage() {
       }
     >
       <h1 className="text-display-md">Join Little Lamb</h1>
-      <p className="mt-2 text-ll-warm-gray">
+      <p className="mt-2 text-ll-ink">
         {role === 'family'
           ? 'Create your family account. Your first two bookings are free.'
           : 'Create your free sitter account, build a profile, and set your own hours.'}
@@ -182,7 +182,7 @@ export function SignupPage() {
             onChange={(e) => setAgreedToTerms(e.target.checked)}
             className="mt-0.5 h-5 w-5 shrink-0 rounded accent-ll-sage-deep"
           />
-          <span className="text-sm text-ll-warm-gray">
+          <span className="text-sm text-ll-ink">
             {role === 'family'
               ? 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing, interviewing, and hiring my own sitter. '
               : 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing which families I work with. '}
@@ -207,7 +207,7 @@ export function SignupPage() {
         </Button>
       </form>
 
-      <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-warm-gray">
+      <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-ink">
         <span className="h-px flex-1 bg-ll-sand" />
         or
         <span className="h-px flex-1 bg-ll-sand" />

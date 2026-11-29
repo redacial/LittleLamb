@@ -76,7 +76,7 @@ export function FamilyBillingPage() {
       <>
         <PageHeader title="Billing" subtitle="A simple yearly subscription." />
         <PageBody>
-          <p className="text-ll-warm-gray">Loading…</p>
+          <p className="text-ll-ink">Loading…</p>
         </PageBody>
       </>
     )
@@ -117,7 +117,7 @@ export function FamilyBillingPage() {
 
         <Card surface="paper" className="mt-6">
           <CardLabel>Invoice history</CardLabel>
-          <p className="mt-2 text-sm text-ll-warm-gray">
+          <p className="mt-2 text-sm text-ll-ink">
             Your past invoices will appear here once your first subscription charge posts. In the
             meantime, you can download a summary.
           </p>

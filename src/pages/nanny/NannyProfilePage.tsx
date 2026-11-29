@@ -163,7 +163,7 @@ export function NannyOwnProfilePage() {
     }
   }
 
-  if (loading) return <PageBody><p className="text-ll-warm-gray">Loading…</p></PageBody>
+  if (loading) return <PageBody><p className="text-ll-ink">Loading…</p></PageBody>
 
   return (
     <>
@@ -191,7 +191,7 @@ export function NannyOwnProfilePage() {
                     'inline-flex items-center gap-1.5 rounded-full border-1.5 px-2.5 py-1 font-mono text-mono-sm font-medium',
                     c.done
                       ? 'border-ll-peri bg-ll-peri-light text-ll-peri-ink'
-                      : 'border-ll-sand bg-white text-ll-warm-gray',
+                      : 'border-ll-sand bg-white text-ll-ink',
                   )}
                 >
                   {c.done ? <CheckMark /> : <EmptyMark />}
@@ -231,7 +231,7 @@ export function NannyOwnProfilePage() {
             </div>
             <div>
               <CardLabel>Fun fact</CardLabel>
-              <p className="mb-2 mt-1 text-sm text-ll-warm-gray">Pick a prompt and finish the line — optional, but it helps families get to know you.</p>
+              <p className="mb-2 mt-1 text-sm text-ll-ink">Pick a prompt and finish the line — optional, but it helps families get to know you.</p>
               <ChipGroup options={FUN_FACT_PROMPTS.map((p) => ({ id: p.id, label: p.label }))} value={funFactPrompt} onChange={(v) => { setFunFactPrompt(v); setSaved(false) }} idPrefix="prompt-" />
               {funFactPrompt[0] && (
                 <div className="mt-3">
@@ -285,7 +285,7 @@ export function NannyOwnProfilePage() {
                     onClick={() => { setSelfBadges((s) => (on ? s.filter((x) => x !== b.id) : [...s, b.id])); setSaved(false) }}
                     className={cn(
                       'rounded-full border-1.5 px-3 py-1.5 font-mono text-mono-sm font-medium transition-colors',
-                      on ? 'bg-ll-sage-light text-ll-sage-deep border-ll-sage' : 'bg-white text-ll-warm-gray border-ll-sand',
+                      on ? 'bg-ll-sage-light text-ll-sage-deep border-ll-sage' : 'bg-white text-ll-ink border-ll-sand',
                     )}
                   >
                     {b.label}
@@ -296,7 +296,7 @@ export function NannyOwnProfilePage() {
             <CardLabel className="mt-4">Credentials</CardLabel>
             <div className="mt-2 flex flex-wrap gap-2">
               {(nanny?.verifiedBadges ?? []).length === 0 ? (
-                <p className="text-sm text-ll-warm-gray">
+                <p className="text-sm text-ll-ink">
                   Credentials like TrustLine, CPR, or First Aid you hold. Shown to families as
                   self-reported — not verified by Little Lamb.
                 </p>

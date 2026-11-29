@@ -19,7 +19,7 @@ export function Tabs({ tabs, children }: { tabs: string[]; children: (active: st
                 'border-b-2 px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage focus-visible:ring-offset-2 focus-visible:ring-offset-ll-paper',
                 selected
                   ? 'border-ll-sage text-ll-ink'
-                  : 'border-transparent text-ll-warm-gray hover:text-ll-ink',
+                  : 'border-transparent text-ll-ink hover:text-ll-ink',
               )}
             >
               {t}

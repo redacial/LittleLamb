@@ -14,10 +14,10 @@ export function PrivacyPolicyPage() {
     <PublicShell>
       <div className="mx-auto max-w-prose px-5 py-14 sm:px-8">
         <h1 className="font-display text-display-md">Privacy Policy</h1>
-        <p className="mt-2 font-mono text-mono-sm text-ll-warm-gray">
+        <p className="mt-2 font-mono text-mono-sm text-ll-ink">
           Effective {PRIVACY_EFFECTIVE}
         </p>
-        <p className="mt-4 text-ll-warm-gray">
+        <p className="mt-4 text-ll-ink">
           Your family’s trust is the whole point of Little Lamb. Here’s exactly what we collect,
           why, and who can see it — in plain language.
         </p>

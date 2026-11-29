@@ -46,7 +46,7 @@ export function NannyDashboard() {
             <h1 className="mt-2 font-display text-display-xl leading-[0.95] text-ll-ink">
               Hi, {firstName}
             </h1>
-            <p className="mt-1 max-w-md text-ll-warm-gray">
+            <p className="mt-1 max-w-md text-ll-ink">
               Your bookings and open requests at a glance.
             </p>
           </div>
@@ -98,7 +98,7 @@ export function NannyDashboard() {
               >
                 <div className="min-w-0">
                   <p className="font-display text-display-sm leading-none text-ll-ink">{b.familyName}</p>
-                  <p className="mt-1 font-mono text-mono-sm text-ll-warm-gray">{formatDate(b.date)}</p>
+                  <p className="mt-1 font-mono text-mono-sm text-ll-ink">{formatDate(b.date)}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" onClick={() => setReviewing(b)}>
@@ -148,7 +148,7 @@ function NoteSummary({
     <StickyNote tone={tone} rotate={rotate} className="h-full">
       <p className="font-mono text-eyebrow font-medium uppercase text-ll-ink">{label}</p>
       <p className="mt-1 font-mono text-3xl font-medium leading-tight text-ll-ink">{value}</p>
-      <p className="mt-1 text-sm text-ll-warm-gray">{hint}</p>
+      <p className="mt-1 text-sm text-ll-ink">{hint}</p>
     </StickyNote>
   )
 }

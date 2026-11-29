@@ -52,7 +52,7 @@ export function ChipGroup({ options, value, onChange, multiple = false, idPrefix
               'rounded-full px-3 py-1.5 font-mono text-mono-sm font-medium border-1.5 transition-colors',
               on
                 ? 'bg-ll-sage-light text-ll-sage-deep border-ll-sage'
-                : 'bg-ll-paper text-ll-warm-gray border-ll-sand hover:border-ll-sage',
+                : 'bg-ll-paper text-ll-ink border-ll-sand hover:border-ll-sage',
             )}
           >
             {o.label}

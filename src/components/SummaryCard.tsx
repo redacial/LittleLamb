@@ -24,7 +24,7 @@ export function SummaryCard({
         <p className="font-mono text-3xl font-medium leading-tight text-ll-ink">{value}</p>
         {/* Text on a note is always ink (DESIGN_SYSTEM.md §Sticky-note system). */}
         {hint && (
-          <p className={cn('mt-1 text-sm', accent ? 'text-ll-ink' : 'text-ll-warm-gray')}>{hint}</p>
+          <p className={cn('mt-1 text-sm', accent ? 'text-ll-ink' : 'text-ll-ink')}>{hint}</p>
         )}
       </Card>
     </motion.div>

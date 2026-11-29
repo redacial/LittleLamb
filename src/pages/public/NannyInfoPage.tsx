@@ -94,7 +94,7 @@ function Hero() {
             <br />
             for families who value you.
           </h1>
-          <p className={cn('mt-6 max-w-md text-body-lg text-ll-warm-gray', rise)} style={delay(2)}>
+          <p className={cn('mt-6 max-w-md text-body-lg text-ll-ink', rise)} style={delay(2)}>
             Little Lamb is a local board of Santa Barbara sitters and nannies. Build a profile, set
             your own hours, and let families find and book you — so you can focus on the kids, not
             on chasing leads.
@@ -110,7 +110,7 @@ function Hero() {
             </Link>
           </div>
 
-          <p className={cn('mt-4 text-sm text-ll-warm-gray', rise)} style={delay(4)}>
+          <p className={cn('mt-4 text-sm text-ll-ink', rise)} style={delay(4)}>
             Always free for nannies. Set your own hours. Keep what you earn.
           </p>
         </div>
@@ -236,7 +236,7 @@ function Process() {
         <h2 className="mt-1 text-center font-display text-display-lg text-ll-ink">
           From sign-up to your first booking
         </h2>
-        <p className="mx-auto mt-3 max-w-xl text-center text-body-md text-ll-warm-gray">
+        <p className="mx-auto mt-3 max-w-xl text-center text-body-md text-ll-ink">
           No gatekeeping. Build your profile, set your hours, and you’re on the board.
         </p>
         <ol className="mt-14 grid gap-10 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">

@@ -47,3 +47,10 @@ Phase 5 reskin (admin/dashboard/billing still cream), bio scratch-paper line ali
 - The booking modal shows a "Santa Barbara sitter" chip with a shield+check icon. It may read as
   "verified" under D77; David's call.
 - Nobody has looked at Phase 5 in a browser yet. A visual pass is needed (esp. info pages at mobile width).
+
+## Later still
+- Deleted `/family/pending` (`96721ef`), test-first. A not-approved family now routes to
+  `/family/declined`. The seed's `pending-family@` lands there now; that's expected.
+- D81: all descriptive text is `ll-ink` (212 swaps); placeholders stay grey.
+- Live site was still on the pre-Phase-5 bundle (`index-LIGW7kGV.js`) when David looked at "For sitters".
+  That's why it looked old. The hosting deploy is still pending (auto mode blocked it).

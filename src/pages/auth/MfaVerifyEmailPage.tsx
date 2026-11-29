@@ -66,7 +66,7 @@ export function MfaVerifyEmailPage() {
   return (
     <AuthShell>
       <h1 className="text-display-md">Verify your email</h1>
-      <p className="mt-2 text-ll-warm-gray">
+      <p className="mt-2 text-ll-ink">
         For your family’s security, Little Lamb requires an extra sign-in step. First, confirm
         your email: we’ve sent a link to{' '}
         <span className="font-semibold text-ll-ink">{user?.email}</span>. Click it, and this page

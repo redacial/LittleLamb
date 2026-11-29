@@ -17,7 +17,7 @@ export function LoadErrorNotice({ what }: Props) {
       className="rounded-ll-card border-1.5 border-ll-terra-deep bg-ll-terra-light p-4 text-ll-ink"
     >
       <p className="font-medium">Couldn&rsquo;t load {what}.</p>
-      <p className="mt-1 text-sm text-ll-warm-gray">
+      <p className="mt-1 text-sm text-ll-ink">
         This is a loading problem, not an empty list — there may be items you can&rsquo;t
         see right now. Refresh to try again.
       </p>

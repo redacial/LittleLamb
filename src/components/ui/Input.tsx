@@ -30,7 +30,7 @@ function Wrapper({
       {error ? (
         <p className="text-sm text-red-600">{error}</p>
       ) : hint ? (
-        <p className="text-sm text-ll-warm-gray">{hint}</p>
+        <p className="text-sm text-ll-ink">{hint}</p>
       ) : null}
     </div>
   )

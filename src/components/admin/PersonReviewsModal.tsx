@@ -38,7 +38,7 @@ export function PersonReviewsModal({
   return (
     <Modal open={open} onClose={onClose} title={`Reviews about ${fullName}`}>
       <div className="space-y-3">
-        <p className="text-sm text-ll-warm-gray">
+        <p className="text-sm text-ll-ink">
           Shared with the Little Lamb team only — never shown to families or nannies.
         </p>
 
@@ -47,10 +47,10 @@ export function PersonReviewsModal({
         {error ? (
           <LoadErrorNotice what="the reviews" />
         ) : loading ? (
-          <p className="text-sm text-ll-warm-gray">Loading…</p>
+          <p className="text-sm text-ll-ink">Loading…</p>
         ) : items.length === 0 ? (
           <Card surface="butter">
-            <p className="text-sm text-ll-warm-gray">No reviews yet for {fullName}.</p>
+            <p className="text-sm text-ll-ink">No reviews yet for {fullName}.</p>
           </Card>
         ) : (
           <>
@@ -81,7 +81,7 @@ function ReviewRow({ review: r }: { review: Review }) {
     <Card surface="paper" inset={false} className="px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-mono text-mono-sm text-ll-terra-deep">{r.rating} / 5</p>
-        <p className="text-sm text-ll-warm-gray">
+        <p className="text-sm text-ll-ink">
           {/* Who wrote it. The role is the load-bearing half: a family reviewing a nanny
               and a nanny reviewing a family are completely different signals. */}
           {r.authorRole === 'family' ? 'From the family' : 'From the nanny'}
@@ -90,10 +90,10 @@ function ReviewRow({ review: r }: { review: Review }) {
         </p>
       </div>
       <p className="mt-2 text-ll-ink">
-        {r.comment?.trim() ? r.comment : <span className="text-ll-warm-gray">No comment left.</span>}
+        {r.comment?.trim() ? r.comment : <span className="text-ll-ink">No comment left.</span>}
       </p>
       {/* The booking is what makes a review actionable — "which visit was this?" */}
-      <p className="mt-2 font-mono text-mono-sm text-ll-warm-gray">Booking {r.bookingId}</p>
+      <p className="mt-2 font-mono text-mono-sm text-ll-ink">Booking {r.bookingId}</p>
     </Card>
   )
 }

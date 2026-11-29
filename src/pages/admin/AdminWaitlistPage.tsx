@@ -42,7 +42,7 @@ export function AdminWaitlistPage() {
                 onClick={() => setTab(t)}
                 className={cn(
                   'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage focus-visible:ring-offset-2 focus-visible:ring-offset-ll-sand',
-                  selected ? 'bg-ll-paper text-ll-ink shadow-sm' : 'text-ll-warm-gray hover:text-ll-ink',
+                  selected ? 'bg-ll-paper text-ll-ink shadow-sm' : 'text-ll-ink hover:text-ll-ink',
                 )}
               >
                 {t === 'all' ? 'All' : t === 'waitlist' ? 'Waitlist' : 'Messages'}
@@ -54,10 +54,10 @@ export function AdminWaitlistPage() {
         {error ? (
           <LoadErrorNotice what="the waitlist" />
         ) : loading ? (
-          <p className="text-ll-warm-gray">Loading…</p>
+          <p className="text-ll-ink">Loading…</p>
         ) : filtered.length === 0 ? (
           <Card surface="butter">
-            <p className="text-ll-warm-gray">
+            <p className="text-ll-ink">
               {tab === 'contact'
                 ? 'No contact messages yet.'
                 : 'No one on the waitlist yet. Signups from the landing site will appear here.'}
@@ -100,19 +100,19 @@ function WaitlistRow({ entry }: { entry: WaitlistEntry }) {
           >
             {entry.email}
           </a>
-          {entry.phone && <p className="text-sm text-ll-warm-gray">{entry.phone}</p>}
+          {entry.phone && <p className="text-sm text-ll-ink">{entry.phone}</p>}
           {entry.message && (
             <p className="mt-2 max-w-prose whitespace-pre-wrap text-sm text-ll-ink">{entry.message}</p>
           )}
           {entry.source && (
-            <p className="mt-1 font-mono text-mono-sm text-ll-warm-gray">from {entry.source}</p>
+            <p className="mt-1 font-mono text-mono-sm text-ll-ink">from {entry.source}</p>
           )}
         </div>
         <div className="flex flex-col items-end gap-2">
           {when && (
             <time
               dateTime={when.toISOString()}
-              className="whitespace-nowrap font-mono text-mono-sm text-ll-warm-gray"
+              className="whitespace-nowrap font-mono text-mono-sm text-ll-ink"
             >
               {when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}
             </time>

@@ -30,7 +30,7 @@ export function AvailabilityNotepad({ availability }: { availability: Availabili
               <span className="font-display text-xl leading-none text-ll-ink">{label}</span>
               <span
                 className={
-                  block ? 'font-mono text-mono-sm text-ll-ink' : 'font-mono text-mono-sm text-ll-warm-gray'
+                  block ? 'font-mono text-mono-sm text-ll-ink' : 'font-mono text-mono-sm text-ll-ink'
                 }
               >
                 {block ? `${to12h(block.start)} – ${to12h(block.end)}` : '—'}

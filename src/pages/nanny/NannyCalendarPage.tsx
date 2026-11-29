@@ -61,7 +61,7 @@ export function NannyCalendarPage() {
                     <span
                       className={cn(
                         'font-mono text-mono-sm',
-                        block ? 'text-ll-peri-ink' : 'text-ll-warm-gray',
+                        block ? 'text-ll-peri-ink' : 'text-ll-ink',
                       )}
                     >
                       {block ? `${to12h(block.start)} to ${to12h(block.end)}` : 'Off'}

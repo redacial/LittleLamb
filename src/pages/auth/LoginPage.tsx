@@ -98,7 +98,7 @@ export function LoginPage() {
     return (
       <AuthShell>
         <h1 className="text-display-md">One more step</h1>
-        <p className="mt-2 text-ll-warm-gray">
+        <p className="mt-2 text-ll-ink">
           Enter the 6-digit code from your authenticator app to finish logging in.
         </p>
         <form onSubmit={handleMfaSubmit} className="mt-6 space-y-4" noValidate>
@@ -123,7 +123,7 @@ export function LoginPage() {
           </Button>
           <button
             type="button"
-            className="w-full text-sm font-semibold text-ll-warm-gray underline-offset-2 hover:underline"
+            className="w-full text-sm font-semibold text-ll-ink underline-offset-2 hover:underline"
             onClick={() => {
               setMfaChallenge(null)
               setMfaCode('')
@@ -149,7 +149,7 @@ export function LoginPage() {
       }
     >
       <h1 className="text-display-md">Welcome back</h1>
-      <p className="mt-2 text-ll-warm-gray">Log in to manage your bookings and schedule.</p>
+      <p className="mt-2 text-ll-ink">Log in to manage your bookings and schedule.</p>
 
       <div className="mt-7">
         <RoleToggle value={role} onChange={setRole} />
@@ -182,7 +182,7 @@ export function LoginPage() {
         </Button>
       </form>
 
-      <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-warm-gray">
+      <div className="my-5 flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-ll-ink">
         <span className="h-px flex-1 bg-ll-sand" />
         or
         <span className="h-px flex-1 bg-ll-sand" />
