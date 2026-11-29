@@ -55,8 +55,9 @@ export function Card({
     surfaceClass[surface],
     // Notes carry their own edge; paper cards default to a warm sand border.
     !isNote(surface) && (surface === 'paper' && tone === 'default' ? 'border-ll-sand' : toneBorder[tone]),
-    interactive && cn('transition-shadow', tonePop[tone]),
-    inset && 'p-5 sm:p-6',
+    // Notes keep their own padding (.sticky-note) and their own lifted shadow.
+    interactive && !isNote(surface) && cn('transition-shadow', tonePop[tone]),
+    inset && !isNote(surface) && 'p-5 sm:p-6',
     className,
   )
 
