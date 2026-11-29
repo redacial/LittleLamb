@@ -19,7 +19,6 @@ import { NannyInfoPage } from './pages/public/NannyInfoPage'
 import { ApplicationPage } from './pages/public/ApplicationPage'
 import { PrivacyPolicyPage } from './pages/public/PrivacyPolicyPage'
 import { TermsPage } from './pages/public/TermsPage'
-import { FamilyHoldingPage } from './pages/onboarding/FamilyHoldingPage'
 import { NannyHoldingPage } from './pages/onboarding/NannyHoldingPage'
 import { DeclinedPage } from './pages/onboarding/DeclinedPage'
 import { MfaVerifyEmailPage } from './pages/auth/MfaVerifyEmailPage'
@@ -135,7 +134,6 @@ export function App() {
           <Route element={<RequireMfa />}>
           {/* ---- Family ---- */}
           <Route element={<RequireRole roles={['family']} />}>
-            <Route path="/family/pending" element={<FamilyHoldingPage />} />
             <Route path="/family/declined" element={<DeclinedPage role="family" />} />
             <Route path="/family/setup" element={<FamilySetupWizard />} />
             <Route element={<RequireApprovedAndOnboarded />}>

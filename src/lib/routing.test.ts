@@ -32,8 +32,12 @@ describe('homeRouteFor', () => {
     )
   })
 
-  it('routes pending family to family holding page', () => {
-    expect(homeRouteFor(makeUser({ role: 'family', approved: false }))).toBe('/family/pending')
+  // /family/pending was deleted (2026-11-28): families self-activate (D77) and the rules reject
+  // creating an unapproved account, so a not-approved family is a legacy/anomalous account. It
+  // goes to the "Account closed" page, whose "think this is a mistake?" path is the right next
+  // step, and an admin reinstate frees it.
+  it('routes a not-approved family to the account-closed page (no family holding page)', () => {
+    expect(homeRouteFor(makeUser({ role: 'family', approved: false }))).toBe('/family/declined')
   })
 
   it('routes pending nanny to nanny holding page', () => {
@@ -87,8 +91,14 @@ describe('homeRouteFor — a decision that has been made must not read as pendin
     expect(route).not.toBe('/family/pending')
   })
 
-  it('still routes a genuinely pending applicant to the review page', () => {
-    expect(homeRouteFor(makeUser({ role: 'family', approved: false, status: 'pending' }))).toBe(
+  it('still routes a genuinely pending nanny applicant to the review page', () => {
+    expect(homeRouteFor(makeUser({ role: 'nanny', approved: false, status: 'pending' }))).toBe(
+      '/nanny/pending',
+    )
+  })
+
+  it('never routes a family to the deleted /family/pending page', () => {
+    expect(homeRouteFor(makeUser({ role: 'family', approved: false, status: 'pending' }))).not.toBe(
       '/family/pending',
     )
   })
