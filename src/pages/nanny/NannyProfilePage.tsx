@@ -170,10 +170,10 @@ export function NannyOwnProfilePage() {
       <PageHeader title="My profile" subtitle="This is what families see when they discover you." />
       <PageBody>
         <div className="max-w-2xl space-y-6">
-          <Card interactive tone="peri">
-            <CardLabel>Profile completeness</CardLabel>
+          <Card surface="butter" interactive>
+            <CardLabel className="text-ll-ink">Profile completeness</CardLabel>
             <div className="mt-2 flex items-center gap-3">
-              <div className="h-2 flex-1 overflow-hidden rounded-full bg-ll-cream-dark">
+              <div className="h-2 flex-1 overflow-hidden rounded-full bg-white/80">
                 <div
                   className="h-full rounded-full bg-ll-sage transition-all"
                   style={{ width: `${(complete / checks.length) * 100}%` }}
@@ -191,7 +191,7 @@ export function NannyOwnProfilePage() {
                     'inline-flex items-center gap-1.5 rounded-full border-1.5 px-2.5 py-1 font-mono text-mono-sm font-medium',
                     c.done
                       ? 'border-ll-peri bg-ll-peri-light text-ll-peri-ink'
-                      : 'border-ll-cream-dark bg-white text-ll-warm-gray',
+                      : 'border-ll-sand bg-white text-ll-warm-gray',
                   )}
                 >
                   {c.done ? <CheckMark /> : <EmptyMark />}
@@ -201,7 +201,7 @@ export function NannyOwnProfilePage() {
             </ul>
           </Card>
 
-          <Card>
+          <Card surface="paper">
             <div className="flex items-center gap-4">
               <Avatar name={profile?.fullName ?? 'Nanny'} src={photoURL} size="lg" />
               <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
@@ -209,14 +209,14 @@ export function NannyOwnProfilePage() {
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
               </label>
             </div>
-            {videoURL && <video src={videoURL} controls className="mt-4 w-full rounded-ll-input bg-ll-cream-dark" />}
+            {videoURL && <video src={videoURL} controls className="mt-4 w-full rounded-ll-input bg-ll-sand" />}
             <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-ll-sage-deep hover:underline">
               {videoURL ? 'Replace intro video' : 'Add intro video'}
               <input type="file" accept="video/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onVideo(e.target.files[0])} />
             </label>
           </Card>
 
-          <Card className="space-y-5">
+          <Card surface="paper" className="space-y-5">
             <div>
               <CardLabel>Experience</CardLabel>
               <div className="mt-2">
@@ -247,7 +247,7 @@ export function NannyOwnProfilePage() {
             </div>
           </Card>
 
-          <Card className="space-y-5">
+          <Card surface="paper" className="space-y-5">
             <CardLabel>About you</CardLabel>
             <div>
               <p className="label mb-2 text-ll-ink">I’m great with</p>
@@ -271,7 +271,7 @@ export function NannyOwnProfilePage() {
             </div>
           </Card>
 
-          <Card>
+          <Card surface="paper">
             <CardLabel>Self-reported badges</CardLabel>
             <div className="mt-2 flex flex-wrap gap-2">
               {SELF_BADGES.map((b) => {
@@ -285,7 +285,7 @@ export function NannyOwnProfilePage() {
                     onClick={() => { setSelfBadges((s) => (on ? s.filter((x) => x !== b.id) : [...s, b.id])); setSaved(false) }}
                     className={cn(
                       'rounded-full border-1.5 px-3 py-1.5 font-mono text-mono-sm font-medium transition-colors',
-                      on ? 'bg-ll-sage-light text-ll-sage-deep border-ll-sage' : 'bg-white text-ll-warm-gray border-ll-cream-dark',
+                      on ? 'bg-ll-sage-light text-ll-sage-deep border-ll-sage' : 'bg-white text-ll-warm-gray border-ll-sand',
                     )}
                   >
                     {b.label}
@@ -306,14 +306,14 @@ export function NannyOwnProfilePage() {
             </div>
           </Card>
 
-          <Card>
+          <Card surface="paper">
             <CardLabel>Weekly availability</CardLabel>
             <div className="mt-3">
               <AvailabilityEditor value={availability} onChange={(v) => { setAvailability(v); setSaved(false) }} />
             </div>
           </Card>
 
-          <Card>
+          <Card surface="paper">
             <CardLabel>Your rate</CardLabel>
             <div className="mt-3">
               <RateRangeInput

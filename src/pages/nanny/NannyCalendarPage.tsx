@@ -50,9 +50,9 @@ export function NannyCalendarPage() {
       <PageBody>
         <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
           <MonthGrid year={year} month={month} today={today} bookings={bookings} labelWith="family" />
-          <Card>
+          <Card surface="paper">
             <CardLabel>Weekly availability</CardLabel>
-            <ul className="mt-2 divide-y divide-ll-cream-dark text-sm">
+            <ul className="mt-2 divide-y divide-ll-sand text-sm">
               {DAYS.map((label, day) => {
                 const block = nanny?.availability?.find((a) => a.day === day)
                 return (

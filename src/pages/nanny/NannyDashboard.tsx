@@ -4,10 +4,9 @@ import { motion } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
 import { useMyBookings, useOpenBookings } from '../../hooks/useBookings'
 import { PageBody } from '../../components/layout/AppLayout'
-import { SummaryCard } from '../../components/SummaryCard'
 import { ReviewModal } from '../../components/ReviewModal'
 import { Button, Card } from '../../components/ui'
-import { Grain, Sparkle } from '../../components/theme'
+import { Grain, Sparkle, StickyNote, type NoteTone } from '../../components/theme'
 import { useButtonHover } from '../../lib/motion'
 import { formatDate, formatTimeRange } from '../../lib/format'
 import type { Booking } from '../../types'
@@ -60,8 +59,11 @@ export function NannyDashboard() {
       </div>
 
       <PageBody>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <SummaryCard
+        {/* Summary as three sticky notes on the paper (Phase 5) — the dashboard's highlight surface. */}
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <NoteSummary
+            tone="butter"
+            rotate={-1.5}
             label="Next booking"
             value={next ? formatDate(next.date) : 'None yet'}
             hint={
@@ -69,13 +71,15 @@ export function NannyDashboard() {
                 ? `${next.familyName} · ${formatTimeRange(next.startTime, next.endTime)}`
                 : 'None scheduled'
             }
-            accent
           />
-          {/* Open bookings now live on the Job Board tab; this card is a count that links there. */}
-          <Link to="/nanny/job-board" className="block">
-            <SummaryCard label="Job Board" value={open.length} hint="Open bookings to claim" />
+          {/* Open bookings now live on the Job Board tab; this note is a count that links there. */}
+          <Link
+            to="/nanny/job-board"
+            className="block rounded-ll-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage"
+          >
+            <NoteSummary tone="sage" rotate={1} label="Job Board" value={open.length} hint="Open bookings to claim" />
           </Link>
-          <SummaryCard label="Confirmed" value={upcoming.length} hint="Upcoming this period" />
+          <NoteSummary tone="blush" rotate={-0.5} label="Confirmed" value={upcoming.length} hint="Upcoming this period" />
         </div>
 
         {toReview.length > 0 && (
@@ -87,6 +91,7 @@ export function NannyDashboard() {
             {toReview.map((b) => (
               <Card
                 key={b.id}
+                surface="paper"
                 tone="peri"
                 interactive
                 className="flex flex-wrap items-center justify-between gap-3"
@@ -122,5 +127,28 @@ export function NannyDashboard() {
         authorRole="nanny"
       />
     </>
+  )
+}
+
+/** A dashboard summary written on a sticky note. Text is ll-ink / warm-gray — both clear AA on every note tint. */
+function NoteSummary({
+  tone,
+  rotate,
+  label,
+  value,
+  hint,
+}: {
+  tone: NoteTone
+  rotate: number
+  label: string
+  value: React.ReactNode
+  hint: string
+}) {
+  return (
+    <StickyNote tone={tone} rotate={rotate} className="h-full">
+      <p className="font-mono text-eyebrow font-medium uppercase text-ll-ink">{label}</p>
+      <p className="mt-1 font-mono text-3xl font-medium leading-tight text-ll-ink">{value}</p>
+      <p className="mt-1 text-sm text-ll-warm-gray">{hint}</p>
+    </StickyNote>
   )
 }

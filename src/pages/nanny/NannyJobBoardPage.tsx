@@ -50,7 +50,7 @@ export function NannyJobBoardPage() {
       />
       <PageBody>
         {open.length === 0 ? (
-          <Card tone="sage" className="text-center">
+          <Card surface="sage-note" className="text-center">
             <p className="font-display text-display-md text-ll-ink">No open bookings right now</p>
             <p className="mx-auto mt-1 max-w-sm text-sm text-ll-warm-gray">
               When a family needs a sitter last-minute or outside your set hours, the request shows
@@ -63,6 +63,7 @@ export function NannyJobBoardPage() {
             {open.map((b) => (
               <Card
                 key={b.id}
+                surface="paper"
                 tone="sage"
                 interactive
                 className="flex flex-wrap items-center justify-between gap-3"
