@@ -132,9 +132,9 @@ export function WeekGrid({
   for (let min = DAY_START_MIN; min < DAY_END_MIN; min += 60) hours.push(min)
 
   return (
-    <div className="overflow-hidden rounded-ll-card border-1.5 border-ll-cream-dark bg-white shadow-soft">
+    <div className="overflow-hidden rounded-ll-card border-1.5 border-ll-sand bg-ll-paper shadow-soft">
       {/* Day header row */}
-      <div className="grid grid-cols-[3.5rem_repeat(7,1fr)] border-b border-ll-cream-dark bg-ll-cream-dark">
+      <div className="grid grid-cols-[3.5rem_repeat(7,1fr)] border-b border-ll-sand bg-ll-sand">
         <div className="px-2 py-2" aria-hidden />
         {dates.map((date) => {
           const d = new Date(`${date}T00:00:00`)
@@ -148,7 +148,7 @@ export function WeekGrid({
               <span
                 className={cn(
                   'inline-grid h-7 w-7 place-items-center rounded-full text-sm',
-                  isToday ? 'bg-ll-ink font-bold text-ll-cream' : 'text-ll-ink',
+                  isToday ? 'bg-ll-ink font-bold text-ll-paper' : 'text-ll-ink',
                 )}
               >
                 {d.getDate()}
@@ -200,8 +200,8 @@ export function WeekGrid({
               <div
                 key={date}
                 className={cn(
-                  'relative border-l border-ll-cream-dark',
-                  past && 'bg-ll-cream/60',
+                  'relative border-l border-ll-sand',
+                  past && 'bg-ll-sand/50',
                 )}
                 style={{ height: ROWS * ROW_PX }}
               >
@@ -236,7 +236,7 @@ export function WeekGrid({
                         !past && 'cursor-pointer hover:bg-ll-sage-light/30',
                         inSel && 'bg-ll-sage-light',
                         // A subtle hour divider every 4th row.
-                        row % 4 === 0 && 'border-t border-ll-cream-dark',
+                        row % 4 === 0 && 'border-t border-ll-sand',
                       )}
                       style={{ top: row * ROW_PX, height: ROW_PX }}
                     />
@@ -285,7 +285,7 @@ export function WeekGrid({
       </div>
 
       {/* Legend + drag tip — mirrors MonthGrid, teaching the non-colour glyphs. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ll-cream-dark bg-ll-cream px-3 py-2 font-mono text-mono-sm text-ll-warm-gray">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ll-sand bg-ll-sand/50 px-3 py-2 font-mono text-mono-sm text-ll-warm-gray">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="grid h-3.5 w-3.5 place-items-center rounded-full bg-confirmed text-[0.6rem] leading-none text-ll-ink">
             {STATUS_MARK.confirmed.glyph}

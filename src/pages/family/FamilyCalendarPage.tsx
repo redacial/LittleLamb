@@ -391,7 +391,7 @@ export function FamilyCalendarPage() {
               </p>
               <p className="text-sm text-ll-warm-gray">{viewBooking.address}</p>
               {viewBooking.notes && (
-                <p className="rounded-ll-input bg-ll-cream-dark px-3 py-2 text-sm text-ll-ink">
+                <p className="rounded-ll-input bg-ll-sand px-3 py-2 text-sm text-ll-ink">
                   {viewBooking.notes}
                 </p>
               )}
@@ -430,7 +430,7 @@ function weekRangeLabel(weekStart: string): string {
 /** Segmented Week/Month toggle in the Little Lamb pill style. */
 function ViewToggle({ view, onChange }: { view: 'week' | 'month'; onChange: (v: 'week' | 'month') => void }) {
   return (
-    <div className="inline-flex rounded-full border-1.5 border-ll-cream-dark bg-white p-0.5" role="group" aria-label="Calendar view">
+    <div className="inline-flex rounded-full border-1.5 border-ll-sand bg-ll-paper p-0.5" role="group" aria-label="Calendar view">
       {(['week', 'month'] as const).map((v) => (
         <button
           key={v}

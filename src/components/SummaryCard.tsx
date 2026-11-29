@@ -18,12 +18,13 @@ export function SummaryCard({
   const springIn = useSpringIn()
   return (
     <motion.div {...springIn}>
-      <Card tone={accent ? 'sage' : 'default'} className={cn(accent && 'bg-ll-sage-light')}>
+      {/* Accent = the one highlight on a row, so it's a sage sticky note; the rest are paper. */}
+      <Card surface={accent ? 'sage-note' : 'paper'}>
         <CardLabel>{label}</CardLabel>
         <p className="font-mono text-3xl font-medium leading-tight text-ll-ink">{value}</p>
-        {/* On the sage-light accent ground, warm-gray fails AA (3.6:1); sage-deep clears it. */}
+        {/* Text on a note is always ink (DESIGN_SYSTEM.md §Sticky-note system). */}
         {hint && (
-          <p className={cn('mt-1 text-sm', accent ? 'text-ll-sage-deep' : 'text-ll-warm-gray')}>{hint}</p>
+          <p className={cn('mt-1 text-sm', accent ? 'text-ll-ink' : 'text-ll-warm-gray')}>{hint}</p>
         )}
       </Card>
     </motion.div>

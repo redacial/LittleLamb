@@ -18,12 +18,12 @@ export function PoliciesPage({ role }: { role: 'family' | 'nanny' }) {
       <PageHeader title="Policies" subtitle="How we keep Little Lamb safe and trustworthy." />
       <PageBody>
         <div className="max-w-prose space-y-6">
-          <Card>
+          <Card surface="paper">
             <CardLabel>Little Lamb policies</CardLabel>
             <PolicyText text={policies.platform} />
           </Card>
 
-          <Card>
+          <Card surface="paper">
             <CardLabel>{role === 'family' ? 'Family policies' : 'Nanny policies'}</CardLabel>
             <PolicyText text={role === 'family' ? policies.family : policies.nanny} />
           </Card>

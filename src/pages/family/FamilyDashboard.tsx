@@ -96,13 +96,13 @@ export function FamilyDashboard() {
             {toReview.map((b) => (
               <Card
                 key={b.id}
-                tone="peri"
+                surface="butter"
                 interactive
                 className="flex flex-wrap items-center justify-between gap-3"
               >
                 <div className="min-w-0">
                   <p className="font-display text-display-sm leading-none text-ll-ink">{b.nannyName}</p>
-                  <p className="mt-1 font-mono text-mono-sm text-ll-warm-gray">{formatDate(b.date)}</p>
+                  <p className="mt-1 font-mono text-mono-sm text-ll-ink">{formatDate(b.date)}</p>
                 </div>
                 <div className="flex gap-2">
                   <Button size="sm" onClick={() => setReviewing(b)}>
@@ -122,14 +122,14 @@ export function FamilyDashboard() {
         )}
 
         <div className="mt-7 grid gap-4 lg:grid-cols-2">
-          <Card>
+          <Card surface="paper">
             <CardLabel>Upcoming</CardLabel>
             {upcoming.length === 0 ? (
               <p className="mt-2 text-sm text-ll-warm-gray">
                 Nothing booked yet. Tap "Book a sitter" to find someone for your next night out.
               </p>
             ) : (
-              <ul className="mt-3 divide-y divide-ll-cream-dark">
+              <ul className="mt-3 divide-y divide-ll-sand">
                 {upcoming.slice(0, 5).map((b) => (
                   <li key={b.id} className="flex items-center justify-between gap-3 py-2.5">
                     <div className="min-w-0">

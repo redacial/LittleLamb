@@ -130,10 +130,10 @@ export function FamilyProfilePage() {
       <PageHeader title="My profile" subtitle="Keep your family details up to date." />
       <PageBody>
         <div className="max-w-2xl space-y-6">
-          <Card>
+          <Card surface="paper">
             <div className="flex items-center gap-4">
               <Avatar name={profile?.fullName ?? 'Family'} src={form.photoURL} size="lg" />
-              <label className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full text-sm font-medium text-ll-sage-deep focus-within:outline-none focus-within:ring-2 focus-within:ring-ll-sage-mid focus-within:ring-offset-2 focus-within:ring-offset-ll-cream-dark">
+              <label className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full text-sm font-medium text-ll-sage-deep focus-within:outline-none focus-within:ring-2 focus-within:ring-ll-sage-mid focus-within:ring-offset-2 focus-within:ring-offset-ll-paper">
                 <span className="underline-offset-4 group-hover:underline">Change photo</span>
                 <input
                   type="file"
@@ -145,7 +145,7 @@ export function FamilyProfilePage() {
             </div>
           </Card>
 
-          <Card className="space-y-4">
+          <Card surface="paper" className="space-y-4">
             <CardLabel>Household</CardLabel>
             <Input label="Home address" value={form.homeAddress} onChange={(e) => set('homeAddress', e.target.value)} />
             <RateRangeInput
@@ -165,12 +165,12 @@ export function FamilyProfilePage() {
             <Textarea label="House rules & notes" value={form.houseRules} onChange={(e) => set('houseRules', e.target.value)} />
           </Card>
 
-          <Card className="space-y-3">
+          <Card surface="paper" className="space-y-3">
             <CardLabel>Children</CardLabel>
             {children.map((c, i) => {
               const age = formatAge(c.birthday ?? '')
               return (
-                <div key={i} className="space-y-2 rounded-ll-input border-1.5 border-ll-cream-dark p-3">
+                <div key={i} className="space-y-2 rounded-ll-input border-1.5 border-ll-sand p-3">
                   <div className="grid gap-2 sm:grid-cols-2">
                     <Input placeholder="Name" value={c.name} onChange={(e) => setChildren((cs) => cs.map((x, idx) => (idx === i ? { ...x, name: e.target.value } : x)))} />
                     <div>
@@ -185,7 +185,7 @@ export function FamilyProfilePage() {
             <Button variant="ghost" size="sm" onClick={() => setChildren((cs) => [...cs, { name: '', birthday: '', interests: '' }])}>+ Add a child</Button>
           </Card>
 
-          <Card className="space-y-4">
+          <Card surface="paper" className="space-y-4">
             <CardLabel>Primary contact</CardLabel>
             <Input label="Primary email" value={profile?.email ?? ''} disabled />
             <Input label="Phone" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
@@ -193,7 +193,7 @@ export function FamilyProfilePage() {
             <Input label="Spouse / co-parent email" hint="Optional" value={form.coParentEmail} onChange={(e) => set('coParentEmail', e.target.value)} />
           </Card>
 
-          <Card className="space-y-4">
+          <Card surface="paper" className="space-y-4">
             <CardLabel>Emergency contact</CardLabel>
             <p className="text-sm text-ll-warm-gray">Someone we can reach if we can’t reach you — a grandparent, guardian, or friend.</p>
             <Input label="Name" hint="Optional" value={form.emergencyContactName} onChange={(e) => set('emergencyContactName', e.target.value)} />

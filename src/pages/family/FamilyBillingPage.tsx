@@ -32,7 +32,7 @@ export function FamilyBillingPage() {
       <>
         <PageHeader title="Billing" subtitle="You're all set." />
         <PageBody>
-          <Card tone="peri">
+          <Card surface="butter">
             <div className="flex items-center justify-between gap-3">
               <CardLabel className="mb-0">Little Lamb is free</CardLabel>
               <span className="trust-chip">No charge</span>
@@ -91,7 +91,7 @@ export function FamilyBillingPage() {
           <SummaryCard label="First two bookings" value="Free" hint="Then your subscription applies" />
         </div>
 
-        <Card className="mt-6" tone="peri">
+        <Card surface="paper" className="mt-6" tone="peri">
           <div className="flex items-center justify-between gap-3">
             <CardLabel className="mb-0">How billing works</CardLabel>
             <span className="trust-chip">No surprises</span>
@@ -115,7 +115,7 @@ export function FamilyBillingPage() {
           </ul>
         </Card>
 
-        <Card className="mt-6">
+        <Card surface="paper" className="mt-6">
           <CardLabel>Invoice history</CardLabel>
           <p className="mt-2 text-sm text-ll-warm-gray">
             Your past invoices will appear here once your first subscription charge posts. In the

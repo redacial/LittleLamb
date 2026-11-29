@@ -113,8 +113,8 @@ export function MonthGrid({
   }
 
   return (
-    <div className="overflow-hidden rounded-ll-card bg-white shadow-soft border-1.5 border-ll-cream-dark">
-      <div className="grid grid-cols-7 border-b border-ll-cream-dark bg-ll-cream-dark">
+    <div className="overflow-hidden rounded-ll-card bg-ll-paper shadow-soft border-1.5 border-ll-sand">
+      <div className="grid grid-cols-7 border-b border-ll-sand bg-ll-sand">
         {WEEKDAYS.map((d) => (
           <div key={d} className="px-2 py-2 text-center text-mono-sm font-medium uppercase tracking-wide font-mono text-ll-warm-gray">
             {d}
@@ -127,7 +127,7 @@ export function MonthGrid({
         onPointerLeave={() => dragging && endDrag()}
       >
         {cells.map((day, i) => {
-          if (day === null) return <div key={i} className="min-h-20 border-b border-r border-ll-cream-dark bg-ll-cream" />
+          if (day === null) return <div key={i} className="min-h-20 border-b border-r border-ll-sand bg-ll-sand/40" />
           const date = ymd(year, month, day)
           const isToday = date === today
           // A day that has already passed cannot be booked (see src/lib/bookingRules.ts), so
@@ -153,17 +153,17 @@ export function MonthGrid({
                 }
               }}
               className={cn(
-                'min-h-20 border-b border-r border-ll-cream-dark p-1.5 text-left transition-colors',
+                'min-h-20 border-b border-r border-ll-sand p-1.5 text-left transition-colors',
                 // Muted and non-interactive rather than merely inert — a dead control that
                 // still looks live is the worse experience.
                 isPast
-                  ? 'cursor-not-allowed bg-ll-cream text-ll-warm-gray/60'
+                  ? 'cursor-not-allowed bg-ll-sand/50 text-ll-warm-gray/60'
                   : selected
                     ? 'bg-ll-sage-light'
                     : 'hover:bg-ll-sage-light/60',
               )}
             >
-              <span className={cn('inline-grid h-6 w-6 place-items-center rounded-full text-sm', isToday && 'bg-ll-ink text-ll-cream font-bold')}>
+              <span className={cn('inline-grid h-6 w-6 place-items-center rounded-full text-sm', isToday && 'bg-ll-ink text-ll-paper font-bold')}>
                 {day}
               </span>
               <div className="mt-1 space-y-0.5">
@@ -210,7 +210,7 @@ export function MonthGrid({
         above, so the legend teaches the non-colour cue rather than being colour-only itself
         (it was three identical dots distinguished purely by hue).
       */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ll-cream-dark bg-ll-cream px-3 py-2 font-mono text-mono-sm text-ll-warm-gray">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-ll-sand bg-ll-sand/50 px-3 py-2 font-mono text-mono-sm text-ll-warm-gray">
         <span className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" className="grid h-3.5 w-3.5 place-items-center rounded-full bg-confirmed text-[0.6rem] leading-none text-ll-ink">
             {STATUS_MARK.confirmed.glyph}

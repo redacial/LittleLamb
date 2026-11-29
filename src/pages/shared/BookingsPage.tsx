@@ -78,9 +78,9 @@ export function BookingsPage({ role }: { role: 'family' | 'nanny' }) {
         {loading ? (
           <p className="text-ll-warm-gray">Loading…</p>
         ) : bookings.length === 0 ? (
-          <Card tone="sage" className="text-center">
+          <Card surface="sage-note" className="text-center">
             <p className="font-display text-display-md text-ll-ink">No bookings yet</p>
-            <p className="mx-auto mt-1 max-w-sm text-sm text-ll-warm-gray">
+            <p className="mx-auto mt-1 max-w-sm text-sm text-ll-ink">
               {role === 'family'
                 ? 'When you book a nanny, your upcoming and past sessions will live here.'
                 : 'Your confirmed sessions will appear here once families start booking you.'}
@@ -160,7 +160,7 @@ function BookingRow({
     b.date < todayISO() &&
     (b.status === 'confirmed' || b.status === 'cancelled')
   return (
-    <Card className="flex flex-wrap items-center justify-between gap-3">
+    <Card surface="paper" className="flex flex-wrap items-center justify-between gap-3">
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <p className="font-semibold">{otherName ?? (role === 'family' ? 'Finding a nanny' : 'Family')}</p>
