@@ -1,5 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { useUsersByRole, useAdminActions } from '../../hooks/useAdmin'
+import { useNannyDirectory, type DirectoryNanny } from '../../hooks/useNannies'
+import { useMediaQuery, LG_QUERY } from '../../hooks/useMediaQuery'
+import { NannyListCard } from '../../components/NannyListCard'
+import { NannyProfilePane } from '../shared/NannyProfilePage'
 import { PageHeader, PageBody } from '../../components/layout/AppLayout'
 import { Card, Button, Avatar, StatusPill, LoadErrorNotice, TruncatedNotice, Modal } from '../../components/ui'
 import { VerifiedBadgesModal } from '../../components/admin/VerifiedBadgesModal'
@@ -85,6 +89,13 @@ export function AdminPeoplePage({ role }: { role: Extract<Role, 'nanny' | 'famil
               Nobody in this list{truncated ? ' yet — load more to keep looking.' : '.'}
             </p>
           </Card>
+        ) : role === 'nanny' ? (
+          <SitterDirectory
+            users={filtered}
+            onApprove={(u) => approve(u.uid, u.fullName, role)}
+            onReject={(u) => reject(u.uid, u.fullName, role)}
+            onReinstate={(u) => reinstate(u.uid)}
+          />
         ) : (
           <div className="space-y-3">
             {filtered.map((u) => (
@@ -145,13 +156,7 @@ function ApplicationSummary({ user: u, role }: { user: UserDoc; role: 'nanny' | 
   )
 }
 
-function PersonRow({
-  user: u,
-  role,
-  onApprove,
-  onReject,
-  onReinstate,
-}: {
+interface PersonActionProps {
   user: UserDoc
   role: 'nanny' | 'family'
   // Promise-returning by contract, not `() => void`: `run` below awaits these to catch a
@@ -160,7 +165,32 @@ function PersonRow({
   onApprove: () => Promise<unknown>
   onReject: () => Promise<unknown>
   onReinstate: () => Promise<unknown>
-}) {
+}
+
+function PersonRow(props: PersonActionProps) {
+  const { user: u, role } = props
+  return (
+    <Card surface="paper" inset={false} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+      <div className="flex items-center gap-3">
+        <Avatar name={u.fullName} size="md" />
+        <div className="min-w-0">
+          <p className="font-semibold text-ll-ink">{u.fullName}</p>
+          <p className="text-sm text-ll-ink">{u.email}</p>
+          {u.phone && <p className="text-sm text-ll-ink">{u.phone}</p>}
+          <ApplicationSummary user={u} role={role} />
+        </div>
+      </div>
+      <PersonActions {...props} />
+    </Card>
+  )
+}
+
+/**
+ * The admin levers for one person — status, Credentials (sitters), Reviews, Approve / Remove /
+ * Reinstate — plus their dialogs and the row-scoped error. Shared by the family row list and the
+ * sitter profile pane so both act identically.
+ */
+function PersonActions({ user: u, role, onApprove, onReject, onReinstate }: PersonActionProps) {
   const [badgesOpen, setBadgesOpen] = useState(false)
   const [reviewsOpen, setReviewsOpen] = useState(false)
   const [confirmReject, setConfirmReject] = useState(false)
@@ -194,16 +224,7 @@ function PersonRow({
   }
 
   return (
-    <Card surface="paper" inset={false} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
-      <div className="flex items-center gap-3">
-        <Avatar name={u.fullName} size="md" />
-        <div className="min-w-0">
-          <p className="font-semibold text-ll-ink">{u.fullName}</p>
-          <p className="text-sm text-ll-ink">{u.email}</p>
-          {u.phone && <p className="text-sm text-ll-ink">{u.phone}</p>}
-          <ApplicationSummary user={u} role={role} />
-        </div>
-      </div>
+    <>
       <div className="flex flex-wrap items-center gap-2">
         <StatusPill status={u.status} tone={u.status === 'approved' ? 'confirmed' : u.status === 'rejected' ? 'cancelled' : 'pending'} />
         {/* Records the credentials a sitter reports holding (TrustLine/CPR/First Aid) onto the
@@ -312,6 +333,127 @@ function PersonRow({
           </Button>
         </div>
       </Modal>
-    </Card>
+    </>
   )
+}
+
+/**
+ * Sitters, shown the way families see them (David, 2026-11-30): the family directory's own cards
+ * on the left and the family-facing profile pane on the right, with the admin levers in a bar on
+ * top of the pane. The tabs above still filter by account status (from users/{uid}); the profile
+ * comes from nannies/{uid}. A sitter with no profile doc yet still gets a card and the levers.
+ * Desktop is side-by-side; below lg the selected pane stacks above the list.
+ */
+function SitterDirectory({
+  users,
+  onApprove,
+  onReject,
+  onReinstate,
+}: {
+  users: UserDoc[]
+  onApprove: (u: UserDoc) => Promise<unknown>
+  onReject: (u: UserDoc) => Promise<unknown>
+  onReinstate: (u: UserDoc) => Promise<unknown>
+}) {
+  const { nannies, error: directoryError } = useNannyDirectory()
+  const isDesktop = useMediaQuery(LG_QUERY)
+  const paneRef = useRef<HTMLElement>(null)
+  const [chosenId, setChosenId] = useState<string | null>(null)
+
+  const profiles = new Map(nannies.map((n) => [n.uid, n]))
+  // Always show someone: the chosen sitter if still in this tab, otherwise the first.
+  const selected = users.find((u) => u.uid === chosenId) ?? users[0]
+  const selectedProfile = selected ? profiles.get(selected.uid) : undefined
+
+  function choose(uid: string) {
+    setChosenId(uid)
+    if (!isDesktop) paneRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }
+
+  return (
+    <>
+      {directoryError && <LoadErrorNotice what="sitter profiles" />}
+      <div className="flex flex-col gap-4 lg:grid lg:h-[calc(100vh-13rem)] lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-6">
+        <div className="min-w-0 lg:h-full lg:overflow-y-auto lg:pr-2">
+          <ul className="space-y-4">
+            {users.map((u) => {
+              const profile = profiles.get(u.uid)
+              return (
+                <li key={u.uid}>
+                  {profile ? (
+                    <NannyListCard
+                      nanny={withName(profile, u)}
+                      profileBase="/admin"
+                      selected={u.uid === selected?.uid}
+                      onSelect={choose}
+                    />
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => choose(u.uid)}
+                      aria-current={u.uid === selected?.uid ? 'true' : undefined}
+                      className={cn(
+                        'flex w-full items-center gap-3 rounded-ll-card border-1.5 border-dashed bg-ll-paper p-4 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage',
+                        u.uid === selected?.uid ? 'border-ll-sage' : 'border-ll-sand',
+                      )}
+                    >
+                      <Avatar name={u.fullName} size="md" />
+                      <span className="min-w-0">
+                        <span className="block font-semibold text-ll-ink">{u.fullName}</span>
+                        <span className="block text-sm text-ll-ink">Profile not set up yet</span>
+                      </span>
+                    </button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </div>
+
+        {selected && (
+          <section
+            ref={paneRef}
+            aria-label="Sitter profile"
+            className="order-first flex min-w-0 scroll-mt-4 flex-col gap-3 lg:order-none lg:h-full"
+          >
+            <Card surface="paper" inset={false} className="space-y-2 px-4 py-3 sm:px-5">
+              <div className="min-w-0">
+                <p className="font-mono text-mono-sm uppercase tracking-wide text-ll-ink">Admin</p>
+                <p className="text-sm text-ll-ink">
+                  <span className="font-semibold">{selected.fullName}</span> · {selected.email}
+                  {selected.phone ? ` · ${selected.phone}` : ''}
+                </p>
+                <ApplicationSummary user={selected} role="nanny" />
+              </div>
+              <PersonActions
+                key={selected.uid}
+                user={selected}
+                role="nanny"
+                onApprove={() => onApprove(selected)}
+                onReject={() => onReject(selected)}
+                onReinstate={() => onReinstate(selected)}
+              />
+            </Card>
+            <div className="min-h-0 flex-1">
+              {selectedProfile ? (
+                <NannyProfilePane nanny={withName(selectedProfile, selected)} canBook={false} />
+              ) : (
+                <Card surface="paper">
+                  <p className="text-sm text-ll-ink">
+                    {selected.fullName} hasn’t set up a profile yet, so families can’t see them in
+                    the directory.
+                  </p>
+                </Card>
+              )}
+            </div>
+          </section>
+        )}
+      </div>
+    </>
+  )
+}
+
+/** Older profile docs may lack fullName; the account's name is the fallback. */
+function withName(profile: DirectoryNanny, u: UserDoc): DirectoryNanny {
+  return profile.fullName ? profile : { ...profile, fullName: u.fullName }
 }

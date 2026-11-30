@@ -1,9 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
+import { MemoryRouter } from 'react-router-dom'
+import type { ReactElement } from 'react'
 import { AdminPeoplePage } from './AdminPeoplePage'
 import { SELF_BADGES, VERIFIED_BADGES } from '../../lib/badges'
 import type { Review, UserDoc } from '../../types'
+import type { DirectoryNanny } from '../../hooks/useNannies'
 
 const nannyBadges = { current: [] as string[] }
 
@@ -50,6 +53,13 @@ vi.mock('../../hooks/useReviews', () => ({
   useSubmitReview: () => vi.fn(),
 }))
 
+// The admin sitter view reuses the family directory (cards + profile pane), which reads the
+// nannies collection. Configurable per test; empty by default.
+const directory = { current: [] as DirectoryNanny[] }
+vi.mock('../../hooks/useNannies', () => ({
+  useNannyDirectory: () => ({ nannies: directory.current, loading: false, error: null, truncated: false }),
+}))
+
 vi.mock('../../hooks/useAdmin', () => ({
   useUsersByRole: () => hookResult,
   useAdminActions: () => adminActions,
@@ -82,6 +92,7 @@ function reset(over: Partial<typeof hookResult> = {}) {
 
 beforeEach(() => {
   reset()
+  directory.current = []
   nannyBadges.current = []
   saveVerifiedBadges.mockClear()
   for (const fn of Object.values(adminActions)) fn.mockClear()
@@ -109,6 +120,11 @@ function review(over: Partial<Review> = {}): Review {
   } as Review
 }
 
+// Cards in the sitter directory are router links, so every render needs a router.
+function renderPage(ui: ReactElement) {
+  return render(<MemoryRouter>{ui}</MemoryRouter>)
+}
+
 /** The page opens on the 'pending' tab; approved people live under 'active'. */
 async function openActiveTab() {
   await userEvent.click(screen.getByRole('tab', { name: /^active$/i }))
@@ -130,7 +146,7 @@ describe('AdminPeoplePage — partial and failed reads', () => {
   it('shows a load error instead of "Nobody in this list" when the read fails', () => {
     reset({ error: new Error('permission-denied') })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
 
     expect(screen.queryByText(/Nobody in this list/i)).not.toBeInTheDocument()
     // LoadErrorNotice's copy makes the distinction explicit, which is the whole point:
@@ -141,7 +157,7 @@ describe('AdminPeoplePage — partial and failed reads', () => {
   it('still says the list is empty when the read SUCCEEDS and returns nothing', () => {
     // The counterpart to the test above: this page must distinguish "we failed" from
     // "there genuinely is nobody", or the fix would just hide the empty state.
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
 
     expect(screen.getByText(/Nobody in this list/i)).toBeInTheDocument()
   })
@@ -149,7 +165,7 @@ describe('AdminPeoplePage — partial and failed reads', () => {
   it('warns that the list is partial, and offers to load more', () => {
     reset({ truncated: true, hasMore: true })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
 
     expect(screen.getByRole('button', { name: /load more/i })).toBeInTheDocument()
   })
@@ -158,7 +174,7 @@ describe('AdminPeoplePage — partial and failed reads', () => {
     // A "load more" button next to a load error invites clicking through a broken read.
     reset({ error: new Error('permission-denied'), truncated: true })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
 
     expect(screen.queryByRole('button', { name: /load more/i })).not.toBeInTheDocument()
   })
@@ -173,7 +189,7 @@ describe('AdminPeoplePage — recording a sitter credential', () => {
   it('opens a credential editor for an active sitter', async () => {
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /credentials/i }))
 
@@ -187,7 +203,7 @@ describe('AdminPeoplePage — recording a sitter credential', () => {
   it('does NOT offer self-reported badges — those belong to the nanny, not the admin', async () => {
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /credentials/i }))
 
@@ -199,7 +215,7 @@ describe('AdminPeoplePage — recording a sitter credential', () => {
     nannyBadges.current = ['cpr']
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /credentials/i }))
 
@@ -214,7 +230,7 @@ describe('AdminPeoplePage — recording a sitter credential', () => {
     nannyBadges.current = ['cpr']
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /credentials/i }))
 
@@ -229,7 +245,7 @@ describe('AdminPeoplePage — recording a sitter credential', () => {
     nannyBadges.current = ['cpr', 'first_aid']
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /credentials/i }))
 
@@ -244,7 +260,7 @@ describe('AdminPeoplePage — recording a sitter credential', () => {
     const fam = approvedNanny({ uid: 'fam-1', role: 'family', fullName: 'The Chens' })
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await openActiveTab()
 
     expect(screen.queryByRole('button', { name: /credentials/i })).not.toBeInTheDocument()
@@ -262,7 +278,7 @@ describe('AdminPeoplePage — reading the reviews left about someone', () => {
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
     reviewsResult.items = [review()]
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /reviews/i }))
 
@@ -273,7 +289,7 @@ describe('AdminPeoplePage — reading the reviews left about someone', () => {
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
     reviewsResult.items = [review()]
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /reviews/i }))
 
@@ -288,7 +304,7 @@ describe('AdminPeoplePage — reading the reviews left about someone', () => {
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
     reviewsResult.items = [review({ authorRole: 'family' })]
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /reviews/i }))
 
@@ -300,7 +316,7 @@ describe('AdminPeoplePage — reading the reviews left about someone', () => {
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
     reviewsResult.items = [review({ comment: '' })]
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /reviews/i }))
 
@@ -315,7 +331,7 @@ describe('AdminPeoplePage — reading the reviews left about someone', () => {
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
     reviewsResult.error = new Error('permission-denied')
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /reviews/i }))
 
@@ -327,7 +343,7 @@ describe('AdminPeoplePage — reading the reviews left about someone', () => {
   it('still says there are none when the read SUCCEEDS and returns nothing', async () => {
     reset({ users: [approvedNanny()], items: [approvedNanny()] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
     await userEvent.click(screen.getByRole('button', { name: /reviews/i }))
 
@@ -339,7 +355,7 @@ describe('AdminPeoplePage — reading the reviews left about someone', () => {
     const fam = approvedNanny({ uid: 'fam-1', role: 'family', fullName: 'The Chens' })
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await openActiveTab()
 
     expect(screen.getByRole('button', { name: /reviews/i })).toBeInTheDocument()
@@ -371,7 +387,7 @@ describe('AdminPeoplePage — confirming a rejection', () => {
     const fam = pendingFamily()
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await userEvent.click(screen.getByRole('button', { name: /^reject$/i }))
 
     // The whole point: the write must not have happened yet.
@@ -383,7 +399,7 @@ describe('AdminPeoplePage — confirming a rejection', () => {
     const fam = pendingFamily()
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await userEvent.click(screen.getByRole('button', { name: /^reject$/i }))
 
     const dialog = await screen.findByRole('dialog')
@@ -396,7 +412,7 @@ describe('AdminPeoplePage — confirming a rejection', () => {
     const fam = pendingFamily()
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await userEvent.click(screen.getByRole('button', { name: /^reject$/i }))
 
     const dialog = await screen.findByRole('dialog')
@@ -407,7 +423,7 @@ describe('AdminPeoplePage — confirming a rejection', () => {
     const fam = pendingFamily()
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await userEvent.click(screen.getByRole('button', { name: /^reject$/i }))
 
     const dialog = await screen.findByRole('dialog')
@@ -420,7 +436,7 @@ describe('AdminPeoplePage — confirming a rejection', () => {
     const fam = pendingFamily()
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await userEvent.click(screen.getByRole('button', { name: /^reject$/i }))
 
     const dialog = await screen.findByRole('dialog')
@@ -434,7 +450,7 @@ describe('AdminPeoplePage — confirming a rejection', () => {
     const fam = pendingFamily()
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await userEvent.click(screen.getByRole('button', { name: /^approve$/i }))
 
     expect(adminActions.approve).toHaveBeenCalledWith('fam-9', 'The Alvarez Family', 'family')
@@ -463,7 +479,7 @@ describe('AdminPeoplePage — undoing a rejection', () => {
     const fam = rejectedFamily()
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await openRejectedTab()
 
     expect(screen.getByRole('button', { name: /reinstate/i })).toBeInTheDocument()
@@ -476,7 +492,7 @@ describe('AdminPeoplePage — undoing a rejection', () => {
     const fam = rejectedFamily()
     reset({ users: [fam], items: [fam] })
 
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
     await openRejectedTab()
     await userEvent.click(screen.getByRole('button', { name: /reinstate/i }))
 
@@ -487,7 +503,7 @@ describe('AdminPeoplePage — undoing a rejection', () => {
     const active = approvedNanny()
     reset({ users: [active], items: [active] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
 
     expect(screen.queryByRole('button', { name: /reinstate/i })).not.toBeInTheDocument()
@@ -502,7 +518,7 @@ describe('AdminPeoplePage — removing an active member', () => {
     const active = approvedNanny()
     reset({ users: [active], items: [active] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await openActiveTab()
 
     await userEvent.click(screen.getByRole('button', { name: /^remove$/i }))
@@ -535,7 +551,7 @@ describe('AdminPeoplePage — the application is visible to the person approving
 
   function showFamily(u: UserDoc) {
     reset({ users: [u], items: [u] })
-    render(<AdminPeoplePage role="family" />)
+    renderPage(<AdminPeoplePage role="family" />)
   }
 
   it('shows a family\u2019s children and notes', () => {
@@ -565,7 +581,7 @@ describe('AdminPeoplePage — the application is visible to the person approving
       personalStatement: 'I have cared for infants since 2019.',
     } as Partial<UserDoc>)
     reset({ users: [n], items: [n] })
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     expect(screen.getByText(/5\+/)).toBeInTheDocument()
     expect(screen.getByText(/infants since 2019/)).toBeInTheDocument()
   })
@@ -609,7 +625,7 @@ describe('AdminPeoplePage — a failed admin action must never pass for success'
     const n = pendingNanny()
     reset({ users: [n], items: [n] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await userEvent.click(screen.getByRole('button', { name: /^reject$/i }))
     const dialog = await screen.findByRole('dialog')
     await userEvent.click(within(dialog).getByRole('button', { name: /^remove$/i }))
@@ -626,7 +642,7 @@ describe('AdminPeoplePage — a failed admin action must never pass for success'
     const n = pendingNanny()
     reset({ users: [n], items: [n] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await userEvent.click(screen.getByRole('button', { name: /^approve$/i }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent(/Dana Whitfield/)
@@ -637,7 +653,7 @@ describe('AdminPeoplePage — a failed admin action must never pass for success'
     const n = pendingNanny({ status: 'rejected' })
     reset({ users: [n], items: [n] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await userEvent.click(screen.getByRole('tab', { name: /^rejected$/i }))
     await userEvent.click(screen.getByRole('button', { name: /reinstate/i }))
 
@@ -650,7 +666,7 @@ describe('AdminPeoplePage — a failed admin action must never pass for success'
     const n = pendingNanny()
     reset({ users: [n], items: [n] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     await userEvent.click(screen.getByRole('button', { name: /^approve$/i }))
 
     await waitFor(() => expect(adminActions.approve).toHaveBeenCalled())
@@ -665,12 +681,92 @@ describe('AdminPeoplePage — a failed admin action must never pass for success'
     const n = pendingNanny()
     reset({ users: [n], items: [n] })
 
-    render(<AdminPeoplePage role="nanny" />)
+    renderPage(<AdminPeoplePage role="nanny" />)
     const approve = screen.getByRole('button', { name: /^approve$/i })
     await userEvent.click(approve)
 
     await waitFor(() => expect(approve).toBeDisabled())
     release()
     await waitFor(() => expect(approve).not.toBeDisabled())
+  })
+})
+
+function sitterProfile(over: Partial<DirectoryNanny> = {}): DirectoryNanny {
+  return {
+    uid: 'nanny-1',
+    fullName: 'Maria Reyes',
+    photoURL: null,
+    bio: 'I love outdoor play and messy art projects.',
+    yearsExperience: '',
+    personalStatement: '',
+    selfBadges: [],
+    verifiedBadges: [],
+    availability: [],
+    ...over,
+  } as DirectoryNanny
+}
+
+// David (2026-11-30): the admin's view of a sitter should be the same one families get —
+// directory cards on the left, the full profile on the right — with the admin levers on top.
+describe('AdminPeoplePage — sitters look the way families see them', () => {
+  const ana = () =>
+    approvedNanny({ uid: 'nanny-2', fullName: 'Ana Lopez', email: 'ana@example.com' })
+
+  it('shows the selected sitter’s full family-facing profile', async () => {
+    reset({ users: [approvedNanny()], items: [approvedNanny()] })
+    directory.current = [sitterProfile()]
+    renderPage(<AdminPeoplePage role="nanny" />)
+    await openActiveTab()
+
+    const pane = screen.getByRole('region', { name: /sitter profile/i })
+    expect(within(pane).getByRole('heading', { name: 'Maria Reyes' })).toBeInTheDocument()
+    expect(within(pane).getByText(/outdoor play and messy art/i)).toBeInTheDocument()
+    // the admin levers sit on the profile, not on a separate row
+    expect(within(pane).getByRole('button', { name: /credentials/i })).toBeInTheDocument()
+  })
+
+  it('lists sitters as the same directory cards families browse', async () => {
+    reset({ users: [approvedNanny(), ana()], items: [approvedNanny(), ana()] })
+    directory.current = [sitterProfile(), sitterProfile({ uid: 'nanny-2', fullName: 'Ana Lopez', bio: 'Bilingual, loves reading.' })]
+    renderPage(<AdminPeoplePage role="nanny" />)
+    await openActiveTab()
+
+    expect(screen.getByRole('link', { name: /Maria Reyes/ })).toHaveAttribute('aria-current', 'true')
+    expect(screen.getByRole('link', { name: /Ana Lopez/ })).not.toHaveAttribute('aria-current')
+  })
+
+  it('clicking another sitter opens their profile, with the levers acting on them', async () => {
+    reset({ users: [approvedNanny(), ana()], items: [approvedNanny(), ana()] })
+    directory.current = [sitterProfile(), sitterProfile({ uid: 'nanny-2', fullName: 'Ana Lopez', bio: 'Bilingual, loves reading.' })]
+    renderPage(<AdminPeoplePage role="nanny" />)
+    await openActiveTab()
+
+    await userEvent.click(screen.getByRole('link', { name: /Ana Lopez/ }))
+    const pane = screen.getByRole('region', { name: /sitter profile/i })
+    expect(within(pane).getByText(/Bilingual, loves reading/)).toBeInTheDocument()
+    await userEvent.click(within(pane).getByRole('button', { name: /^remove$/i }))
+    const dialog = await screen.findByRole('dialog')
+    await userEvent.click(within(dialog).getByRole('button', { name: /^remove$/i }))
+    expect(adminActions.reject).toHaveBeenCalledWith('nanny-2', 'Ana Lopez', 'nanny')
+  })
+
+  it('still lists and manages a sitter who has not set up a profile yet', async () => {
+    reset({ users: [approvedNanny()], items: [approvedNanny()] })
+    directory.current = []
+    renderPage(<AdminPeoplePage role="nanny" />)
+    await openActiveTab()
+
+    const pane = screen.getByRole('region', { name: /sitter profile/i })
+    expect(within(pane).getByText(/hasn.t set up (a|their) profile/i)).toBeInTheDocument()
+    expect(within(pane).getByRole('button', { name: /credentials/i })).toBeInTheDocument()
+  })
+
+  it('families keep the plain row list', async () => {
+    const fam = { ...approvedNanny(), uid: 'fam-1', role: 'family', fullName: 'The Kims' } as UserDoc
+    reset({ users: [fam], items: [fam] })
+    renderPage(<AdminPeoplePage role="family" />)
+    await openActiveTab()
+    expect(screen.queryByRole('region', { name: /sitter profile/i })).toBeNull()
+    expect(screen.getByText('The Kims')).toBeInTheDocument()
   })
 })

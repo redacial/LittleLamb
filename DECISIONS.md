@@ -866,3 +866,13 @@ offers 15-minute options. End pickers start at the start time and label duration
 shifts the end so the booking keeps its length, capped at 23:45 with no midnight wrap. Used in the
 family booking modal, admin Create Booking, and the sitter availability editor. Logic lives in
 `src/lib/timePicker.ts`.
+
+### D84. Admin sees sitters the way families do (2026-11-30)
+David asked for the admin Nannies page to match the family view. It now reuses the family
+directory pieces: `NannyListCard` on the left and `NannyProfilePane` (with `canBook=false`) on the
+right. The admin levers (status, Credentials, Reviews, Approve/Remove/Reinstate) sit in a bar above
+the pane. They are extracted as `PersonActions`, so the family row list and the sitter pane behave
+the same. The status tabs still filter from `users/{uid}`, and the profile joins in from
+`nannies/{uid}`. A sitter with no profile doc gets a dashed "Profile not set up yet" card, and the
+levers still work. The first sitter in the tab is auto-selected so the pane is never empty. Below lg
+the pane stacks above the list. The admin Families page is unchanged.
