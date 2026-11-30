@@ -1,7 +1,7 @@
 # Backlog.md — Resume Point
 
 ## 🔑 NOW — David's manual steps (2026-11-30)
-- [ ] **Provision live admin.** No admin exists on `littlelamb-sb-staging` yet. Steps are in
+- [x] **Provision live admin.** Done 2026-11-30: `hello@littlelambnannies.com` is admin on `littlelamb-sb-staging`. Steps are in
   `session-log/2026-11-30-admin-login-time-picker.md` (console Add user → service key →
   `node scripts/make-admin.mjs <email> "Name"`).
 - [x] **Hosting deploy:** done 2026-11-30. littlelambnannies.com serves `index-H_JwliDq.js` (Phase 5, D80, D81, D83).

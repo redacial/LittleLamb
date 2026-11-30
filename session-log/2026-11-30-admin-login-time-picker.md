@@ -34,3 +34,4 @@
 
 ## Update
 - David ran the hosting deploy. Verified littlelambnannies.com serves `index-H_JwliDq.js`, which references the `TimeSelect` chunk. Phase 5, D80, D81 and D83 are live.
+- Live admin provisioned: `hello@littlelambnannies.com` (uid MVGrK5NZ…) via make-admin.mjs on `littlelamb-sb-staging`. The account had no family/sitter profile, so no warning. It's a shared admin login (open item #8: separate logins vs shared) — David's choice for now.
