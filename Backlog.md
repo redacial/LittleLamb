@@ -1,5 +1,12 @@
 # Backlog.md — Resume Point
 
+## 🔑 NOW — David's manual steps (2026-11-30)
+- [ ] **Provision live admin.** No admin exists on `littlelamb-sb-staging` yet. Steps are in
+  `session-log/2026-11-30-admin-login-time-picker.md` (console Add user → service key →
+  `node scripts/make-admin.mjs <email> "Name"`).
+- [ ] **Hosting deploy:** Phase 5, D80, D81 and D83 (TimeSelect) are not live yet.
+- [ ] Browser visual pass of Phase 5 + TimeSelect, especially at mobile width.
+
 ## ⭐ TOP — Booking UX + Onboarding: major UI overhaul (David, 2026-09)
 Walking the redesigned demo, David flagged that the **booking user experience needs a major UI
 change** — not the logic (25h window / job-board routing / rate matching all work), the *flow and

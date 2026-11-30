@@ -129,3 +129,4 @@ was built, and what's left. This is the human-readable memory of the project's e
   + signup consent; **admin Waitlist page**. Verified waitlist→hello@ email and pre-approval wizard
   already built. **Beta target = staging; staging is on SPARK and David can't upgrade to Blaze yet —
   that's the critical path.** Local `npm run demo` (MFA off) is running for a Lucy walkthrough. 459 green, nothing pushed.
+- `2026-11-30-admin-login-time-picker.md` — make-admin retargeted to the live project (D82; David provisions the admin with a service key); Google-style TimeSelect replaces native time inputs (D83). 527 green. Hosting deploy still pending.

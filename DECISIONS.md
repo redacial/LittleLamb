@@ -849,3 +849,20 @@ David asked for descriptive text to be black instead of the greyish `ll-warm-gra
 (a black placeholder reads as a typed value); the faded `text-ll-ink/20` of the unfilled review
 stars. Hierarchy now comes from size, weight and font (Caveat / DM Sans / DM Mono), not grey.
 DESIGN_SYSTEM.md's `ll-warm-gray` row now says it is not for text.
+
+### D82. `make-admin.mjs` targets the live project by default (2026-11-30)
+The live site (littlelambnannies.com) runs on `littlelamb-sb-staging` (staging-as-prod,
+2026-11-17), but the script was hardcoded to the unused `littlelamb-sb`. It now defaults to
+`littlelamb-sb-staging`, accepts `--project` only from an allowlist (`littlelamb-sb-staging`,
+`littlelamb-sb`), and keeps its refusals (emulator env, missing Auth user). If the account also has a
+`families/` or `nannies/` profile, it warns and deletes nothing. Create admin logins with
+**console → Authentication → Add user**, not app signup, so no stray family profile is made.
+Service-account key patterns are gitignored. Becoming admin is still impossible in-app (rules).
+
+### D83. Google-style TimeSelect replaces native `<input type="time">` (2026-11-30)
+David disliked the native picker's segmented hour/minute blocks. `TimeSelect` is an editable WAI-ARIA
+combobox. Typed times are accepted (`2:30p`, `1430`; an exact typed minute is kept), and the list
+offers 15-minute options. End pickers start at the start time and label durations. Changing the start
+shifts the end so the booking keeps its length, capped at 23:45 with no midnight wrap. Used in the
+family booking modal, admin Create Booking, and the sitter availability editor. Logic lives in
+`src/lib/timePicker.ts`.

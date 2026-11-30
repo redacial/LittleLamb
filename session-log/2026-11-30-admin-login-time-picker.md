@@ -1,0 +1,33 @@
+# 2026-11-30 — Live admin login unblocked + Google-style time picker
+
+## Done
+- **Admin login (top priority).** The live backend `littlelamb-sb-staging` had no admin, and
+  `scripts/make-admin.mjs` pointed at the unused `littlelamb-sb`. Fixed in `dcd661c` (D82):
+  - defaults to the live project, with an allowlisted `--project`
+  - warns (never deletes) when the account also has a member profile
+  - gitignores service-account keys
+  - refusal paths verified: no args, bad project, emulator env
+- **Time picker** (resumed last session's red tests), `45cb3dd` (D83):
+  - added `src/lib/timePicker.ts` and `src/components/ui/TimeSelect.tsx`
+  - swapped them into the family booking modal, admin Create Booking, and AvailabilityEditor
+  - calendar tests rewritten red first: labels, combobox, end follows start
+- Checks: 527 tests, typecheck, lint, build all green.
+
+## Current state
+- Branch `landing-page-prelaunch`, pushed.
+- Live site is still on the pre-Phase-5 bundle. Hosting deploy pending (David runs it).
+- No admin exists on the live site until David runs the steps below.
+
+## David's steps
+1. **Create admin:**
+   - Firebase console → `littlelamb-sb-staging` → Authentication → Users → Add user.
+   - Project settings → Service accounts → Generate new private key. Save it outside the repo.
+   - Run `GOOGLE_APPLICATION_CREDENTIALS=/path/key.json node scripts/make-admin.mjs <email> "David"`.
+   - Delete the key, then log in at littlelambnannies.com/login. You should land on `/admin`.
+2. **Deploy** (hosting only):
+   `npm run build:app:staging && firestore-tests/node_modules/.bin/firebase deploy --only hosting:app --project littlelamb-sb-staging`
+3. Click through every admin tab. If a tab errors with "requires an index", run `npm run deploy:indexes:staging`.
+
+## Next
+- Visual pass of Phase 5 + TimeSelect in a browser. In the booking modal the list scrolls inside the modal; check it at mobile width.
+- BK-3 to BK-6 and ONB-1 still need design input from David.
