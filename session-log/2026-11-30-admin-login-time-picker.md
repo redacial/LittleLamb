@@ -40,3 +40,4 @@
   the admin levers on top. Written test-first: 4 new tests red, then green. 532 tests green. Needs
   a hosting deploy and a look in the browser at the logged-in admin.
 - D84 deployed (hosting). Verified littlelambnannies.com serves `index-Clb9_kA8.js`.
+- Stale-build fix: David saw the OLD Nannies rows after deploy. index.html had Firebase's default max-age=3600. Added Cache-Control no-cache for non-asset paths + 1-year immutable for /assets/** (app target), and a one-shot vite:preloadError reload in main.tsx so open tabs survive a deploy. Needs a hosting deploy to take effect.
