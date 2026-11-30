@@ -1,5 +1,5 @@
 import type { AvailabilityBlock } from '../../types'
-import { Input } from '../ui'
+import { TimeSelect } from '../ui'
 import { cn } from '../../lib/cn'
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -54,19 +54,20 @@ export function AvailabilityEditor({
             </label>
             {on && (
               <div className="flex items-center gap-2">
-                <Input
-                  type="time"
-                  aria-label={`${label} start`}
+                <TimeSelect
+                  hideLabel
+                  label={`${label} start`}
                   value={block!.start}
-                  onChange={(e) => setDay(day, { start: e.target.value })}
+                  onChange={(start) => setDay(day, { start })}
                   className="w-32"
                 />
                 <span className="text-ll-sage-deep">to</span>
-                <Input
-                  type="time"
-                  aria-label={`${label} end`}
+                <TimeSelect
+                  hideLabel
+                  label={`${label} end`}
                   value={block!.end}
-                  onChange={(e) => setDay(day, { end: e.target.value })}
+                  durationFrom={block!.start}
+                  onChange={(end) => setDay(day, { end })}
                   className="w-32"
                 />
               </div>

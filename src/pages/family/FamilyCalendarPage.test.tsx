@@ -387,17 +387,35 @@ describe('FamilyCalendarPage — week view (BK-1/BK-2)', () => {
     // Modal opens with the dragged times in the Start/End inputs.
     const startInput = (await screen.findByLabelText('Start')) as HTMLInputElement
     const endInput = screen.getByLabelText('End') as HTMLInputElement
-    expect(startInput.value).toBe('15:00')
-    expect(endInput.value).toBe('17:00')
+    expect(startInput.value).toBe('3:00pm')
+    expect(endInput.value).toBe('5:00pm')
   })
 
-  it('the time inputs snap to 15-minute steps', async () => {
+  it('the time fields are Google-style 15-minute pickers, not native time inputs', async () => {
     const user = userEvent.setup()
     renderPage()
     const btn = document.querySelector('[data-new-booking]') as HTMLElement
     await user.click(btn)
-    const startInput = (await screen.findByLabelText('Start')) as HTMLInputElement
-    expect(startInput.step).toBe('900')
+    const startInput = await screen.findByRole('combobox', { name: 'Start' })
+    expect(startInput).toHaveAttribute('type', 'text')
+    await user.click(startInput)
+    expect(screen.getByRole('option', { name: '12:15am' })).toBeInTheDocument()
+  })
+
+  it('moving the start moves the end so the booking keeps its length', async () => {
+    const user = userEvent.setup()
+    renderPage()
+    const btn = document.querySelector('[data-new-booking]') as HTMLElement
+    await user.click(btn)
+    const startInput = await screen.findByRole('combobox', { name: 'Start' })
+    const endInput = screen.getByRole('combobox', { name: 'End' })
+    const before = (endInput as HTMLInputElement).value
+    await user.clear(startInput)
+    await user.type(startInput, '1pm{Enter}')
+    expect(startInput).toHaveValue('1:00pm')
+    // default window is 3:00pm–8:00pm (5 hrs) → end follows to 6:00pm
+    expect(before).toBe('8:00pm')
+    expect(endInput).toHaveValue('6:00pm')
   })
 
   it('toggling to Month shows the month grid', async () => {

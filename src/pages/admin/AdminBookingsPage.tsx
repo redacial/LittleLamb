@@ -13,7 +13,9 @@ import {
   StatusPill,
   LoadErrorNotice,
   TruncatedNotice,
+  TimeSelect,
 } from '../../components/ui'
+import { shiftEndKeepingDuration } from '../../lib/timePicker'
 import { formatDate, formatTimeRange, money } from '../../lib/format'
 import type { BookingStatus } from '../../types'
 
@@ -200,8 +202,15 @@ function CreateBookingModal({
         </Select>
         <Input label="Date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
         <div className="grid grid-cols-2 gap-3">
-          <Input label="Start" type="time" value={start} onChange={(e) => setStart(e.target.value)} />
-          <Input label="End" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />
+          <TimeSelect
+            label="Start"
+            value={start}
+            onChange={(next) => {
+              setEnd(shiftEndKeepingDuration(start, end, next))
+              setStart(next)
+            }}
+          />
+          <TimeSelect label="End" value={end} durationFrom={start} onChange={setEnd} />
         </div>
         <Textarea label="Notes" hint="Address can be added or edited on the booking afterward." value={notes} onChange={(e) => setNotes(e.target.value)} />
         <Button className="w-full" onClick={submit} loading={busy} disabled={!canSubmit}>

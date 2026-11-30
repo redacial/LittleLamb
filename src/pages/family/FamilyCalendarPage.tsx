@@ -7,7 +7,8 @@ import { useNannyDirectory } from '../../hooks/useNannies'
 import { PageHeader, PageBody } from '../../components/layout/AppLayout'
 import { MonthGrid } from '../../components/calendar/MonthGrid'
 import { WeekGrid } from '../../components/calendar/WeekGrid'
-import { Modal, Button, Input, Textarea, Select, Avatar, StatusPill, useToast } from '../../components/ui'
+import { Modal, Button, Textarea, Select, Avatar, StatusPill, TimeSelect, useToast } from '../../components/ui'
+import { shiftEndKeepingDuration } from '../../lib/timePicker'
 import { formatDate, formatTimeRange } from '../../lib/format'
 import { cn } from '../../lib/cn'
 import { rangesOverlap, overlapWindow, formatRate, resolveBookingStatus } from '../../lib/rates'
@@ -268,8 +269,15 @@ export function FamilyCalendarPage() {
         <Modal open={!!pickedDay} onClose={closeBookingModal} title={pickedDay ? `Book for ${formatDate(pickedDay)}` : ''}>
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
-              <Input label="Start" type="time" step={900} value={start} onChange={(e) => setStart(e.target.value)} />
-              <Input label="End" type="time" step={900} value={end} onChange={(e) => setEnd(e.target.value)} />
+              <TimeSelect
+                label="Start"
+                value={start}
+                onChange={(next) => {
+                  setEnd(shiftEndKeepingDuration(start, end, next))
+                  setStart(next)
+                }}
+              />
+              <TimeSelect label="End" value={end} durationFrom={start} onChange={setEnd} />
             </div>
             {byNanny ? (
               // Locked to the sitter the family came from — no "any sitter" option, no switching.
