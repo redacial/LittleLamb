@@ -4,7 +4,7 @@
 - [ ] **Provision live admin.** No admin exists on `littlelamb-sb-staging` yet. Steps are in
   `session-log/2026-11-30-admin-login-time-picker.md` (console Add user → service key →
   `node scripts/make-admin.mjs <email> "Name"`).
-- [ ] **Hosting deploy:** Phase 5, D80, D81 and D83 (TimeSelect) are not live yet.
+- [x] **Hosting deploy:** done 2026-11-30. littlelambnannies.com serves `index-H_JwliDq.js` (Phase 5, D80, D81, D83).
 - [ ] Browser visual pass of Phase 5 + TimeSelect, especially at mobile width.
 
 ## ⭐ TOP — Booking UX + Onboarding: major UI overhaul (David, 2026-09)

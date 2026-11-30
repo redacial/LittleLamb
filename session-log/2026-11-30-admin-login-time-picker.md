@@ -31,3 +31,6 @@
 ## Next
 - Visual pass of Phase 5 + TimeSelect in a browser. In the booking modal the list scrolls inside the modal; check it at mobile width.
 - BK-3 to BK-6 and ONB-1 still need design input from David.
+
+## Update
+- David ran the hosting deploy. Verified littlelambnannies.com serves `index-H_JwliDq.js`, which references the `TimeSelect` chunk. Phase 5, D80, D81 and D83 are live.
