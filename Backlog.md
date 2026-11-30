@@ -7,6 +7,13 @@
 - [x] **Hosting deploy:** done 2026-11-30. littlelambnannies.com serves `index-H_JwliDq.js` (Phase 5, D80, D81, D83).
 - [ ] Browser visual pass of Phase 5 + TimeSelect, especially at mobile width.
 
+## AUTH-1 — Signup email/password validation (David, 2026-11-30) — NOT STARTED
+- `/signup` + `/apply`: add a **confirm password** field that must match the first, with an inline error.
+- Validate **email format** client-side before submit, with a friendly inline message.
+- **Verify the email**: send a Firebase confirmation email (`sendEmailVerification`) on signup and gate the
+  app until it's verified. Reuse the MFA work: `/mfa/verify-email` page + helpers in `src/lib/mfa.ts`.
+- Test-first; mind Google sign-in (already verified) and the existing ToS checkbox (D78).
+
 ## ⭐ TOP — Booking UX + Onboarding: major UI overhaul (David, 2026-09)
 Walking the redesigned demo, David flagged that the **booking user experience needs a major UI
 change** — not the logic (25h window / job-board routing / rate matching all work), the *flow and
