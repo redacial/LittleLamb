@@ -39,3 +39,4 @@
 - **D84:** the admin Nannies page is now the family-style directory (cards + profile pane) with
   the admin levers on top. Written test-first: 4 new tests red, then green. 532 tests green. Needs
   a hosting deploy and a look in the browser at the logged-in admin.
+- D84 deployed (hosting). Verified littlelambnannies.com serves `index-Clb9_kA8.js`.
