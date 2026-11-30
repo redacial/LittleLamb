@@ -32,3 +32,7 @@ video-brief/rough-cut.mp4
 video-brief/rough-cut-work/
 video-brief/scout/
 video-brief/tools/.auth/
+
+# Firebase service-account keys (scripts/make-admin.mjs) — never commit
+*serviceAccount*.json
+*-firebase-adminsdk-*.json

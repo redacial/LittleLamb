@@ -1,36 +1,53 @@
 // Promote an EXISTING Firebase Auth account to admin, in a REAL project.
 //
-// There is deliberately no in-app path to become admin (firestore.rules blocks it), so the
-// very first admin must be provisioned with the Admin SDK, which bypasses rules. This script
-// does exactly that — and nothing else. It does NOT create Auth users, seed demo data, or
-// touch billing.
+// There is deliberately no in-app path to become admin (firestore.rules blocks it), so an
+// admin must be provisioned with the Admin SDK, which bypasses rules. This script does exactly
+// that — and nothing else. It does NOT create Auth users, seed demo data, or touch billing.
 //
-// USAGE (David, one time):
-//   1. Create the admin's login the normal way first — either sign up through the app at
-//      https://littlelamb-sb-app.web.app, or add the user in the Firebase console
-//      (Authentication -> Users -> Add user). Note the email.
-//   2. Authenticate the Admin SDK to prod. Easiest: download a service-account key from
-//      Firebase console -> Project settings -> Service accounts -> Generate new private key,
-//      save it, then:
-//        export GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/to/serviceAccountKey.json
-//        node scripts/make-admin.mjs admin@example.com "Lucy"
-//      (Delete the key file afterwards.)
-//   3. The account can now log in and lands on /admin.
+// TARGET PROJECT: defaults to `littlelamb-sb-staging`, which is the LIVE backend behind
+// https://littlelambnannies.com (staging-as-prod decision, 2026-11-17). The original
+// `littlelamb-sb` project is unused but still allowed via `--project littlelamb-sb`.
 //
-// SAFETY: refuses to run against the emulator or a non-prod project id, prints the target
-// project + email and requires the email to already exist as an Auth user. Never writes to
-// billing. Idempotent — re-running just re-sets the same fields.
+// USAGE (David):
+//   1. Create the admin's login in the Firebase console: project littlelamb-sb-staging ->
+//      Authentication -> Users -> Add user. (Prefer this over app signup — signing up in the
+//      app also creates a family profile for that account.)
+//   2. Firebase console -> Project settings -> Service accounts -> Generate new private key.
+//      Save it OUTSIDE the repo, then:
+//        GOOGLE_APPLICATION_CREDENTIALS=/absolute/path/key.json \
+//          node scripts/make-admin.mjs admin@example.com "Lucy"
+//      Delete the key file afterwards.
+//   3. Log in at https://littlelambnannies.com/login — admin lands on /admin.
+//
+// SAFETY: refuses to run against the emulator or any project not in ALLOWED_PROJECTS, prints the
+// target project + email, and requires the email to already exist as an Auth user. Never writes
+// to billing; never deletes anything. Idempotent — re-running just re-sets the same fields.
 
 import { initializeApp, applicationDefault, cert } from 'firebase-admin/app'
 import { getAuth } from 'firebase-admin/auth'
 import { getFirestore, FieldValue } from 'firebase-admin/firestore'
 import { readFileSync } from 'node:fs'
 
-const PROJECT_ID = 'littlelamb-sb' // prod only — this script is intentionally not parameterized
-const [, , emailArg, nameArg] = process.argv
+const ALLOWED_PROJECTS = ['littlelamb-sb-staging', 'littlelamb-sb']
+const DEFAULT_PROJECT = 'littlelamb-sb-staging' // the live backend for littlelambnannies.com
+
+const args = process.argv.slice(2)
+let PROJECT_ID = DEFAULT_PROJECT
+const positional = []
+for (let i = 0; i < args.length; i++) {
+  const a = args[i]
+  if (a === '--project') PROJECT_ID = args[++i]
+  else if (a.startsWith('--project=')) PROJECT_ID = a.slice('--project='.length)
+  else positional.push(a)
+}
+const [emailArg, nameArg] = positional
 
 if (!emailArg) {
-  console.error('Usage: node scripts/make-admin.mjs <email> [fullName]')
+  console.error('Usage: node scripts/make-admin.mjs <email> [fullName] [--project <id>]')
+  process.exit(1)
+}
+if (!ALLOWED_PROJECTS.includes(PROJECT_ID)) {
+  console.error(`Refusing to run: project "${PROJECT_ID}" is not one of ${ALLOWED_PROJECTS.join(', ')}.`)
   process.exit(1)
 }
 if (process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST) {
@@ -91,5 +108,17 @@ const existing = await ref.get()
 if (!existing.exists) doc.createdAt = now
 await ref.set(doc, { merge: true })
 
-console.log(`✔ ${email} (uid ${user.uid}) is now an admin. They can log in and land on /admin.`)
+// Non-destructive heads-up: an account that also has a member profile will show up in the
+// admin People lists as a family/sitter. We only warn — never delete member data.
+for (const col of ['families', 'nannies']) {
+  const member = await db.collection(col).doc(user.uid).get()
+  if (member.exists) {
+    console.warn(
+      `⚠ ${email} also has a ${col}/${user.uid} profile (it was probably created via app signup). ` +
+        `Left untouched — remove it in the console if this account should be admin-only.`,
+    )
+  }
+}
+
+console.log(`✔ ${email} (uid ${user.uid}) is now an admin. Log in at https://littlelambnannies.com/login → /admin. (project ${PROJECT_ID})`)
 process.exit(0)
