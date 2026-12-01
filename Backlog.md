@@ -19,13 +19,13 @@
 2. Complete **A2P 10DLC** registration (Messaging → Regulatory Compliance): Brand (Little Lamb
    Nannies) + Campaign "Booking confirmations"; sample message = the text in D85; opt-in = the
    "Text me booking confirmations" checkbox. Approval takes ~1–3 weeks.
-3. Set secrets, then deploy the SMS function:
+3. Set secrets, **uncomment `export { onSmsQueued }` in `functions/src/index.ts`**, then deploy:
    `firebase functions:secrets:set TWILIO_ACCOUNT_SID --project littlelamb-sb-staging` (also
    TWILIO_AUTH_TOKEN, TWILIO_FROM = +1805…), then
    `firebase deploy --only functions:onSmsQueued --project littlelamb-sb-staging`.
 4. Firestore console → `config/sms` → add field `enabled: true`. (Set false to stop texts instantly.)
-- Until step 3, deploy functions with `--only functions:onMailCreated,functions:bookingCalendar`
-  (a full `deploy:functions:staging` fails without the Twilio secrets).
+- Until step 3 the export stays commented out: the CLI validates every exported function's
+  secrets on any deploy, so exporting it early blocks all functions deploys.
 - Open question: admin can still edit a user's `smsOptIn` (admin override); consider restricting
   for TCPA hygiene.
 

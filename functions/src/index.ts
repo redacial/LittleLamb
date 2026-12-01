@@ -15,9 +15,14 @@
 // Email pipeline (Chunk 3)
 export { onMailCreated } from './email/send'
 
-// Booking add-to-calendar link + texts (D85). onSmsQueued needs the Twilio secrets set first.
+// Booking add-to-calendar link (D85).
 export { bookingCalendar } from './calendar/bookingCalendar'
-export { onSmsQueued } from './sms/onSmsQueued'
+
+// Booking texts (D85) — NOT exported until Twilio is set up. The Firebase CLI checks the secrets
+// of every exported function on ANY deploy (even `--only` another function), so exporting this
+// before TWILIO_* exist blocks all functions deploys. Uncomment after setting the three secrets
+// (Backlog "Turn on booking texts"). Until then texts stay queued in sms_outbox, never sent.
+// export { onSmsQueued } from './sms/onSmsQueued'
 
 // Waitlist notification (Chunk 4)
 export { onWaitlistCreated } from './waitlist/onWaitlist'
