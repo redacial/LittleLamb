@@ -11,6 +11,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { NannySetupWizard } from './NannySetupWizard'
+import { uploadProfilePhoto } from '../../lib/storage'
 import type { NannyProfile } from '../../types'
 
 const stored: { current: Partial<NannyProfile> | null } = { current: null }
@@ -286,5 +287,35 @@ describe('NannySetupWizard — a failed save (bug D)', () => {
     process.off('unhandledRejection', unhandled)
 
     expect(unhandled).not.toHaveBeenCalled()
+  })
+})
+
+// David (2026-11-30): "making a nanny profile and it's taking forever to add the photo". The
+// photo now shows instantly from the file she picked, with live progress while it uploads.
+describe('NannySetupWizard — adding a photo feels immediate', () => {
+  it('previews the chosen photo right away and shows upload progress', async () => {
+    const user = userEvent.setup()
+    const createObjectURL = vi.fn(() => 'blob:local-preview')
+    Object.assign(URL, { createObjectURL, revokeObjectURL: vi.fn() })
+    let finish: (url: string) => void = () => {}
+    vi.mocked(uploadProfilePhoto).mockImplementationOnce(
+      (_uid: string, _file: File, onProgress?: (pct: number) => void) =>
+        new Promise<string>((resolve) => {
+          onProgress?.(40)
+          finish = resolve
+        }),
+    )
+    show()
+    await screen.findByRole('heading', { name: /your photo & experience/i })
+    const input = document.querySelector('input[type="file"][accept="image/*"]') as HTMLInputElement
+    await user.upload(input, new File([new Uint8Array(10)], 'me.jpg', { type: 'image/jpeg' }))
+
+    // instant local preview, before the upload finishes
+    expect(document.querySelector('img[src="blob:local-preview"]')).not.toBeNull()
+    expect(await screen.findByText(/uploading… 40%/i)).toBeInTheDocument()
+
+    finish('https://example.test/new.jpg')
+    await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ photoURL: 'https://example.test/new.jpg' })))
+    await waitFor(() => expect(screen.queryByText(/uploading…/i)).toBeNull())
   })
 })

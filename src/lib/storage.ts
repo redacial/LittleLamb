@@ -1,6 +1,7 @@
 // Storage upload helpers. All Firebase calls live outside components (CLAUDE.md architecture).
-import { ref, uploadBytes, getDownloadURL } from 'firebase/storage'
+import { ref, uploadBytes, uploadBytesResumable, getDownloadURL } from 'firebase/storage'
 import { storage } from './firebase'
+import { shrinkImage } from './imageResize'
 
 const MAX_PHOTO_MB = 8
 const MAX_VIDEO_MB = 60
@@ -10,11 +11,38 @@ function ext(file: File): string {
   return m ? m[1].toLowerCase() : 'bin'
 }
 
-export async function uploadProfilePhoto(uid: string, file: File): Promise<string> {
+/**
+ * Upload a profile photo. It's shrunk to ~1200px JPEG in the browser first (a phone photo is often
+ * 3–8 MB; the avatar needs a few hundred KB), and `onProgress` reports 0–100 while it uploads.
+ * A stalled upload gives up after storage.maxUploadRetryTime (set in ./firebase) with a clear
+ * message instead of spinning for the SDK's 10-minute default.
+ */
+export async function uploadProfilePhoto(
+  uid: string,
+  file: File,
+  onProgress?: (pct: number) => void,
+): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('Please choose an image file.')
-  if (file.size > MAX_PHOTO_MB * 1024 * 1024) throw new Error(`Image must be under ${MAX_PHOTO_MB} MB.`)
-  const r = ref(storage, `profile-photos/${uid}/photo.${ext(file)}`)
-  await uploadBytes(r, file, { contentType: file.type })
+  const small = await shrinkImage(file)
+  if (small.size > MAX_PHOTO_MB * 1024 * 1024) throw new Error(`Image must be under ${MAX_PHOTO_MB} MB.`)
+  const r = ref(storage, `profile-photos/${uid}/photo.${ext(small)}`)
+  try {
+    await new Promise<void>((resolve, reject) => {
+      const task = uploadBytesResumable(r, small, { contentType: small.type })
+      task.on(
+        'state_changed',
+        (snap) => onProgress?.(snap.totalBytes ? Math.round((snap.bytesTransferred / snap.totalBytes) * 100) : 0),
+        reject,
+        () => resolve(),
+      )
+    })
+  } catch (err) {
+    const code = (err as { code?: string })?.code
+    if (code === 'storage/retry-limit-exceeded') {
+      throw new Error('The upload timed out — check your connection and try again.')
+    }
+    throw err
+  }
   return getDownloadURL(r)
 }
 

@@ -56,6 +56,9 @@ if (appCheckSiteKey) {
 export const auth = getAuth(app)
 export const db = getFirestore(app)
 export const storage = getStorage(app)
+// Give up on a stalled upload after a minute (SDK default is 10 minutes of silent retrying), so a
+// bad connection surfaces as a clear error instead of an endless spinner.
+storage.maxUploadRetryTime = 60_000
 // Callable/HTTPS Cloud Functions (billing setup-intent etc.). Region must match the
 // functions' deploy region (see functions/src/config.ts REGION).
 export const functions = getFunctions(app, 'us-central1')

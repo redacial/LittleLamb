@@ -46,6 +46,9 @@ export function NannySetupWizard() {
   const chipHover = useChipHover()
 
   const [photoURL, setPhotoURL] = useState<string | null>(null)
+  // Shown instantly from the picked file while the real upload runs; null otherwise.
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoPct, setPhotoPct] = useState<number | null>(null)
   const [bio, setBio] = useState('')
   const [funFact, setFunFact] = useState('')
   const [funFactPrompt, setFunFactPrompt] = useState<string[]>([])
@@ -119,13 +122,19 @@ export function NannySetupWizard() {
     if (!uid) return
     setBusy(true)
     setError(null)
+    const preview = URL.createObjectURL?.(file) ?? null
+    setPhotoPreview(preview)
+    setPhotoPct(0)
     try {
-      const url = await uploadProfilePhoto(uid, file)
+      const url = await uploadProfilePhoto(uid, file, setPhotoPct)
       setPhotoURL(url)
       await save({ photoURL: url })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Upload failed.')
     } finally {
+      setPhotoPreview(null)
+      setPhotoPct(null)
+      if (preview) URL.revokeObjectURL?.(preview)
       setBusy(false)
     }
   }
@@ -256,11 +265,17 @@ export function NannySetupWizard() {
         >
           <h1 className="text-display-md">Your photo & experience</h1>
           <div className="flex items-center gap-4">
-            <Avatar name={profile?.fullName ?? 'Nanny'} src={photoURL} size="lg" />
-            <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
-              {photoURL ? 'Change photo' : 'Add a profile photo'}
-              <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
-            </label>
+            <Avatar name={profile?.fullName ?? 'Nanny'} src={photoPreview ?? photoURL} size="lg" />
+            {photoPct !== null ? (
+              <p role="status" className="text-sm font-bold text-ll-sage-deep">
+                Uploading… {photoPct}%
+              </p>
+            ) : (
+              <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
+                {photoURL ? 'Change photo' : 'Add a profile photo'}
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
+              </label>
+            )}
           </div>
 
           <div>
