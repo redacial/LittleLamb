@@ -69,3 +69,4 @@ functions:
 2. `firestore-tests/node_modules/.bin/firebase deploy --only functions:onMailCreated,functions:bookingCalendar --project littlelamb-sb-staging`
 3. `npm run build:app:staging && firestore-tests/node_modules/.bin/firebase deploy --only hosting:app --project littlelamb-sb-staging`
 Then make a real booking between two test accounts and check both inboxes and all three calendar buttons.
+- **D87:** uploads no longer block Continue/Skip in sitter setup; the video gets progress + a background upload; the tab warns before closing mid-upload.

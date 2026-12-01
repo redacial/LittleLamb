@@ -49,6 +49,20 @@ export function NannySetupWizard() {
   // Shown instantly from the picked file while the real upload runs; null otherwise.
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [photoPct, setPhotoPct] = useState<number | null>(null)
+  const [videoPct, setVideoPct] = useState<number | null>(null)
+  const uploading = photoPct !== null || videoPct !== null
+
+  // Uploads run in the background so they never block Continue / Skip (David, 2026-11-30). The one
+  // way to lose one is closing the tab mid-upload, so the browser asks first while one is running.
+  useEffect(() => {
+    if (!uploading) return
+    const warn = (e: BeforeUnloadEvent) => {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [uploading])
   const [bio, setBio] = useState('')
   const [funFact, setFunFact] = useState('')
   const [funFactPrompt, setFunFactPrompt] = useState<string[]>([])
@@ -118,9 +132,9 @@ export function NannySetupWizard() {
     void persist({ wizardStep: to })
   }
 
+  // Not tied to `busy`: the step buttons stay usable while this runs (see `uploading` above).
   async function onPhoto(file: File) {
     if (!uid) return
-    setBusy(true)
     setError(null)
     const preview = URL.createObjectURL?.(file) ?? null
     setPhotoPreview(preview)
@@ -135,22 +149,21 @@ export function NannySetupWizard() {
       setPhotoPreview(null)
       setPhotoPct(null)
       if (preview) URL.revokeObjectURL?.(preview)
-      setBusy(false)
     }
   }
 
   async function onVideo(file: File) {
     if (!uid) return
-    setBusy(true)
     setError(null)
+    setVideoPct(0)
     try {
-      const url = await uploadIntroVideo(uid, file)
+      const url = await uploadIntroVideo(uid, file, setVideoPct)
       setVideoURL(url)
       await save({ introVideoURL: url })
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Upload failed.')
+      setError(e instanceof Error ? `Your video didn’t upload: ${e.message}` : 'Your video didn’t upload.')
     } finally {
-      setBusy(false)
+      setVideoPct(null)
     }
   }
 
@@ -161,7 +174,9 @@ export function NannySetupWizard() {
     const cleanBio = cleanText(bio, BIO_MAX)
     const ok = await persist({
       fullName: profile?.fullName ?? '',
-      photoURL,
+      // Only when we have one: a photo still uploading saves itself when it lands (onPhoto), and
+      // writing null here could race it and wipe it.
+      ...(photoURL ? { photoURL } : {}),
       bio: cleanBio,
       personalStatement: cleanBio,
       // experienceBand is the new selection; keep yearsExperience written (empty) so any legacy
@@ -269,6 +284,7 @@ export function NannySetupWizard() {
             {photoPct !== null ? (
               <p role="status" className="text-sm font-bold text-ll-sage-deep">
                 Uploading… {photoPct}%
+                <span className="block font-normal text-ll-ink">You can keep going while it finishes.</span>
               </p>
             ) : (
               <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
@@ -346,17 +362,26 @@ export function NannySetupWizard() {
               No video yet
             </div>
           )}
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ll-sage px-6 py-2.5 font-semibold text-ll-sage-deep hover:bg-ll-sage-mid hover:text-white">
-            {videoURL ? 'Replace video' : 'Upload video'}
-            <input type="file" accept="video/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onVideo(e.target.files[0])} />
-          </label>
+          {videoPct !== null ? (
+            <p role="status" className="text-sm font-bold text-ll-sage-deep">
+              Uploading… {videoPct}%
+              <span className="block font-normal text-ll-ink">
+                You can keep going — it’ll finish in the background. Just keep this tab open.
+              </span>
+            </p>
+          ) : (
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ll-sage px-6 py-2.5 font-semibold text-ll-sage-deep hover:bg-ll-sage-mid hover:text-white">
+              {videoURL ? 'Replace video' : 'Upload video'}
+              <input type="file" accept="video/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onVideo(e.target.files[0])} />
+            </label>
+          )}
           {error && <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>}
           <div className="flex gap-3">
             <Button variant="secondary" onClick={() => goBack(0)}>Back</Button>
             {/* The CTA names the optionality: "Skip for now" until a video is uploaded, then
                 "Continue". Either way it advances — the video is no longer a gate. */}
             <Button onClick={nextFromVideo} loading={busy}>
-              {videoURL ? 'Continue' : 'Skip for now'}
+              {videoURL || videoPct !== null ? 'Continue' : 'Skip for now'}
             </Button>
           </div>
         </motion.div>

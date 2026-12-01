@@ -11,7 +11,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { NannySetupWizard } from './NannySetupWizard'
-import { uploadProfilePhoto } from '../../lib/storage'
+import { uploadProfilePhoto, uploadIntroVideo } from '../../lib/storage'
 import type { NannyProfile } from '../../types'
 
 const stored: { current: Partial<NannyProfile> | null } = { current: null }
@@ -317,5 +317,83 @@ describe('NannySetupWizard — adding a photo feels immediate', () => {
     finish('https://example.test/new.jpg')
     await waitFor(() => expect(save).toHaveBeenCalledWith(expect.objectContaining({ photoURL: 'https://example.test/new.jpg' })))
     await waitFor(() => expect(screen.queryByText(/uploading…/i)).toBeNull())
+  })
+})
+
+// David (2026-11-30): "you can't continue or skip for now while it's trying to process the
+// photo/video". Uploads now run in the background — the step buttons never wait on them.
+describe('NannySetupWizard — an upload never blocks moving on', () => {
+  function pending<T>() {
+    let resolve: (v: T) => void = () => {}
+    const promise = new Promise<T>((r) => (resolve = r))
+    return { promise, resolve }
+  }
+
+  it('lets her skip past the video step while the video is still uploading, then saves it when done', async () => {
+    const user = userEvent.setup()
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:v'), revokeObjectURL: vi.fn() })
+    stored.current = { uid: 'nanny-1', wizardStep: 1 }
+    const upload = pending<string>()
+    vi.mocked(uploadIntroVideo).mockImplementationOnce(
+      (_uid: string, _file: File, onProgress?: (pct: number) => void) => {
+        onProgress?.(12)
+        return upload.promise
+      },
+    )
+    show()
+    await screen.findByRole('heading', { name: /one-minute intro/i })
+    const input = document.querySelector('input[type="file"][accept="video/*"]') as HTMLInputElement
+    await user.upload(input, new File([new Uint8Array(10)], 'intro.mov', { type: 'video/quicktime' }))
+
+    expect(await screen.findByText(/uploading… 12%/i)).toBeInTheDocument()
+    const next = screen.getByRole('button', { name: /continue|skip for now/i })
+    expect(next).toBeEnabled()
+    await user.click(next)
+    // moved on to the next step while the upload keeps going
+    await waitFor(() => expect(screen.queryByRole('heading', { name: /one-minute intro/i })).toBeNull())
+
+    upload.resolve('https://example.test/intro.mov')
+    await waitFor(() => expect(savedDoc().introVideoURL).toBe('https://example.test/intro.mov'))
+  })
+
+  it('lets her continue past the photo step mid-upload without wiping the photo when it lands', async () => {
+    const user = userEvent.setup()
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:p'), revokeObjectURL: vi.fn() })
+    const upload = pending<string>()
+    vi.mocked(uploadProfilePhoto).mockImplementationOnce(() => upload.promise)
+    show()
+    await screen.findByRole('heading', { name: /your photo & experience/i })
+    const input = document.querySelector('input[type="file"][accept="image/*"]') as HTMLInputElement
+    await user.upload(input, new File([new Uint8Array(10)], 'me.jpg', { type: 'image/jpeg' }))
+
+    const cont = screen.getByRole('button', { name: /^continue$/i })
+    expect(cont).toBeEnabled()
+    await user.click(cont)
+    await waitFor(() => expect(screen.queryByRole('heading', { name: /your photo & experience/i })).toBeNull())
+
+    upload.resolve('https://example.test/late.jpg')
+    // the step's own save must not have clobbered it with null, and the late upload is recorded
+    await waitFor(() => expect(savedDoc().photoURL).toBe('https://example.test/late.jpg'))
+  })
+
+  it('warns before closing the tab while an upload is still running', async () => {
+    const user = userEvent.setup()
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:p'), revokeObjectURL: vi.fn() })
+    const upload = pending<string>()
+    vi.mocked(uploadProfilePhoto).mockImplementationOnce(() => upload.promise)
+    show()
+    await screen.findByRole('heading', { name: /your photo & experience/i })
+    const input = document.querySelector('input[type="file"][accept="image/*"]') as HTMLInputElement
+    await user.upload(input, new File([new Uint8Array(10)], 'me.jpg', { type: 'image/jpeg' }))
+
+    const ev = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(ev)
+    expect(ev.defaultPrevented).toBe(true)
+
+    upload.resolve('https://example.test/x.jpg')
+    await waitFor(() => expect(screen.queryByText(/uploading…/i)).toBeNull())
+    const after = new Event('beforeunload', { cancelable: true })
+    window.dispatchEvent(after)
+    expect(after.defaultPrevented).toBe(false)
   })
 })

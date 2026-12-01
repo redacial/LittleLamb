@@ -914,3 +914,14 @@ for up to 10 minutes.
 - `storage.maxUploadRetryTime = 60s`, with a clear timeout message.
 - The sitter wizard shows the picked photo instantly plus "Uploading… N%".
 - Every photo surface shares `uploadProfilePhoto`, so all of them get the shrink.
+
+### D87. Uploads never block the setup wizard (2026-11-30)
+David: in sitter setup "you can't continue or skip for now while it's trying to process the
+photo/video". Uploads shared the wizard's single `busy` flag, so the step buttons spun until a raw
+video (up to 60 MB) finished.
+- Uploads now have their own progress state (`photoPct` / `videoPct`). Continue and Skip always
+  work, and an upload finishes in the background and saves itself when it lands.
+- The photo step no longer writes `photoURL: null`, so a late upload can't be wiped.
+- `beforeunload` warns only while an upload is running.
+- Videos use the same resumable upload with progress and the 60s stall cap as photos (D86). They
+  are not compressed in the browser.
