@@ -70,10 +70,10 @@ function button(label: string, href: string, primary: boolean): string {
   const fg = primary ? '#FFFFFF' : C.ink
   const border = primary ? C.terraInk : C.ink
   return (
-    `<td style="padding:4px">` +
+    `<td style="padding:3px">` +
     `<a href="${attr(href)}" target="_blank" ` +
-    `style="display:inline-block;padding:11px 18px;border-radius:999px;border:1.5px solid ${border};` +
-    `background:${bg};color:${fg};font-family:${FONT};font-size:15px;font-weight:600;text-decoration:none">` +
+    `style="display:inline-block;padding:10px 14px;border-radius:999px;border:1.5px solid ${border};white-space:nowrap;` +
+    `background:${bg};color:${fg};font-family:${FONT};font-size:14px;font-weight:600;text-decoration:none">` +
     `${esc(label)}</a></td>`
   )
 }
@@ -91,7 +91,7 @@ export function calendarButtons(links: CalendarButtons): string {
       `Using Apple Calendar? Open the attached invite.</p>`
   return (
     `<p style="margin:0 0 6px;font-family:${MONO};font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:${C.sageInk}">Add to your calendar</p>` +
-    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-left:-4px"><tr>${cells}</tr></table>` +
+    `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-left:-3px"><tr>${cells}</tr></table>` +
     hint
   )
 }

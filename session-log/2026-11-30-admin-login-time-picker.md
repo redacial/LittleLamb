@@ -41,3 +41,31 @@
   a hosting deploy and a look in the browser at the logged-in admin.
 - D84 deployed (hosting). Verified littlelambnannies.com serves `index-Clb9_kA8.js`.
 - Stale-build fix: David saw the OLD Nannies rows after deploy. index.html had Firebase's default max-age=3600. Added Cache-Control no-cache for non-asset paths + 1-year immutable for /assets/** (app target), and a one-shot vite:preloadError reload in main.tsx so open tabs survive a deploy. Needs a hosting deploy to take effect.
+
+## Later: booking confirmations (D85), photo upload fix (D86), AUTH-1 logged
+- **D85**:
+  - newsletter-style, per-audience booking emails (family vs sitter copy), plain-text part
+  - Google / Outlook / Apple-other add-to-calendar; Apple-other is `littlelambnannies.com/cal?t=` →
+    `bookingCalendar` function via a hosting rewrite
+  - the sitter who claims a job-board post is now emailed too
+  - Twilio texts are built opt-in only and switched OFF (needs Twilio + A2P 10DLC, then `config/sms.enabled`)
+  - the SMS opt-in UI and rules were done by a subagent; I reviewed them and the rules force
+    `smsOptInAt` to server time
+  - email screenshots checked at 390px and 640px; the calendar buttons were tightened so they
+    don't wrap on phones
+- **D86**: David saw the sitter-setup photo upload "taking forever" live. Fixes:
+  - photos shrink to ≤1200px JPEG before upload
+  - resumable upload with "Uploading… N%" and an instant preview
+  - 60s retry cap
+- **AUTH-1** in Backlog: confirm password, email format, email verification. Not built.
+- Test flakiness seen mid-session was machine contention (three suites + agent at once). A clean
+  run: 554 client tests in 14s. Functions: 161. Rules: 80.
+
+## Deploy order (David): rules → functions → hosting
+The hosting `/cal` rewrite points at the `bookingCalendar` function, so hosting can only deploy
+after that function exists. A full functions deploy also needs the Twilio secrets, so name the
+functions:
+1. `npm run deploy:rules:staging`
+2. `firestore-tests/node_modules/.bin/firebase deploy --only functions:onMailCreated,functions:bookingCalendar --project littlelamb-sb-staging`
+3. `npm run build:app:staging && firestore-tests/node_modules/.bin/firebase deploy --only hosting:app --project littlelamb-sb-staging`
+Then make a real booking between two test accounts and check both inboxes and all three calendar buttons.
