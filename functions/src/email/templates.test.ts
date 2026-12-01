@@ -23,7 +23,7 @@ const samples: NotificationEvent[] = [
   { type: 'booking_request_sent', to: 'family+nanny', ...bookingBase },
   { type: 'booking_request_accepted', to: 'family', ...bookingBase },
   { type: 'booking_request_declined', to: 'family', ...bookingBase },
-  { type: 'open_booking_picked_up', to: 'family', ...bookingBase },
+  { type: 'open_booking_picked_up', to: 'family+nanny', ...bookingBase },
   { type: 'recurring_booking_auto_cancelled', to: 'family+nanny', ...bookingBase },
   { type: 'same_day_booking_outcome', to: 'family', outcome: 'confirmed', ...bookingBase },
   { type: 'booking_cancelled_by_family', to: 'nanny', ...bookingBase },

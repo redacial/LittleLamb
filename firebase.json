@@ -81,6 +81,13 @@
       ],
       "rewrites": [
         {
+          "source": "/cal",
+          "function": {
+            "functionId": "bookingCalendar",
+            "region": "us-central1"
+          }
+        },
+        {
           "source": "**",
           "destination": "/index.html"
         }

@@ -83,3 +83,20 @@ describe('buildICalEvent', () => {
     expect(loc).toBe(`LOCATION:${longAddr}`)
   })
 })
+
+// D85: the add-to-calendar download link serves a PUBLISH calendar — "add this event", not
+// "you've been invited" — so Apple Calendar adds it straight away instead of showing an invite.
+describe('buildICalEvent — PUBLISH (add-to-calendar download)', () => {
+  const b = {
+    bookingId: 'b9', familyName: 'The Kims', nannyName: 'Maria',
+    date: '2026-12-06', startTime: '15:00', endTime: '19:00', address: '12 Oak St',
+  }
+  it('is a confirmed event with METHOD:PUBLISH and no organizer', () => {
+    const ics = buildICalEvent(b, { method: 'PUBLISH', organizer: 'hello@littlelambnannies.com' })
+    expect(ics).toContain('METHOD:PUBLISH')
+    expect(ics).toContain('STATUS:CONFIRMED')
+    expect(ics).not.toContain('ORGANIZER')
+    // same UID as the emailed invite, so the two don't duplicate in one calendar
+    expect(ics).toContain('UID:booking-b9@littlelambnannies.com')
+  })
+})

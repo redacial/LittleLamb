@@ -175,14 +175,15 @@ describe('useBookingActions().assignNanny — the family must be told a nanny is
     store.set('b9', { status: 'open', nannyId: null, nannyName: null, familyId: 'f1' })
   })
 
-  it('enqueues open_booking_picked_up to the family, stamped with the claiming nanny', async () => {
+  // D85: the sitter who claimed it gets their own confirmation (with add-to-calendar) too.
+  it('enqueues open_booking_picked_up to the family AND the claiming sitter', async () => {
     const { result } = renderHook(() => useBookingActions())
 
     await result.current.assignNanny('b9', 'n2', 'Marisol', { ...meta, nannyId: null, nannyName: null })
 
     expect(soleEvent()).toMatchObject({
       type: 'open_booking_picked_up',
-      to: 'family',
+      to: 'family+nanny',
       bookingId: 'b9',
       familyId: 'f1',
       // The claim overwrites the (empty) nanny fields on the post — the family is told WHO.

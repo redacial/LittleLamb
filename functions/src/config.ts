@@ -8,11 +8,20 @@ export const RESEND_API_KEY = defineSecret('RESEND_API_KEY')
 export const STRIPE_SECRET_KEY = defineSecret('STRIPE_SECRET_KEY')
 export const STRIPE_WEBHOOK_SECRET = defineSecret('STRIPE_WEBHOOK_SECRET')
 
+// Twilio (booking texts, D85). Bound ONLY to onSmsQueued, so the rest of the functions deploy
+// without them; set all three before deploying that function (see Backlog "Twilio setup").
+export const TWILIO_ACCOUNT_SID = defineSecret('TWILIO_ACCOUNT_SID')
+export const TWILIO_AUTH_TOKEN = defineSecret('TWILIO_AUTH_TOKEN')
+export const TWILIO_FROM = defineSecret('TWILIO_FROM')
+
 /** Region all functions deploy to. Kept in one place so it is trivial to change. */
 export const REGION = 'us-central1'
 
 /** From address for all outbound platform email (verified sender domain on Resend). */
 export const EMAIL_FROM = 'Little Lamb Nannies <hello@littlelambnannies.com>'
+
+/** Public app origin, for links in emails and texts (littlelambnannies.com serves the app). */
+export const APP_URL = 'https://littlelambnannies.com'
 
 /** Admin inbox that receives operational notifications (e.g. new waitlist signups). */
 export const ADMIN_EMAIL = 'hello@littlelambnannies.com'

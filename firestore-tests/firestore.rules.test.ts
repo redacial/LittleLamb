@@ -7,7 +7,7 @@ import {
   assertSucceeds,
   type RulesTestEnvironment,
 } from '@firebase/rules-unit-testing'
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore'
+import { doc, getDoc, setDoc, updateDoc, serverTimestamp, Timestamp } from 'firebase/firestore'
 
 // Focused coverage of the rules ADDED/CHANGED this session: mail, families billing
 // immutability, invoices, billing_alerts. (The pre-existing rules were audited in Phase 5.)
@@ -691,5 +691,100 @@ describe('families — profile field caps', () => {
     await assertFails(
       setDoc(doc(as(FAM), 'families', FAM), { uid: FAM, emergencyContactName: 'N'.repeat(81) }, { merge: true }),
     )
+  })
+})
+
+// SMS consent (TCPA): a booking text only goes to someone whose users doc says smsOptIn === true.
+// The flag and its timestamp are the legal consent record, so a client may flip them on its OWN
+// doc only, only to well-typed values, and the opt-in time must be the server's clock.
+describe('users — SMS opt-in (consent record)', () => {
+  it('a user may turn smsOptIn ON for themselves, stamped with the server time', async () => {
+    await assertSucceeds(
+      updateDoc(doc(as(FAM), 'users', FAM), { smsOptIn: true, smsOptInAt: serverTimestamp() }),
+    )
+  })
+
+  it('a user may turn smsOptIn OFF for themselves, clearing the timestamp', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'users', NANNY), { smsOptIn: true, smsOptInAt: Timestamp.now() })
+    })
+    await assertSucceeds(updateDoc(doc(as(NANNY), 'users', NANNY), { smsOptIn: false, smsOptInAt: null }))
+  })
+
+  it('cannot opt ANOTHER user in', async () => {
+    await assertFails(
+      updateDoc(doc(as(FAM), 'users', OTHER), { smsOptIn: true, smsOptInAt: serverTimestamp() }),
+    )
+  })
+
+  it('cannot sneak a privilege field (role) in alongside the opt-in', async () => {
+    await assertFails(
+      updateDoc(doc(as(FAM), 'users', FAM), { smsOptIn: true, smsOptInAt: serverTimestamp(), role: 'admin' }),
+    )
+  })
+
+  it('rejects a non-boolean smsOptIn', async () => {
+    await assertFails(
+      updateDoc(doc(as(FAM), 'users', FAM), { smsOptIn: 'yes', smsOptInAt: serverTimestamp() }),
+    )
+  })
+
+  it('rejects a non-timestamp smsOptInAt', async () => {
+    await assertFails(
+      updateDoc(doc(as(FAM), 'users', FAM), { smsOptIn: true, smsOptInAt: '2020-01-01' }),
+    )
+  })
+
+  it('rejects a back-dated consent time (opt-in must be stamped with the server clock)', async () => {
+    await assertFails(
+      updateDoc(doc(as(FAM), 'users', FAM), {
+        smsOptIn: true,
+        smsOptInAt: Timestamp.fromDate(new Date('2020-01-01T00:00:00Z')),
+      }),
+    )
+  })
+
+  it('rejects opting in with no consent time', async () => {
+    await assertFails(updateDoc(doc(as(FAM), 'users', FAM), { smsOptIn: true, smsOptInAt: null }))
+  })
+
+  it('rejects opting OUT while leaving a consent time behind', async () => {
+    await assertFails(
+      updateDoc(doc(as(FAM), 'users', FAM), { smsOptIn: false, smsOptInAt: serverTimestamp() }),
+    )
+  })
+
+  it('a legacy doc that fails a newer field cap can still toggle SMS (narrow branch)', async () => {
+    // An account written before a cap existed must not be locked out of withdrawing consent.
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'users', FAM), { fullName: 'L'.repeat(81), smsOptIn: true, smsOptInAt: Timestamp.now() })
+    })
+    await assertSucceeds(updateDoc(doc(as(FAM), 'users', FAM), { smsOptIn: false, smsOptInAt: null }))
+  })
+})
+
+// Calendar subscription tokens are written by the server (Admin SDK) only.
+describe('calendar_links — server-only', () => {
+  it('a signed-in user cannot read or write a calendar link', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'calendar_links', 'tok1'), { uid: FAM })
+    })
+    await assertFails(getDoc(doc(as(FAM), 'calendar_links', 'tok1')))
+    await assertFails(setDoc(doc(as(FAM), 'calendar_links', 'tok2'), { uid: FAM }))
+    await assertFails(getDoc(doc(as(ADMIN), 'calendar_links', 'tok1')))
+  })
+})
+
+// Queued texts carry phone numbers, and a client write would text arbitrary numbers on our
+// Twilio account — server-only, admin included.
+describe('sms_outbox — server-only', () => {
+  it('no client can read or queue a text', async () => {
+    await testEnv.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'sms_outbox', 's1'), { to: '+18054445456', body: 'x', status: 'pending' })
+    })
+    await assertFails(getDoc(doc(as(FAM), 'sms_outbox', 's1')))
+    await assertFails(setDoc(doc(as(FAM), 'sms_outbox', 's2'), { to: '+15555550123', body: 'spam', status: 'pending' }))
+    await assertFails(getDoc(doc(as(ADMIN), 'sms_outbox', 's1')))
+    await assertFails(setDoc(doc(as(ADMIN), 'sms_outbox', 's3'), { to: '+15555550123', body: 'x', status: 'pending' }))
   })
 })

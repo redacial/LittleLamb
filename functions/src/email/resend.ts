@@ -10,6 +10,8 @@ export interface OutboundEmail {
   to: string[]
   subject: string
   html: string
+  /** Plain-text alternative (deliverability + readable fallback). */
+  text?: string
   /** Optional .ics calendar attachment (RFC 5545 string). */
   ical?: { filename: string; content: string; method: 'REQUEST' | 'CANCEL' }
   /** Idempotency key — the mail doc id, so at-least-once triggers don't double-send. */
@@ -61,6 +63,7 @@ export async function sendEmail(msg: OutboundEmail): Promise<void> {
       to: msg.to,
       subject: msg.subject,
       html: msg.html,
+      ...(msg.text ? { text: msg.text } : {}),
       attachments,
     },
     msg.idempotencyKey ? { idempotencyKey: msg.idempotencyKey } : undefined,

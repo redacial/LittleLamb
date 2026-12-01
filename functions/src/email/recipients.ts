@@ -77,3 +77,42 @@ export async function resolveRecipients(
 
   return [...set]
 }
+
+export interface AudienceGroups {
+  family: string[]
+  nanny: string[]
+}
+
+/**
+ * Recipients split by who they are (D85), so each side gets copy written for them. An address
+ * that would land in both groups (same person on both sides) is kept in the family group only.
+ */
+export async function resolveRecipientsByAudience(
+  reader: DocReader,
+  event: NotificationEvent,
+): Promise<AudienceGroups> {
+  const family = new Set<string>()
+  const nanny = new Set<string>()
+  const addTo = (set: Set<string>, emails: (string | null)[]) => emails.forEach((e) => e && set.add(e))
+
+  switch (event.type) {
+    case 'application_status_updated':
+    case 'application_approved':
+    case 'application_rejected':
+      addTo(event.to === 'family' ? family : nanny, [await userEmail(reader, event.userId)])
+      break
+    case 'quarterly_invoice':
+      addTo(family, await familyEmails(reader, event.familyId))
+      break
+    default:
+      if (event.to === 'family+nanny' || event.to === 'family') {
+        addTo(family, await familyEmails(reader, event.familyId))
+      }
+      if (event.to === 'family+nanny' || event.to === 'nanny') {
+        addTo(nanny, [await userEmail(reader, event.nannyId)])
+      }
+      break
+  }
+
+  return { family: [...family], nanny: [...nanny].filter((e) => !family.has(e)) }
+}

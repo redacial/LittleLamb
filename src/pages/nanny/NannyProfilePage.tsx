@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
-import { useNannyProfile } from '../../hooks/useProfile'
+import { useNannyProfile, setSmsOptIn } from '../../hooks/useProfile'
 import { uploadProfilePhoto, uploadIntroVideo } from '../../lib/storage'
 import { cleanText, cleanLine } from '../../lib/sanitize'
 import { SELF_BADGES, badgeLabel } from '../../lib/badges'
@@ -17,7 +17,7 @@ import {
 import { PageHeader, PageBody } from '../../components/layout/AppLayout'
 import { AvailabilityEditor } from '../../components/onboarding/AvailabilityEditor'
 import { ChipGroup } from '../../components/onboarding/ChipGroup'
-import { Card, CardLabel, Input, Textarea, Button, Avatar, Badge, RateRangeInput } from '../../components/ui'
+import { Card, CardLabel, Input, Textarea, Button, Avatar, Badge, RateRangeInput, SmsOptIn } from '../../components/ui'
 import { parseRateDollars, validateRateValue, nannyFloorRange } from '../../lib/rates'
 import { ReferralCard } from '../../components/ReferralCard'
 import { cn } from '../../lib/cn'
@@ -52,6 +52,11 @@ export function NannyOwnProfilePage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const chipHover = useChipHover()
+  // SMS consent lives on users/{uid} (the live AuthContext profile). Unchecked unless she has
+  // already opted in — consent is never a default (TCPA).
+  const savedSmsOptIn = profile?.smsOptIn === true
+  const [smsOptIn, setSmsOptInLocal] = useState(savedSmsOptIn)
+  useEffect(() => setSmsOptInLocal(savedSmsOptIn), [savedSmsOptIn])
 
   useEffect(() => {
     if (!nanny) return
@@ -151,6 +156,8 @@ export function NannyOwnProfilePage() {
         // half-written (removing a rate entirely is not yet a supported action).
         ...(floor !== null ? { rateRange: nannyFloorRange(floor) } : {}),
       })
+      // Write the consent record only when the choice changed (never re-stamp an unchanged yes).
+      if (uid && smsOptIn !== savedSmsOptIn) await setSmsOptIn(uid, smsOptIn)
       setSaved(true)
     } catch {
       // Previously try/finally with no catch: a failed write showed neither "Saved" nor
@@ -322,6 +329,21 @@ export function NannyOwnProfilePage() {
                 onChange={(v) => { setRate(v); setSaved(false) }}
               />
             </div>
+          </Card>
+
+          {/* Sitters give their phone at signup (users/{uid}.phone); this shows the number booking
+              texts would go to, next to the consent box for them. Never shown to families. */}
+          <Card surface="paper" className="space-y-3">
+            <CardLabel>Contact</CardLabel>
+            <p className="text-sm text-ll-ink">
+              Phone{' '}
+              {profile?.phone ? (
+                <span className="font-mono text-mono-sm font-medium">{profile.phone}</span>
+              ) : (
+                <span>— none on file</span>
+              )}
+            </p>
+            <SmsOptIn checked={smsOptIn} onChange={(v) => { setSmsOptInLocal(v); setSaved(false) }} />
           </Card>
 
           {error && <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>}

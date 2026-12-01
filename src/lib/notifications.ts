@@ -41,7 +41,7 @@ export type NotificationEvent =
   // Nanny declines booking request — Family | please rebook with another nanny
   | ({ type: 'booking_request_declined'; to: 'family' } & BookingNotificationBase)
   // Open booking picked up by nanny — Family | confirmed + nanny details + calendar invite
-  | ({ type: 'open_booking_picked_up'; to: 'family' } & BookingNotificationBase)
+  | ({ type: 'open_booking_picked_up'; to: 'family+nanny' } & BookingNotificationBase)
   // Recurring booking auto-cancelled — Family + Nanny | availability conflict, please rebook
   | ({ type: 'recurring_booking_auto_cancelled'; to: 'family+nanny' } & BookingNotificationBase)
   // Same-day booking outcome — Family | confirmed or not possible

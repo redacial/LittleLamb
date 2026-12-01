@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
-import { useFamilyProfile } from '../../hooks/useProfile'
+import { useFamilyProfile, setSmsOptIn } from '../../hooks/useProfile'
 import { uploadProfilePhoto } from '../../lib/storage'
 import { cleanLine, cleanText } from '../../lib/sanitize'
 import { PageHeader, PageBody } from '../../components/layout/AppLayout'
-import { Card, CardLabel, Input, Textarea, Button, Avatar, RateRangeInput, YesNo } from '../../components/ui'
+import { Card, CardLabel, Input, Textarea, Button, Avatar, RateRangeInput, YesNo, SmsOptIn } from '../../components/ui'
 import { parseRateDollars, validateRateValue, familyCeilingRange } from '../../lib/rates'
 import { formatAge } from '../../lib/format'
 import { ReferralCard } from '../../components/ReferralCard'
@@ -33,6 +33,10 @@ export function FamilyProfilePage() {
     rate: '',
   })
   const [children, setChildren] = useState<Child[]>([])
+  // SMS consent lives on users/{uid} (the live AuthContext profile), not families/{uid}.
+  const savedSmsOptIn = profile?.smsOptIn === true
+  const [smsOptIn, setSmsOptInLocal] = useState(savedSmsOptIn)
+  useEffect(() => setSmsOptInLocal(savedSmsOptIn), [savedSmsOptIn])
   const [saved, setSaved] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -111,6 +115,9 @@ export function FamilyProfilePage() {
           .map((c) => ({ name: cleanLine(c.name, 60), birthday: cleanLine(c.birthday ?? '', 10), interests: cleanLine(c.interests ?? '', 200) }))
           .filter((c) => c.name),
       })
+      // Write the consent record only when the choice changed, so re-saving an unchanged
+      // "yes" never re-stamps when consent was given.
+      if (uid && smsOptIn !== savedSmsOptIn) await setSmsOptIn(uid, smsOptIn)
       setSaved(true)
     } catch {
       // Previously try/finally with no catch: a failed write showed neither "Saved" nor an
@@ -189,6 +196,7 @@ export function FamilyProfilePage() {
             <CardLabel>Primary contact</CardLabel>
             <Input label="Primary email" value={profile?.email ?? ''} disabled />
             <Input label="Phone" value={form.phone} onChange={(e) => set('phone', e.target.value)} />
+            <SmsOptIn checked={smsOptIn} onChange={(v) => { setSmsOptInLocal(v); setSaved(false) }} />
             <Input label="Spouse / co-parent name" hint="Optional" value={form.coParentName} onChange={(e) => set('coParentName', e.target.value)} />
             <Input label="Spouse / co-parent email" hint="Optional" value={form.coParentEmail} onChange={(e) => set('coParentEmail', e.target.value)} />
           </Card>

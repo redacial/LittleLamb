@@ -73,6 +73,20 @@ export async function completeWizard(uid: string) {
   await updateDoc(doc(db, 'users', uid), { wizardComplete: true, updatedAt: serverTimestamp() })
 }
 
+// ---- SMS consent (TCPA) ------------------------------------------------------
+/**
+ * Record (or withdraw) consent to booking text messages on the user's OWN users/{uid} doc.
+ * The server texts only when smsOptIn === true. Writes exactly the two consent fields — the
+ * firestore.rules narrow branch accepts nothing else — stamping the server clock on opt-in and
+ * clearing it on opt-out. No updatedAt on purpose: it would fall outside that branch.
+ */
+export async function setSmsOptIn(uid: string, on: boolean) {
+  await updateDoc(doc(db, 'users', uid), {
+    smsOptIn: on,
+    smsOptInAt: on ? serverTimestamp() : null,
+  })
+}
+
 // ---- Wizard resume + partial-entry preservation -----------------------------
 // Everything below exists because the setup wizards used to DISCARD half-finished input.
 // These are pure helpers so both wizards share one definition of "the user typed

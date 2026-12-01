@@ -14,6 +14,21 @@
   app until it's verified. Reuse the MFA work: `/mfa/verify-email` page + helpers in `src/lib/mfa.ts`.
 - Test-first; mind Google sign-in (already verified) and the existing ToS checkbox (D78).
 
+## 📱 Turn on booking texts — David's steps (D85, built 2026-11-30, OFF until done)
+1. Create a Twilio account → buy a local (805) number.
+2. Complete **A2P 10DLC** registration (Messaging → Regulatory Compliance): Brand (Little Lamb
+   Nannies) + Campaign "Booking confirmations"; sample message = the text in D85; opt-in = the
+   "Text me booking confirmations" checkbox. Approval takes ~1–3 weeks.
+3. Set secrets, then deploy the SMS function:
+   `firebase functions:secrets:set TWILIO_ACCOUNT_SID --project littlelamb-sb-staging` (also
+   TWILIO_AUTH_TOKEN, TWILIO_FROM = +1805…), then
+   `firebase deploy --only functions:onSmsQueued --project littlelamb-sb-staging`.
+4. Firestore console → `config/sms` → add field `enabled: true`. (Set false to stop texts instantly.)
+- Until step 3, deploy functions with `--only functions:onMailCreated,functions:bookingCalendar`
+  (a full `deploy:functions:staging` fails without the Twilio secrets).
+- Open question: admin can still edit a user's `smsOptIn` (admin override); consider restricting
+  for TCPA hygiene.
+
 ## ⭐ TOP — Booking UX + Onboarding: major UI overhaul (David, 2026-09)
 Walking the redesigned demo, David flagged that the **booking user experience needs a major UI
 change** — not the logic (25h window / job-board routing / rate matching all work), the *flow and

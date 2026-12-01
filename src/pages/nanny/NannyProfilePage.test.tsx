@@ -24,7 +24,15 @@ import { NannyOwnProfilePage } from './NannyProfilePage'
 // useNannyProfile backs `profile` with useState (set by onSnapshot), so its identity is stable
 // across renders; a fresh object each call made NannyProfilePage's useEffect(…, [nanny]) re-run
 // forever (setAvailability(new []) → re-render → new nanny → …), hanging the full `vitest run`.
-const { save, uploadProfilePhoto, uploadIntroVideo, nannyProfile } = vi.hoisted(() => ({
+const { save, uploadProfilePhoto, uploadIntroVideo, nannyProfile, setSmsOptIn, authProfile } = vi.hoisted(() => ({
+  setSmsOptIn: vi.fn(async () => {}),
+  // The live users/{uid} doc (AuthContext). Sitters' phone lives HERE (set at signup).
+  authProfile: { fullName: 'Priya Raman', email: 'p@example.com', phone: '805-555-0199' } as {
+    fullName: string
+    email: string
+    phone: string
+    smsOptIn?: boolean
+  },
   save: vi.fn(async () => {}),
   uploadProfilePhoto: vi.fn(async () => 'https://cdn/photo.jpg'),
   uploadIntroVideo: vi.fn(async () => 'https://cdn/video.mp4'),
@@ -39,10 +47,11 @@ vi.mock('../../hooks/useProfile', () => ({
     loading: false,
     save,
   }),
+  setSmsOptIn,
 }))
 
 vi.mock('../../context/AuthContext', () => ({
-  useAuth: () => ({ user: { uid: 'n1' }, profile: { fullName: 'Priya Raman', email: 'p@example.com' } }),
+  useAuth: () => ({ user: { uid: 'n1' }, profile: authProfile }),
 }))
 
 const photoFile = new File(['x'], 'me.jpg', { type: 'image/jpeg' })
@@ -57,6 +66,8 @@ beforeEach(() => {
   save.mockClear().mockResolvedValue(undefined)
   uploadProfilePhoto.mockClear().mockResolvedValue('https://cdn/photo.jpg')
   uploadIntroVideo.mockClear().mockResolvedValue('https://cdn/video.mp4')
+  setSmsOptIn.mockClear().mockResolvedValue(undefined)
+  delete authProfile.smsOptIn
 })
 
 describe('NannyProfilePage — a failed upload must say so', () => {
@@ -135,5 +146,40 @@ describe('NannyProfilePage — a failed save must not read as a no-op', () => {
     await userEvent.click(screen.getByRole('button', { name: /save changes/i }))
 
     await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument())
+  })
+})
+
+// TCPA: a sitter's booking texts need explicit opt-in. Sitters give their phone at signup and
+// had nowhere to see it afterwards, so the profile gets a small Contact section: the number the
+// texts would go to, and the consent checkbox.
+describe('NannyProfilePage — SMS opt-in', () => {
+  const box = () => screen.getByRole('checkbox', { name: /text me booking confirmations/i })
+
+  it('shows the phone texts would go to, and the box unchecked by default', () => {
+    render(<NannyOwnProfilePage />)
+    expect(screen.getByText('805-555-0199')).toBeInTheDocument()
+    expect(box()).not.toBeChecked()
+    expect(screen.getByText(/msg & data rates may apply\. reply stop to opt out\./i)).toBeInTheDocument()
+  })
+
+  it('reflects a saved opt-in', () => {
+    authProfile.smsOptIn = true
+    render(<NannyOwnProfilePage />)
+    expect(box()).toBeChecked()
+  })
+
+  it('saves the toggled value to the consent record', async () => {
+    render(<NannyOwnProfilePage />)
+    await userEvent.click(box())
+    await userEvent.click(screen.getByRole('button', { name: /save changes/i }))
+    await waitFor(() => expect(setSmsOptIn).toHaveBeenCalledWith('n1', true))
+  })
+
+  it('does not rewrite the consent record when the choice did not change', async () => {
+    authProfile.smsOptIn = true
+    render(<NannyOwnProfilePage />)
+    await userEvent.click(screen.getByRole('button', { name: /save changes/i }))
+    await screen.findByText(/^Saved$/)
+    expect(setSmsOptIn).not.toHaveBeenCalled()
   })
 })

@@ -876,3 +876,41 @@ the same. The status tabs still filter from `users/{uid}`, and the profile joins
 `nannies/{uid}`. A sitter with no profile doc gets a dashed "Profile not set up yet" card, and the
 levers still work. The first sitter in the tab is auto-selected so the pane is never empty. Below lg
 the pane stacks above the list. The admin Families page is unchanged.
+
+### D85. Booking confirmations: newsletter email, add-to-calendar, opted-in texts (2026-11-30)
+David asked for an email on every booking, plus a text with the same information. It should be
+concise and newsletter-like, with an easy way to add the booking to any calendar.
+- **Layout** (`functions/src/email/layout.ts`): table-based, inline-styled email HTML in the paper
+  palette, with a plain-text part. A booking email has a headline written for the reader, a details
+  "ticket" (date · time + length · other party · address) and a bookings-page link.
+- **Role-specific copy:** recipients are split by audience (`resolveRecipientsByAudience`), and
+  `deliver.ts` sends one email per audience, idempotency-keyed `${mailId}-${audience}`. When a
+  sitter claims a job-board post, `open_booking_picked_up` now goes to `family+nanny`, so the
+  sitter gets a confirmation too.
+- **Add to calendar:**
+  - Google and Outlook get prefilled-event URLs, Pacific-time and DST-aware.
+  - "Apple / other" is `littlelambnannies.com/cal?t=<token>`, served by the `bookingCalendar`
+    function through a hosting rewrite as a `METHOD:PUBLISH` .ics.
+  - The token is 192-bit random and lives in `calendar_links/{token}` → bookingId. Rules make it
+    server-only. A cancelled booking returns 410.
+  - The .ics attachment stays as a fallback.
+- **Texts (Twilio):**
+  - Only to people who opted in (`users/{uid}.smsOptIn`, set by an unchecked checkbox next to the
+    phone; rules force `smsOptInAt` to server time).
+  - Confirmations only, ≤320 characters, always ending with STOP.
+  - Queued to `sms_outbox` and sent by a separate `onSmsQueued` function. The Twilio secrets bind
+    only there, so email deploys without Twilio.
+  - Switched on by admin via `config/sms {enabled:true}`. It's re-checked at send time, and a text
+    failure never fails the email.
+
+### D86. Profile photos are shrunk in the browser before upload (2026-11-30)
+David found the sitter-setup photo upload "taking forever" on the live site. Photos were uploaded at
+camera size (phones: 3–8 MB; storage allows 8 MB) with no progress. The SDK also retries silently
+for up to 10 minutes.
+- `shrinkImage` (`src/lib/imageResize.ts`) re-encodes to a JPEG of ≤1200px (a few hundred KB),
+  respecting EXIF rotation. It keeps the original if the browser can't decode the image (HEIC
+  outside Safari), or if the result would be larger.
+- `uploadProfilePhoto` uses a resumable upload with progress.
+- `storage.maxUploadRetryTime = 60s`, with a clear timeout message.
+- The sitter wizard shows the picked photo instantly plus "Uploading… N%".
+- Every photo surface shares `uploadProfilePhoto`, so all of them get the shrink.

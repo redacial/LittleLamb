@@ -243,10 +243,11 @@ export function useBookingActions() {
 
       // Only reached when the claim actually landed, so the family is never told twice.
       if (!meta) return
-      // Open/unmatched booking picked up by a nanny → confirm the family (CLAUDE.md §11.3).
+      // Open/unmatched booking picked up by a nanny → confirm the family AND the sitter who claimed
+      // it (CLAUDE.md §11.3; D85 — each gets their own copy + add-to-calendar).
       fireNotify({
         type: 'open_booking_picked_up',
-        to: 'family',
+        to: 'family+nanny',
         ...bookingPayload(id, { ...meta, nannyId, nannyName }),
       })
     },

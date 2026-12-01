@@ -8,6 +8,7 @@ import {
   resumeStep,
   childHasContent,
   ratePatchValue,
+  setSmsOptIn,
 } from '../../hooks/useProfile'
 import { uploadProfilePhoto } from '../../lib/storage'
 import { cleanLine, cleanText } from '../../lib/sanitize'
@@ -15,7 +16,7 @@ import { WizardShell } from '../../components/onboarding/WizardShell'
 import { PaymentStep } from '../../components/onboarding/PaymentStep'
 import { stripeEnabled } from '../../hooks/useBilling'
 import { useSpring } from '../../lib/motion'
-import { Button, Input, Textarea, Avatar, RateRangeInput, YesNo } from '../../components/ui'
+import { Button, Input, Textarea, Avatar, RateRangeInput, YesNo, SmsOptIn } from '../../components/ui'
 import { formatAge } from '../../lib/format'
 import { validateRateValue } from '../../lib/rates'
 import type { Child, FamilyProfile } from '../../types'
@@ -55,6 +56,11 @@ export function FamilySetupWizard() {
   const [emergencyContactPhone, setEmergencyContactPhone] = useState('')
   // A single dollar string — the family's ceiling (most they'll pay). See ratePatchValue.
   const [rate, setRate] = useState('')
+  // SMS consent lives on users/{uid} (the live AuthContext profile), not families/{uid}.
+  // Unchecked unless she has already opted in — consent is never a default (TCPA).
+  const savedSmsOptIn = profile?.smsOptIn === true
+  const [smsOptIn, setSmsOptInLocal] = useState(savedSmsOptIn)
+  useEffect(() => setSmsOptInLocal(savedSmsOptIn), [savedSmsOptIn])
 
   useEffect(() => {
     if (!family) return
@@ -186,7 +192,16 @@ export function FamilySetupWizard() {
       emergencyContactPhone: cleanLine(emergencyContactPhone, 32),
       wizardStep: 2,
     })
-    if (ok) setStep(2)
+    if (!ok) return
+    // Write the consent record only when the choice changed (never re-stamp an unchanged yes).
+    if (uid && smsOptIn !== savedSmsOptIn) {
+      try {
+        await setSmsOptIn(uid, smsOptIn)
+      } catch {
+        return setError('We couldn’t save your text-message preference. Please try again.')
+      }
+    }
+    setStep(2)
   }
 
   // Called by PaymentStep once a card is saved (server-side) or the pre-launch fallback
@@ -293,6 +308,7 @@ export function FamilySetupWizard() {
           <p className="text-sm font-semibold text-ll-ink">Primary contact</p>
           <Input label="Primary email" value={profile?.email ?? ''} disabled />
           <Input label="Phone number" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} />
+          <SmsOptIn checked={smsOptIn} onChange={setSmsOptInLocal} />
           <Input label="Spouse / co-parent name" hint="Optional" value={coParentName} onChange={(e) => setCoParentName(e.target.value)} />
           <Input label="Spouse / co-parent email" hint="Optional" type="email" value={coParentEmail} onChange={(e) => setCoParentEmail(e.target.value)} />
           <p className="pt-2 text-sm font-semibold text-ll-ink">Emergency contact</p>

@@ -15,6 +15,10 @@
 // Email pipeline (Chunk 3)
 export { onMailCreated } from './email/send'
 
+// Booking add-to-calendar link + texts (D85). onSmsQueued needs the Twilio secrets set first.
+export { bookingCalendar } from './calendar/bookingCalendar'
+export { onSmsQueued } from './sms/onSmsQueued'
+
 // Waitlist notification (Chunk 4)
 export { onWaitlistCreated } from './waitlist/onWaitlist'
 

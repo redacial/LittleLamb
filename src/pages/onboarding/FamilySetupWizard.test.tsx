@@ -21,11 +21,21 @@ import type { FamilyProfile } from '../../types'
 // returning family.
 const stored: { current: Partial<FamilyProfile> | null } = { current: null }
 const save = vi.fn<[Partial<FamilyProfile>], Promise<void>>()
+// The consent write (users/{uid}) and the live users doc it is read back from.
+const { setSmsOptIn, authProfile } = vi.hoisted(() => ({
+  setSmsOptIn: vi.fn(async () => {}),
+  authProfile: { fullName: 'Dana Ortega', email: 'dana@example.com', role: 'family' } as {
+    fullName: string
+    email: string
+    role: string
+    smsOptIn?: boolean
+  },
+}))
 
 vi.mock('../../context/AuthContext', () => ({
   useAuth: () => ({
     user: { uid: 'fam-1' },
-    profile: { fullName: 'Dana Ortega', email: 'dana@example.com', role: 'family' },
+    profile: authProfile,
   }),
 }))
 
@@ -36,6 +46,7 @@ vi.mock('../../hooks/useProfile', async (importOriginal) => ({
   useFamilyProfile: () => ({ profile: stored.current, loading: false, save }),
   useNannyProfile: () => ({ profile: null, loading: false, save }),
   completeWizard: vi.fn().mockResolvedValue(undefined),
+  setSmsOptIn,
 }))
 
 vi.mock('../../lib/storage', () => ({
@@ -75,6 +86,8 @@ beforeEach(() => {
   stored.current = null
   save.mockReset()
   save.mockResolvedValue(undefined)
+  setSmsOptIn.mockClear().mockResolvedValue(undefined)
+  delete authProfile.smsOptIn
 })
 
 describe('FamilySetupWizard — resuming an abandoned wizard (bug A)', () => {
@@ -217,5 +230,49 @@ describe('FamilySetupWizard — a failed save (bug D)', () => {
     process.off('unhandledRejection', unhandled)
 
     expect(unhandled).not.toHaveBeenCalled()
+  })
+})
+
+// TCPA: booking texts need explicit opt-in, asked next to the phone number on the Contact step.
+describe('FamilySetupWizard — SMS opt-in on the contact step', () => {
+  const onContactStep = () => {
+    stored.current = {
+      uid: 'fam-1',
+      homeAddress: '12 Ocean Rd',
+      children: [{ name: 'Ivy', birthday: '2021-05-04', interests: '' }],
+      phone: '805-555-0100',
+      wizardStep: 1,
+    }
+    show()
+  }
+  const box = () => screen.findByRole('checkbox', { name: /text me booking confirmations/i })
+
+  it('renders unchecked by default, with the rates/STOP disclosure', async () => {
+    onContactStep()
+    expect(await box()).not.toBeChecked()
+    expect(screen.getByText(/msg & data rates may apply\. reply stop to opt out\./i)).toBeInTheDocument()
+  })
+
+  it('reflects a saved opt-in', async () => {
+    authProfile.smsOptIn = true
+    onContactStep()
+    expect(await box()).toBeChecked()
+  })
+
+  it('records the opt-in on Continue', async () => {
+    const user = userEvent.setup()
+    onContactStep()
+    await user.click(await box())
+    await user.click(screen.getByRole('button', { name: /continue/i }))
+    await waitFor(() => expect(setSmsOptIn).toHaveBeenCalledWith('fam-1', true))
+  })
+
+  it('does not write a consent record when the box was left alone', async () => {
+    const user = userEvent.setup()
+    onContactStep()
+    await box()
+    await user.click(screen.getByRole('button', { name: /continue/i }))
+    await screen.findByRole('heading', { name: /almost there/i })
+    expect(setSmsOptIn).not.toHaveBeenCalled()
   })
 })

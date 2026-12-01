@@ -20,8 +20,11 @@ export interface ICalBooking {
 }
 
 export interface ICalOptions {
-  /** REQUEST for a new/updated booking; CANCEL to withdraw it. */
-  method: 'REQUEST' | 'CANCEL'
+  /**
+   * REQUEST for a new/updated booking (email invite); CANCEL to withdraw it; PUBLISH for the
+   * add-to-calendar download link (adds the event directly, no invitation/organizer).
+   */
+  method: 'REQUEST' | 'CANCEL' | 'PUBLISH'
   /**
    * SEQUENCE number. A CANCEL for a booking previously sent as REQUEST should use a
    * higher sequence than the original so clients treat it as an update. Defaults: 0
@@ -111,7 +114,7 @@ export function buildICalEvent(booking: ICalBooking, opts: ICalOptions): string 
     `DESCRIPTION:${escapeText(description)}`,
     `LOCATION:${escapeText(booking.address)}`,
   ]
-  if (opts.organizer) {
+  if (opts.organizer && method !== 'PUBLISH') {
     lines.push(`ORGANIZER:mailto:${opts.organizer}`)
   }
   if (method === 'CANCEL') {

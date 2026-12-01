@@ -104,6 +104,27 @@ service cloud.firestore {
           || incoming().termsAcceptedAt is timestamp;
       }
 
+      // SMS consent (TCPA). users/{uid}.smsOptIn is the legal opt-in record for booking text
+      // messages: the server texts ONLY when it is exactly true. Optional (pre-existing accounts
+      // have none = not opted in). When present it must be a bool; smsOptInAt must be a
+      // timestamp or null.
+      function smsOptInTypesOk() {
+        return (!('smsOptIn' in incoming()) || incoming().smsOptIn is bool)
+          && (!('smsOptInAt' in incoming())
+              || incoming().smsOptInAt == null
+              || incoming().smsOptInAt is timestamp);
+      }
+      // On an update that touches either SMS field, the pair must be consistent and honest:
+      // opting IN stamps the server's own clock (serverTimestamp() == request.time), so a client
+      // cannot back-date or forge when consent was given; opting OUT clears the stamp.
+      function smsConsentStampOk() {
+        return !request.resource.data.diff(resource.data).affectedKeys()
+                 .hasAny(['smsOptIn', 'smsOptInAt'])
+          || ('smsOptIn' in incoming() && 'smsOptInAt' in incoming()
+              && ((incoming().smsOptIn == true && incoming().smsOptInAt == request.time)
+                  || (incoming().smsOptIn == false && incoming().smsOptInAt == null)));
+      }
+
       allow get: if isSignedIn() && (uid() == userId || isAdmin());
       allow list: if isAdmin();
 
@@ -131,7 +152,8 @@ service cloud.firestore {
         && incoming().wizardComplete == false
         && strMax('fullName', 80) && strMax('email', 254) && strMax('phone', 32)
         && applicationFieldsOk()
-        && termsAcceptedAtOk();
+        && termsAcceptedAtOk()
+        && smsOptInTypesOk();
 
       // Self updates: cannot touch role/approved/status (privilege fields).
       allow update: if isSignedIn() && uid() == userId
@@ -141,7 +163,20 @@ service cloud.firestore {
         && incoming().uid == existing().uid
         && strMax('fullName', 80) && strMax('email', 254) && strMax('phone', 32)
         && applicationFieldsOk()
-        && termsAcceptedAtOk();
+        && termsAcceptedAtOk()
+        && smsOptInTypesOk()
+        && smsConsentStampOk();
+
+      // Self SMS-consent toggle — a narrow branch that changes ONLY the two consent fields.
+      // It exists so withdrawing (or giving) consent never depends on the rest of the doc
+      // passing today's caps: a legacy account whose stored fullName predates the 80-char cap
+      // would otherwise be unable to opt out. Every other key must be byte-identical, so
+      // role/approved/status/uid cannot ride along.
+      allow update: if isSignedIn() && uid() == userId
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['smsOptIn', 'smsOptInAt'])
+        && smsOptInTypesOk()
+        && smsConsentStampOk();
 
       // Admin updates: full control (approve/reject, advance nanny stage, etc.).
       allow update: if isAdmin();
@@ -439,6 +474,23 @@ service cloud.firestore {
     // could write its own counter could reset it, which would defeat the quota entirely.
     // Spelled out explicitly rather than left to the catch-all deny, matching stripe_events.
     match /mail_quota/{userId} {
+      allow read, write: if false;
+    }
+
+    // ---- calendar_links ------------------------------------------------------
+    // Add-to-calendar tokens (token -> bookingId, D85). Written ONLY by the server via the
+    // Admin SDK and served by the bookingCalendar function at /cal?t=. A readable token would
+    // expose someone else's booking (address, times), so no client — admin included — may read
+    // or write them.
+    match /calendar_links/{token} {
+      allow read, write: if false;
+    }
+
+    // ---- sms_outbox ----------------------------------------------------------
+    // Queued booking texts (phone number + message), written by onMailCreated and sent by
+    // onSmsQueued. Server-only: phone numbers are private and a client write would be a way to
+    // text arbitrary numbers on our Twilio account.
+    match /sms_outbox/{id} {
       allow read, write: if false;
     }
 

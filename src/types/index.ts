@@ -56,6 +56,15 @@ export interface UserDoc {
    * existed have none, so every reader must tolerate its absence.
    */
   termsAcceptedAt?: Timestamp | null
+  /**
+   * Consent to booking-confirmation text messages (TCPA). Booking texts go ONLY to a user whose
+   * smsOptIn is exactly true; absent means not opted in. Written by the user themselves via
+   * setSmsOptIn (src/hooks/useProfile.ts). The number texted lives elsewhere: families/{uid}.phone
+   * for families, users/{uid}.phone for sitters.
+   */
+  smsOptIn?: boolean
+  /** When consent was given (server time). null after opting out. */
+  smsOptInAt?: Timestamp | null
   createdAt: Timestamp | null
   updatedAt: Timestamp | null
 }

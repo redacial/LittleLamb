@@ -37,7 +37,7 @@ export type NotificationEvent =
   | ({ type: 'booking_request_sent'; to: 'family+nanny' } & BookingNotificationBase)
   | ({ type: 'booking_request_accepted'; to: 'family' } & BookingNotificationBase)
   | ({ type: 'booking_request_declined'; to: 'family' } & BookingNotificationBase)
-  | ({ type: 'open_booking_picked_up'; to: 'family' } & BookingNotificationBase)
+  | ({ type: 'open_booking_picked_up'; to: 'family+nanny' } & BookingNotificationBase)
   | ({ type: 'recurring_booking_auto_cancelled'; to: 'family+nanny' } & BookingNotificationBase)
   | ({
       type: 'same_day_booking_outcome'
