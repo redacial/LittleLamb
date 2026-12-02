@@ -8,11 +8,9 @@ export const RESEND_API_KEY = defineSecret('RESEND_API_KEY')
 export const STRIPE_SECRET_KEY = defineSecret('STRIPE_SECRET_KEY')
 export const STRIPE_WEBHOOK_SECRET = defineSecret('STRIPE_WEBHOOK_SECRET')
 
-// Twilio (booking texts, D85). Bound ONLY to onSmsQueued, so the rest of the functions deploy
-// without them; set all three before deploying that function (see Backlog "Twilio setup").
-export const TWILIO_ACCOUNT_SID = defineSecret('TWILIO_ACCOUNT_SID')
-export const TWILIO_AUTH_TOKEN = defineSecret('TWILIO_AUTH_TOKEN')
-export const TWILIO_FROM = defineSecret('TWILIO_FROM')
+// Twilio secrets are declared in sms/onSmsQueued.ts, NOT here: defineSecret registers the secret
+// globally the moment its module is imported, and the Firebase CLI then demands a value on every
+// deploy. Every function imports this file, so declaring them here blocked all deploys (D85).
 
 /** Region all functions deploy to. Kept in one place so it is trivial to change. */
 export const REGION = 'us-central1'
