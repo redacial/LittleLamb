@@ -164,3 +164,26 @@ describe('FamilyProfilePage — SMS opt-in', () => {
     expect(setSmsOptIn).not.toHaveBeenCalled()
   })
 })
+
+// David (2026-12-02): My Profile still blocked "Save changes" while a photo uploaded.
+describe('FamilyProfilePage — the photo upload never blocks Save changes', () => {
+  it('keeps Save changes usable and shows progress while the photo uploads', async () => {
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:p'), revokeObjectURL: vi.fn() })
+    let finish: (url: string) => void = () => {}
+    uploadProfilePhoto.mockImplementationOnce(
+      ((_uid: string, _file: File, onProgress?: (pct: number) => void) =>
+        new Promise<string>((resolve) => {
+          onProgress?.(25)
+          finish = resolve
+        })) as never,
+    )
+    render(<FamilyProfilePage />)
+    await userEvent.upload(photoInput(), photoFile)
+
+    expect(await screen.findByText(/uploading… 25%/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /save changes/i })).toBeEnabled()
+
+    finish('https://cdn/new.jpg')
+    await waitFor(() => expect(save).toHaveBeenCalledWith({ photoURL: 'https://cdn/new.jpg' }))
+  })
+})

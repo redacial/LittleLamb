@@ -15,6 +15,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router-dom'
 import { FamilySetupWizard } from './FamilySetupWizard'
+import { uploadProfilePhoto } from '../../lib/storage'
 import type { FamilyProfile } from '../../types'
 
 // What the hook hands back as already-saved progress. Tests mutate this to simulate a
@@ -274,5 +275,30 @@ describe('FamilySetupWizard — SMS opt-in on the contact step', () => {
     await user.click(screen.getByRole('button', { name: /continue/i }))
     await screen.findByRole('heading', { name: /almost there/i })
     expect(setSmsOptIn).not.toHaveBeenCalled()
+  })
+})
+
+// David (2026-12-02): uploads must never block moving on — family setup included.
+describe('FamilySetupWizard — the photo upload never blocks Continue', () => {
+  it('shows progress and keeps Continue usable while the photo uploads', async () => {
+    const user = userEvent.setup()
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:p'), revokeObjectURL: vi.fn() })
+    vi.mocked(uploadProfilePhoto).mockImplementationOnce(
+      ((_uid: string, _file: File, onProgress?: (pct: number) => void) =>
+        new Promise<string>(() => {
+          onProgress?.(25)
+        })) as never,
+    )
+    show()
+    const input = (await waitFor(() => {
+      const el = document.querySelector('input[type="file"][accept="image/*"]')
+      if (!el) throw new Error('no photo input yet')
+      return el
+    })) as HTMLInputElement
+    await user.upload(input, new File([new Uint8Array(10)], 'fam.jpg', { type: 'image/jpeg' }))
+
+    expect(await screen.findByText(/uploading… 25%/i)).toBeInTheDocument()
+    expect(document.querySelector('img[src="blob:p"]')).not.toBeNull()
+    expect(screen.getByRole('button', { name: /^continue$/i })).toBeEnabled()
   })
 })

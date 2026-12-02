@@ -183,3 +183,44 @@ describe('NannyProfilePage — SMS opt-in', () => {
     expect(setSmsOptIn).not.toHaveBeenCalled()
   })
 })
+
+// David (2026-12-02): My Profile still blocked "Save changes" while a photo/video uploaded.
+describe('NannyProfilePage — uploads never block Save changes', () => {
+  function hold(mock: typeof uploadProfilePhoto) {
+    let finish: (url: string) => void = () => {}
+    mock.mockImplementationOnce(
+      ((_uid: string, _file: File, onProgress?: (pct: number) => void) =>
+        new Promise<string>((resolve) => {
+          onProgress?.(25)
+          finish = resolve
+        })) as never,
+    )
+    return (url: string) => finish(url)
+  }
+
+  it('keeps Save changes usable and shows progress while the PHOTO uploads', async () => {
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:p'), revokeObjectURL: vi.fn() })
+    const finish = hold(uploadProfilePhoto)
+    render(<NannyOwnProfilePage />)
+    await userEvent.upload(fileInputFor(/change photo/i), photoFile)
+
+    expect(await screen.findByText(/uploading… 25%/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /save changes/i })).toBeEnabled()
+
+    finish('https://cdn/new.jpg')
+    await waitFor(() => expect(save).toHaveBeenCalledWith({ photoURL: 'https://cdn/new.jpg' }))
+  })
+
+  it('keeps Save changes usable and shows progress while the VIDEO uploads', async () => {
+    Object.assign(URL, { createObjectURL: vi.fn(() => 'blob:v'), revokeObjectURL: vi.fn() })
+    const finish = hold(uploadIntroVideo)
+    render(<NannyOwnProfilePage />)
+    await userEvent.upload(fileInputFor(/(add|replace) intro video/i), videoFile)
+
+    expect(await screen.findByText(/uploading… 25%/i)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /save changes/i })).toBeEnabled()
+
+    finish('https://cdn/new.mp4')
+    await waitFor(() => expect(save).toHaveBeenCalledWith({ introVideoURL: 'https://cdn/new.mp4' }))
+  })
+})

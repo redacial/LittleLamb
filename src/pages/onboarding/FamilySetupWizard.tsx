@@ -11,12 +11,13 @@ import {
   setSmsOptIn,
 } from '../../hooks/useProfile'
 import { uploadProfilePhoto } from '../../lib/storage'
+import { useBackgroundUpload } from '../../hooks/useBackgroundUpload'
 import { cleanLine, cleanText } from '../../lib/sanitize'
 import { WizardShell } from '../../components/onboarding/WizardShell'
 import { PaymentStep } from '../../components/onboarding/PaymentStep'
 import { stripeEnabled } from '../../hooks/useBilling'
 import { useSpring } from '../../lib/motion'
-import { Button, Input, Textarea, Avatar, RateRangeInput, YesNo, SmsOptIn } from '../../components/ui'
+import { Button, Input, Textarea, Avatar, RateRangeInput, YesNo, SmsOptIn, UploadStatus } from '../../components/ui'
 import { formatAge } from '../../lib/format'
 import { validateRateValue } from '../../lib/rates'
 import type { Child, FamilyProfile } from '../../types'
@@ -112,20 +113,14 @@ export function FamilySetupWizard() {
     }
   }
 
-  async function onPhoto(file: File) {
-    if (!uid) return
-    setError(null)
-    setBusy(true)
-    try {
-      const url = await uploadProfilePhoto(uid, file)
+  // Background upload (D88): Continue never waits on it; it saves its own URL when it lands.
+  const photoUpload = useBackgroundUpload(
+    (file, onProgress) => uploadProfilePhoto(uid!, file, onProgress),
+    async (url) => {
       setPhotoURL(url)
       await save({ photoURL: url })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Upload failed.')
-    } finally {
-      setBusy(false)
-    }
-  }
+    },
+  )
 
   /**
    * Step back. Moves the UI immediately and records the new position in the background —
@@ -248,17 +243,22 @@ export function FamilySetupWizard() {
         >
           <h1 className="text-display-md">Tell us about your family</h1>
           <div className="flex items-center gap-4">
-            <Avatar name={profile?.fullName ?? 'Family'} src={photoURL} size="lg" />
-            <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
-              {photoURL ? 'Change photo' : 'Add a family photo'}
-              <input
-                type="file"
-                accept="image/*"
-                className="sr-only"
-                onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])}
-              />
-            </label>
+            <Avatar name={profile?.fullName ?? 'Family'} src={photoUpload.preview ?? photoURL} size="lg" />
+            {photoUpload.pct !== null ? (
+              <UploadStatus pct={photoUpload.pct} />
+            ) : (
+              <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
+                {photoURL ? 'Change photo' : 'Add a family photo'}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="sr-only"
+                  onChange={(e) => e.target.files?.[0] && photoUpload.start(e.target.files[0])}
+                />
+              </label>
+            )}
           </div>
+          {photoUpload.error && <p role="alert" className="text-sm font-semibold text-red-600">{photoUpload.error}</p>}
           <div className="space-y-3">
             <p className="text-sm font-semibold">Children</p>
             {children.map((c, i) => {

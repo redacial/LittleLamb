@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
 import { useNannyProfile, completeWizard, resumeStep, ratePatchValue } from '../../hooks/useProfile'
 import { uploadProfilePhoto, uploadIntroVideo } from '../../lib/storage'
+import { useBackgroundUpload } from '../../hooks/useBackgroundUpload'
 import { cleanText, cleanLine } from '../../lib/sanitize'
 import { SELF_BADGES } from '../../lib/badges'
 import {
@@ -19,7 +20,7 @@ import { WizardShell } from '../../components/onboarding/WizardShell'
 import { ChipGroup } from '../../components/onboarding/ChipGroup'
 import { AvailabilityEditor } from '../../components/onboarding/AvailabilityEditor'
 import { useSpring, useChipHover } from '../../lib/motion'
-import { Button, Input, Textarea, Avatar, Badge, RateRangeInput } from '../../components/ui'
+import { Button, Input, Textarea, Avatar, Badge, RateRangeInput, UploadStatus } from '../../components/ui'
 import { validateRateValue } from '../../lib/rates'
 import { cn } from '../../lib/cn'
 import type { AvailabilityBlock, NannyProfile } from '../../types'
@@ -46,23 +47,22 @@ export function NannySetupWizard() {
   const chipHover = useChipHover()
 
   const [photoURL, setPhotoURL] = useState<string | null>(null)
-  // Shown instantly from the picked file while the real upload runs; null otherwise.
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
-  const [photoPct, setPhotoPct] = useState<number | null>(null)
-  const [videoPct, setVideoPct] = useState<number | null>(null)
-  const uploading = photoPct !== null || videoPct !== null
-
-  // Uploads run in the background so they never block Continue / Skip (David, 2026-11-30). The one
-  // way to lose one is closing the tab mid-upload, so the browser asks first while one is running.
-  useEffect(() => {
-    if (!uploading) return
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault()
-      e.returnValue = ''
-    }
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [uploading])
+  // Uploads run in the background via the shared hook (D87/D88): Continue / Skip never wait on
+  // them, each saves its own URL when it lands, and the tab warns before closing mid-upload.
+  const photoUpload = useBackgroundUpload(
+    (file, onProgress) => uploadProfilePhoto(uid!, file, onProgress),
+    async (url) => {
+      setPhotoURL(url)
+      await save({ photoURL: url })
+    },
+  )
+  const videoUpload = useBackgroundUpload(
+    (file, onProgress) => uploadIntroVideo(uid!, file, onProgress),
+    async (url) => {
+      setVideoURL(url)
+      await save({ introVideoURL: url })
+    },
+  )
   const [bio, setBio] = useState('')
   const [funFact, setFunFact] = useState('')
   const [funFactPrompt, setFunFactPrompt] = useState<string[]>([])
@@ -130,41 +130,6 @@ export function NannySetupWizard() {
   function goBack(to: number) {
     setStep(to)
     void persist({ wizardStep: to })
-  }
-
-  // Not tied to `busy`: the step buttons stay usable while this runs (see `uploading` above).
-  async function onPhoto(file: File) {
-    if (!uid) return
-    setError(null)
-    const preview = URL.createObjectURL?.(file) ?? null
-    setPhotoPreview(preview)
-    setPhotoPct(0)
-    try {
-      const url = await uploadProfilePhoto(uid, file, setPhotoPct)
-      setPhotoURL(url)
-      await save({ photoURL: url })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Upload failed.')
-    } finally {
-      setPhotoPreview(null)
-      setPhotoPct(null)
-      if (preview) URL.revokeObjectURL?.(preview)
-    }
-  }
-
-  async function onVideo(file: File) {
-    if (!uid) return
-    setError(null)
-    setVideoPct(0)
-    try {
-      const url = await uploadIntroVideo(uid, file, setVideoPct)
-      setVideoURL(url)
-      await save({ introVideoURL: url })
-    } catch (e) {
-      setError(e instanceof Error ? `Your video didn’t upload: ${e.message}` : 'Your video didn’t upload.')
-    } finally {
-      setVideoPct(null)
-    }
   }
 
   async function nextFromBio() {
@@ -280,19 +245,17 @@ export function NannySetupWizard() {
         >
           <h1 className="text-display-md">Your photo & experience</h1>
           <div className="flex items-center gap-4">
-            <Avatar name={profile?.fullName ?? 'Nanny'} src={photoPreview ?? photoURL} size="lg" />
-            {photoPct !== null ? (
-              <p role="status" className="text-sm font-bold text-ll-sage-deep">
-                Uploading… {photoPct}%
-                <span className="block font-normal text-ll-ink">You can keep going while it finishes.</span>
-              </p>
+            <Avatar name={profile?.fullName ?? 'Nanny'} src={photoUpload.preview ?? photoURL} size="lg" />
+            {photoUpload.pct !== null ? (
+              <UploadStatus pct={photoUpload.pct} />
             ) : (
               <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
                 {photoURL ? 'Change photo' : 'Add a profile photo'}
-                <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
+                <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && photoUpload.start(e.target.files[0])} />
               </label>
             )}
           </div>
+          {photoUpload.error && <p role="alert" className="text-sm font-semibold text-red-600">{photoUpload.error}</p>}
 
           <div>
             <p className="label mb-2 text-ll-ink">How long have you cared for children?</p>
@@ -362,26 +325,22 @@ export function NannySetupWizard() {
               No video yet
             </div>
           )}
-          {videoPct !== null ? (
-            <p role="status" className="text-sm font-bold text-ll-sage-deep">
-              Uploading… {videoPct}%
-              <span className="block font-normal text-ll-ink">
-                You can keep going — it’ll finish in the background. Just keep this tab open.
-              </span>
-            </p>
+          {videoUpload.pct !== null ? (
+            <UploadStatus pct={videoUpload.pct} keepTabOpen />
           ) : (
             <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ll-sage px-6 py-2.5 font-semibold text-ll-sage-deep hover:bg-ll-sage-mid hover:text-white">
               {videoURL ? 'Replace video' : 'Upload video'}
-              <input type="file" accept="video/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onVideo(e.target.files[0])} />
+              <input type="file" accept="video/*" className="sr-only" onChange={(e) => e.target.files?.[0] && videoUpload.start(e.target.files[0])} />
             </label>
           )}
+          {videoUpload.error && <p role="alert" className="text-sm font-semibold text-red-600">{videoUpload.error}</p>}
           {error && <p role="alert" className="text-sm font-semibold text-red-600">{error}</p>}
           <div className="flex gap-3">
             <Button variant="secondary" onClick={() => goBack(0)}>Back</Button>
             {/* The CTA names the optionality: "Skip for now" until a video is uploaded, then
                 "Continue". Either way it advances — the video is no longer a gate. */}
             <Button onClick={nextFromVideo} loading={busy}>
-              {videoURL || videoPct !== null ? 'Continue' : 'Skip for now'}
+              {videoURL || videoUpload.uploading ? 'Continue' : 'Skip for now'}
             </Button>
           </div>
         </motion.div>

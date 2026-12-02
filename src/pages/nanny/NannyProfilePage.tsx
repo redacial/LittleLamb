@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
 import { useNannyProfile, setSmsOptIn } from '../../hooks/useProfile'
+import { useBackgroundUpload } from '../../hooks/useBackgroundUpload'
 import { uploadProfilePhoto, uploadIntroVideo } from '../../lib/storage'
 import { cleanText, cleanLine } from '../../lib/sanitize'
 import { SELF_BADGES, badgeLabel } from '../../lib/badges'
@@ -17,7 +18,7 @@ import {
 import { PageHeader, PageBody } from '../../components/layout/AppLayout'
 import { AvailabilityEditor } from '../../components/onboarding/AvailabilityEditor'
 import { ChipGroup } from '../../components/onboarding/ChipGroup'
-import { Card, CardLabel, Input, Textarea, Button, Avatar, Badge, RateRangeInput, SmsOptIn } from '../../components/ui'
+import { Card, CardLabel, Input, Textarea, Button, Avatar, Badge, RateRangeInput, SmsOptIn, UploadStatus } from '../../components/ui'
 import { parseRateDollars, validateRateValue, nannyFloorRange } from '../../lib/rates'
 import { ReferralCard } from '../../components/ReferralCard'
 import { cn } from '../../lib/cn'
@@ -103,35 +104,22 @@ export function NannyOwnProfilePage() {
    * the storage layer's own message ("Image must be under 5MB") rather than a generic
    * failure — the specific message is the one that tells her what to do next.
    */
-  async function onPhoto(file: File) {
-    if (!uid) return
-    setBusy(true)
-    setError(null)
-    try {
-      const url = await uploadProfilePhoto(uid, file)
+  // Uploads run in the background (D88): "Save changes" never waits on them, and each saves its
+  // own URL when it lands. Errors carry the server's reason (no more bare "storage/unknown").
+  const photoUpload = useBackgroundUpload(
+    (file, onProgress) => uploadProfilePhoto(uid!, file, onProgress),
+    async (url) => {
       setPhotoURL(url)
       await save({ photoURL: url })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'We couldn’t upload that photo. Please try again.')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function onVideo(file: File) {
-    if (!uid) return
-    setBusy(true)
-    setError(null)
-    try {
-      const url = await uploadIntroVideo(uid, file)
+    },
+  )
+  const videoUpload = useBackgroundUpload(
+    (file, onProgress) => uploadIntroVideo(uid!, file, onProgress),
+    async (url) => {
       setVideoURL(url)
       await save({ introVideoURL: url })
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'We couldn’t upload that video. Please try again.')
-    } finally {
-      setBusy(false)
-    }
-  }
+    },
+  )
 
   async function onSave() {
     const badRate = validateRateValue(rate)
@@ -210,17 +198,27 @@ export function NannyOwnProfilePage() {
 
           <Card surface="paper">
             <div className="flex items-center gap-4">
-              <Avatar name={profile?.fullName ?? 'Nanny'} src={photoURL} size="lg" />
-              <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
-                Change photo
-                <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
-              </label>
+              <Avatar name={profile?.fullName ?? 'Nanny'} src={photoUpload.preview ?? photoURL} size="lg" />
+              {photoUpload.pct !== null ? (
+                <UploadStatus pct={photoUpload.pct} />
+              ) : (
+                <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
+                  Change photo
+                  <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && photoUpload.start(e.target.files[0])} />
+                </label>
+              )}
             </div>
+            {photoUpload.error && <p role="alert" className="mt-2 text-sm font-semibold text-red-600">{photoUpload.error}</p>}
             {videoURL && <video src={videoURL} controls className="mt-4 w-full rounded-ll-input bg-ll-sand" />}
-            <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-ll-sage-deep hover:underline">
-              {videoURL ? 'Replace intro video' : 'Add intro video'}
-              <input type="file" accept="video/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onVideo(e.target.files[0])} />
-            </label>
+            {videoUpload.pct !== null ? (
+              <div className="mt-3"><UploadStatus pct={videoUpload.pct} keepTabOpen /></div>
+            ) : (
+              <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-ll-sage-deep hover:underline">
+                {videoURL ? 'Replace intro video' : 'Add intro video'}
+                <input type="file" accept="video/*" className="sr-only" onChange={(e) => e.target.files?.[0] && videoUpload.start(e.target.files[0])} />
+              </label>
+            )}
+            {videoUpload.error && <p role="alert" className="mt-2 text-sm font-semibold text-red-600">{videoUpload.error}</p>}
           </Card>
 
           <Card surface="paper" className="space-y-5">

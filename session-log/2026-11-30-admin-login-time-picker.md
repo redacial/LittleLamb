@@ -83,3 +83,14 @@ Then make a real booking between two test accounts and check both inboxes and al
   valid." with `private, no-store`, so the rewrite → function path works.
 - Next: David tests photo/video upload on his phone, then makes a real test booking to check both
   inboxes and all three calendar buttons. After that come the R-KR3 timed test bookings (10, ≤3 min).
+
+## 2026-12-02: uploads, round 3 (D88)
+- David found My Profile still blocked "Save changes" during uploads, and hit `storage/unknown` on
+  his laptop over wifi.
+- One shared `useBackgroundUpload` hook now drives all four upload spots, with test-first coverage.
+  570 tests pass.
+- Upload errors now include the server status and reason.
+- The SDK source rules out my 60s retry cap as the cause.
+- Prime suspect: storage rules never deployed and/or Storage not set up on staging. Auto mode
+  blocked a live probe with a throwaway account.
+- Added `npm run deploy:storage:staging`.

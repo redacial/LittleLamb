@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../../context/AuthContext'
 import { useFamilyProfile, setSmsOptIn } from '../../hooks/useProfile'
+import { useBackgroundUpload } from '../../hooks/useBackgroundUpload'
 import { uploadProfilePhoto } from '../../lib/storage'
 import { cleanLine, cleanText } from '../../lib/sanitize'
 import { PageHeader, PageBody } from '../../components/layout/AppLayout'
-import { Card, CardLabel, Input, Textarea, Button, Avatar, RateRangeInput, YesNo, SmsOptIn } from '../../components/ui'
+import { Card, CardLabel, Input, Textarea, Button, Avatar, RateRangeInput, YesNo, SmsOptIn, UploadStatus } from '../../components/ui'
 import { parseRateDollars, validateRateValue, familyCeilingRange } from '../../lib/rates'
 import { formatAge } from '../../lib/format'
 import { ReferralCard } from '../../components/ReferralCard'
@@ -73,22 +74,14 @@ export function FamilyProfilePage() {
    * The wizard's version of this exact function already handled it; only the
    * post-onboarding editor did not.
    */
-  async function onPhoto(file: File) {
-    if (!uid) return
-    setBusy(true)
-    setError(null)
-    try {
-      const url = await uploadProfilePhoto(uid, file)
+  // Background upload (D88): "Save changes" never waits on it; it saves its own URL when it lands.
+  const photoUpload = useBackgroundUpload(
+    (file, onProgress) => uploadProfilePhoto(uid!, file, onProgress),
+    async (url) => {
       setForm((f) => ({ ...f, photoURL: url }))
       await save({ photoURL: url })
-    } catch (e) {
-      // The storage layer's own message ("Image must be under 5MB") is the useful one —
-      // it says what to do next, where a generic "upload failed" does not.
-      setError(e instanceof Error ? e.message : 'We couldn’t upload that photo. Please try again.')
-    } finally {
-      setBusy(false)
-    }
-  }
+    },
+  )
 
   async function onSave() {
     const badRate = validateRateValue(form.rate)
@@ -139,17 +132,22 @@ export function FamilyProfilePage() {
         <div className="max-w-2xl space-y-6">
           <Card surface="paper">
             <div className="flex items-center gap-4">
-              <Avatar name={profile?.fullName ?? 'Family'} src={form.photoURL} size="lg" />
-              <label className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full text-sm font-medium text-ll-sage-deep focus-within:outline-none focus-within:ring-2 focus-within:ring-ll-sage-mid focus-within:ring-offset-2 focus-within:ring-offset-ll-paper">
-                <span className="underline-offset-4 group-hover:underline">Change photo</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="sr-only"
-                  onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])}
-                />
-              </label>
+              <Avatar name={profile?.fullName ?? 'Family'} src={photoUpload.preview ?? form.photoURL} size="lg" />
+              {photoUpload.pct !== null ? (
+                <UploadStatus pct={photoUpload.pct} />
+              ) : (
+                <label className="group inline-flex cursor-pointer items-center gap-1.5 rounded-full text-sm font-medium text-ll-sage-deep focus-within:outline-none focus-within:ring-2 focus-within:ring-ll-sage-mid focus-within:ring-offset-2 focus-within:ring-offset-ll-paper">
+                  <span className="underline-offset-4 group-hover:underline">Change photo</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="sr-only"
+                    onChange={(e) => e.target.files?.[0] && photoUpload.start(e.target.files[0])}
+                  />
+                </label>
+              )}
             </div>
+            {photoUpload.error && <p role="alert" className="mt-2 text-sm font-semibold text-red-600">{photoUpload.error}</p>}
           </Card>
 
           <Card surface="paper" className="space-y-4">

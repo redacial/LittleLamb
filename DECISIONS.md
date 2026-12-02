@@ -925,3 +925,22 @@ video (up to 60 MB) finished.
 - `beforeunload` warns only while an upload is running.
 - Videos use the same resumable upload with progress and the 60s stall cap as photos (D86). They
   are not compressed in the browser.
+
+### D88. One background-upload hook for every photo/video spot; readable upload errors (2026-12-02)
+David: My Profile still blocked "Save changes" during uploads (D87 only covered sitter setup). An
+upload also failed with the useless `storage/unknown`.
+- **`useBackgroundUpload`** (`src/hooks/useBackgroundUpload.ts`) is now the only upload path, used
+  by sitter setup, family setup, sitter My Profile and family My Profile. For each upload it:
+  - previews instantly and shows progress (`UploadStatus`)
+  - saves its own URL when the upload lands
+  - warns before the tab closes mid-upload
+  - never touches the page's busy / Save / Continue state
+- **`describeUploadError`** maps storage codes to plain messages. For `storage/unknown` it keeps the
+  server's status and reason ("server said 412: …"), so the next report is diagnosable. The full
+  error also goes to the console.
+- **The 60s `maxUploadRetryTime` (D86) is not the cause.** Checked in the SDK: it limits only the
+  retry window and never aborts an in-flight chunk. `storage/unknown` means the server answered
+  something other than 401/402/403.
+- **Suspected cause: `storage.rules` was never deployed** to either project (no script or log), and
+  Storage may not be set up on `littlelamb-sb-staging`. Added `deploy:storage:staging|prod`. David
+  should check Console → Storage and deploy the rules.

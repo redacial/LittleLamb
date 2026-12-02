@@ -20,6 +20,8 @@
     "deploy:app:prod": "npm run build:app:prod && firebase use prod && firebase deploy --only hosting:app --project littlelamb-sb",
     "deploy:rules:staging": "firebase deploy --only firestore:rules --project littlelamb-sb-staging",
     "deploy:rules:prod": "firebase deploy --only firestore:rules --project littlelamb-sb",
+    "deploy:storage:staging": "firebase deploy --only storage --project littlelamb-sb-staging",
+    "deploy:storage:prod": "firebase deploy --only storage --project littlelamb-sb",
     "deploy:indexes:staging": "firebase deploy --only firestore:indexes --project littlelamb-sb-staging",
     "deploy:indexes:prod": "firebase deploy --only firestore:indexes --project littlelamb-sb",
     "lint": "eslint . --max-warnings 0",
