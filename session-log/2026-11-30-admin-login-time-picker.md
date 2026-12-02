@@ -70,3 +70,16 @@ functions:
 3. `npm run build:app:staging && firestore-tests/node_modules/.bin/firebase deploy --only hosting:app --project littlelamb-sb-staging`
 Then make a real booking between two test accounts and check both inboxes and all three calendar buttons.
 - **D87:** uploads no longer block Continue/Skip in sitter setup; the video gets progress + a background upload; the tab warns before closing mid-upload.
+
+## 2026-12-01/02 deploys (verified live)
+- Rules deployed (smsOptIn + calendar_links + sms_outbox).
+- Functions: `onMailCreated` updated, `bookingCalendar` created. Two blockers were fixed on the way:
+  - The CLI validates every registered secret, and the Twilio `defineSecret`s lived in `config.ts`.
+    They moved to `sms/onSmsQueued.ts`, which is not exported.
+  - Hosting rejected the `(?!` regex (RE2). Replaced with an alternation pattern.
+- Hosting is live on `index-BZMLafxV.js`. Pages are `no-cache`, `/assets/**` is immutable for 1yr,
+  and the upload fixes (D86/D87) are in the live bundle.
+- `littlelambnannies.com/cal?t=<bad token>` → the function's own 404 "This calendar link isn't
+  valid." with `private, no-store`, so the rewrite → function path works.
+- Next: David tests photo/video upload on his phone, then makes a real test booking to check both
+  inboxes and all three calendar buttons. After that come the R-KR3 timed test bookings (10, ≤3 min).
