@@ -94,3 +94,4 @@ Then make a real booking between two test accounts and check both inboxes and al
 - Prime suspect: storage rules never deployed and/or Storage not set up on staging. Auto mode
   blocked a live probe with a throwaway account.
 - Added `npm run deploy:storage:staging`.
+- 12-02: storage rules deployed for the first time (`deploy:storage:staging`). Hosting live on `index-CNqeNAl5.js` with D88.
