@@ -18,11 +18,16 @@ export async function uploadProfilePhoto(uid: string, file: File): Promise<strin
   return getDownloadURL(r)
 }
 
+/** Where a nanny's intro video lives. The captions Cloud Function keys off this exact shape. */
+export function introVideoPath(uid: string, file: File): string {
+  return `intro-videos/${uid}/intro.${ext(file)}`
+}
+
 export async function uploadIntroVideo(uid: string, file: File): Promise<string> {
   if (!file.type.startsWith('video/')) throw new Error('Please choose a video file.')
   if (file.size > MAX_VIDEO_MB * 1024 * 1024)
     throw new Error(`Video must be under ${MAX_VIDEO_MB} MB (about one minute).`)
-  const r = ref(storage, `intro-videos/${uid}/intro.${ext(file)}`)
+  const r = ref(storage, introVideoPath(uid, file))
   await uploadBytes(r, file, { contentType: file.type })
   return getDownloadURL(r)
 }

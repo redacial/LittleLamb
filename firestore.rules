@@ -42,6 +42,20 @@ service cloud.firestore {
 
     // The 2026-11 nanny "about me" selections. Each catalog in src/lib/nannyProfileOptions.ts is
     // small, so 30 is generous headroom; the selected-id strings cap at 40. All optional.
+    // Intro-video captions (WCAG 1.2.2; DECISIONS D82). The owner may correct cue text or type
+    // a transcript, so bound what she can store. Mirrors MAX_CUES / MAX_TRANSCRIPT_CHARS in
+    // src/lib/captions.ts. The captioning Cloud Function writes via the Admin SDK.
+    function nannyCaptionsOk() {
+      return !('introVideoCaptions' in incoming())
+        || incoming().introVideoCaptions == null
+        || (incoming().introVideoCaptions is map
+          && incoming().introVideoCaptions.get('status', '') in ['pending', 'ready', 'failed', 'no_speech']
+          && incoming().introVideoCaptions.get('cues', []) is list
+          && incoming().introVideoCaptions.get('cues', []).size() <= 300
+          && incoming().introVideoCaptions.get('manualTranscript', '') is string
+          && incoming().introVideoCaptions.get('manualTranscript', '').size() <= 2000);
+    }
+
     function nannyAboutMeOk() {
       return arrMax('specialties', 30)
         && arrMax('activities', 30)
@@ -205,6 +219,7 @@ service cloud.firestore {
         && strMax('fullName', 80) && strMax('bio', 600) && strMax('personalStatement', 1000)
         && strMax('funFact', 120)
         && nannyAboutMeOk()
+        && nannyCaptionsOk()
         && rateRangeOk()
         && (!('verifiedBadges' in incoming()) || incoming().verifiedBadges.size() == 0);
 
@@ -214,6 +229,7 @@ service cloud.firestore {
         && strMax('fullName', 80) && strMax('bio', 600) && strMax('personalStatement', 1000)
         && strMax('funFact', 120)
         && nannyAboutMeOk()
+        && nannyCaptionsOk()
         && rateRangeOk()
         && (!('verifiedBadges' in incoming()) || incoming().verifiedBadges == existing().verifiedBadges);
 

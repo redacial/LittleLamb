@@ -152,7 +152,12 @@ export function NannyProfilePane({ nanny, canBook }: { nanny: DirectoryNanny; ca
         <div className="grid gap-5 md:grid-cols-2">
           <div className="min-w-0">
             {nanny.introVideoURL ? (
-              <IntroVideo src={nanny.introVideoURL} name={nanny.fullName} className="w-full" />
+              <IntroVideo
+                src={nanny.introVideoURL}
+                name={nanny.fullName}
+                captions={nanny.introVideoCaptions}
+                className="w-full"
+              />
             ) : (
               <div className="grid h-full min-h-[8rem] place-items-center rounded-ll-input border-1.5 border-dashed border-ll-sand text-sm text-ll-ink">
                 No intro video yet

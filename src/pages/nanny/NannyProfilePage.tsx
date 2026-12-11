@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
-import { useNannyProfile } from '../../hooks/useProfile'
-import { uploadProfilePhoto, uploadIntroVideo } from '../../lib/storage'
+import { useNannyProfile, useIntroVideoCaptions, saveIntroVideoCaptions } from '../../hooks/useProfile'
+import { uploadProfilePhoto, uploadIntroVideo, introVideoPath } from '../../lib/storage'
+import { IntroVideo } from '../../components/IntroVideo'
+import { CaptionEditor } from '../../components/CaptionEditor'
 import { cleanText, cleanLine } from '../../lib/sanitize'
 import { SELF_BADGES, badgeLabel } from '../../lib/badges'
 import {
@@ -52,6 +54,7 @@ export function NannyOwnProfilePage() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const chipHover = useChipHover()
+  const captions = useIntroVideoCaptions(uid)
 
   useEffect(() => {
     if (!nanny) return
@@ -121,6 +124,8 @@ export function NannyOwnProfilePage() {
       const url = await uploadIntroVideo(uid, file)
       setVideoURL(url)
       await save({ introVideoURL: url })
+      // Old captions describe the old video: show "being made" until the function finishes.
+      await saveIntroVideoCaptions(uid, { status: 'pending', videoPath: introVideoPath(uid, file), cues: [] })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'We couldn’t upload that video. Please try again.')
     } finally {
@@ -204,13 +209,18 @@ export function NannyOwnProfilePage() {
           <Card surface="paper">
             <div className="flex items-center gap-4">
               <Avatar name={profile?.fullName ?? 'Nanny'} src={photoURL} size="lg" />
-              <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
+              <label className="cursor-pointer text-sm font-bold text-ll-sage-deep underline underline-offset-2 rounded-full focus-within:outline-none focus-within:ring-2 focus-within:ring-ll-sage-mid focus-within:ring-offset-2">
                 Change photo
                 <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
               </label>
             </div>
-            {videoURL && <video src={videoURL} controls className="mt-4 w-full rounded-ll-input bg-ll-sand" />}
-            <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-ll-sage-deep hover:underline">
+            {videoURL && (
+              <IntroVideo src={videoURL} name={profile?.fullName ?? 'You'} captions={captions} className="mt-4" />
+            )}
+            {videoURL && captions && uid && (
+              <CaptionEditor captions={captions} onSave={(next) => saveIntroVideoCaptions(uid, next)} />
+            )}
+            <label className="mt-3 inline-flex cursor-pointer items-center gap-2 text-sm font-bold text-ll-sage-deep underline underline-offset-2 rounded-full focus-within:outline-none focus-within:ring-2 focus-within:ring-ll-sage-mid focus-within:ring-offset-2">
               {videoURL ? 'Replace intro video' : 'Add intro video'}
               <input type="file" accept="video/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onVideo(e.target.files[0])} />
             </label>

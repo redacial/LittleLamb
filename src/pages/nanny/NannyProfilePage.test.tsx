@@ -31,7 +31,11 @@ const { save, uploadProfilePhoto, uploadIntroVideo, nannyProfile } = vi.hoisted(
   nannyProfile: { photoURL: null, bio: 'A bio long enough to count.', selfBadges: [], availability: [], verifiedBadges: [] },
 }))
 
-vi.mock('../../lib/storage', () => ({ uploadProfilePhoto, uploadIntroVideo }))
+vi.mock('../../lib/storage', () => ({
+  uploadProfilePhoto,
+  uploadIntroVideo,
+  introVideoPath: (uid: string) => `intro-videos/${uid}/intro.mp4`,
+}))
 
 vi.mock('../../hooks/useProfile', () => ({
   useNannyProfile: () => ({
@@ -39,6 +43,9 @@ vi.mock('../../hooks/useProfile', () => ({
     loading: false,
     save,
   }),
+  // Captions (D82): no live captions in these tests; the writer is a no-op.
+  useIntroVideoCaptions: () => null,
+  saveIntroVideoCaptions: vi.fn(async () => {}),
 }))
 
 vi.mock('../../context/AuthContext', () => ({

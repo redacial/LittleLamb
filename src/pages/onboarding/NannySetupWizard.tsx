@@ -2,8 +2,17 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { useAuth } from '../../context/AuthContext'
-import { useNannyProfile, completeWizard, resumeStep, ratePatchValue } from '../../hooks/useProfile'
-import { uploadProfilePhoto, uploadIntroVideo } from '../../lib/storage'
+import {
+  useNannyProfile,
+  completeWizard,
+  resumeStep,
+  ratePatchValue,
+  useIntroVideoCaptions,
+  saveIntroVideoCaptions,
+} from '../../hooks/useProfile'
+import { uploadProfilePhoto, uploadIntroVideo, introVideoPath } from '../../lib/storage'
+import { IntroVideo } from '../../components/IntroVideo'
+import { CaptionEditor } from '../../components/CaptionEditor'
 import { cleanText, cleanLine } from '../../lib/sanitize'
 import { SELF_BADGES } from '../../lib/badges'
 import {
@@ -35,6 +44,7 @@ export function NannySetupWizard() {
   const uid = user?.uid
   const navigate = useNavigate()
   const { profile: nanny, loading, save } = useNannyProfile(uid)
+  const captions = useIntroVideoCaptions(uid)
 
   const [step, setStep] = useState(0)
   // Adopted exactly ONCE, on first hydration — see the matching note in FamilySetupWizard.
@@ -138,6 +148,7 @@ export function NannySetupWizard() {
       const url = await uploadIntroVideo(uid, file)
       setVideoURL(url)
       await save({ introVideoURL: url })
+      await saveIntroVideoCaptions(uid, { status: 'pending', videoPath: introVideoPath(uid, file), cues: [] })
     } catch (e) {
       setError(e instanceof Error ? e.message : 'Upload failed.')
     } finally {
@@ -257,7 +268,7 @@ export function NannySetupWizard() {
           <h1 className="text-display-md">Your photo & experience</h1>
           <div className="flex items-center gap-4">
             <Avatar name={profile?.fullName ?? 'Nanny'} src={photoURL} size="lg" />
-            <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
+            <label className="cursor-pointer text-sm font-bold text-ll-sage-deep underline underline-offset-2 rounded-full focus-within:outline-none focus-within:ring-2 focus-within:ring-ll-sage-mid focus-within:ring-offset-2">
               {photoURL ? 'Change photo' : 'Add a profile photo'}
               <input type="file" accept="image/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onPhoto(e.target.files[0])} />
             </label>
@@ -325,13 +336,20 @@ export function NannySetupWizard() {
             and add one later from your profile.
           </p>
           {videoURL ? (
-            <video src={videoURL} controls className="w-full rounded-ll-card bg-ll-ink/5" />
+            <>
+              <IntroVideo src={videoURL} name={profile?.fullName ?? 'You'} captions={captions} />
+              {captions && uid && (
+                <CaptionEditor captions={captions} onSave={(next) => saveIntroVideoCaptions(uid, next)} />
+              )}
+            </>
           ) : (
             <div className="grid place-items-center rounded-ll-card border-1.5 border-dashed border-ll-warm-gray bg-ll-paper p-10 text-center text-ll-ink">
               No video yet
             </div>
           )}
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ll-sage px-6 py-2.5 font-semibold text-ll-sage-deep hover:bg-ll-sage-mid hover:text-white">
+          {/* sage-light ground: sage-deep text 5.27:1 (was 3.11:1 on ll-sage). Focus ring on the
+              label because the real <input> is visually hidden (WCAG 2.4.7). */}
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full bg-ll-sage-light px-6 py-2.5 font-semibold text-ll-sage-deep hover:bg-ll-sage-mid hover:text-white focus-within:outline-none focus-within:ring-2 focus-within:ring-ll-sage-mid focus-within:ring-offset-2">
             {videoURL ? 'Replace video' : 'Upload video'}
             <input type="file" accept="video/*" className="sr-only" onChange={(e) => e.target.files?.[0] && onVideo(e.target.files[0])} />
           </label>

@@ -234,7 +234,7 @@ export function FamilySetupWizard() {
           <h1 className="text-display-md">Tell us about your family</h1>
           <div className="flex items-center gap-4">
             <Avatar name={profile?.fullName ?? 'Family'} src={photoURL} size="lg" />
-            <label className="cursor-pointer text-sm font-bold text-ll-sage-deep hover:underline">
+            <label className="cursor-pointer text-sm font-bold text-ll-sage-deep underline underline-offset-2 rounded-full focus-within:outline-none focus-within:ring-2 focus-within:ring-ll-sage-mid focus-within:ring-offset-2">
               {photoURL ? 'Change photo' : 'Add a family photo'}
               <input
                 type="file"

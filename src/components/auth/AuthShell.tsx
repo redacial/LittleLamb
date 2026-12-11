@@ -29,14 +29,16 @@ export function AuthShell({
         Skip to content
       </a>
       <div className="flex flex-col px-6 py-8 sm:px-10">
-        <Link to="/" className="inline-flex w-fit rounded-full">
-          <Logo />
-        </Link>
+        <header>
+          <Link to="/" className="inline-flex w-fit rounded-full">
+            <Logo />
+          </Link>
+        </header>
         {/* WCAG 1.3.1: the form is the page's main landmark (was un-landmarked content). */}
         <main id="main" className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center py-10">
           {children}
         </main>
-        {footer && <div className="mx-auto w-full max-w-sm text-sm text-ll-ink">{footer}</div>}
+        {footer && <footer className="mx-auto w-full max-w-sm text-sm text-ll-ink">{footer}</footer>}
       </div>
 
       <aside className="relative hidden overflow-hidden bg-ll-brand-sage lg:block">

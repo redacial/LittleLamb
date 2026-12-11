@@ -1,3 +1,4 @@
+import type { IntroVideoCaptions } from '../lib/captions'
 // Shared domain types for Little Lamb Nannies.
 // Single source of truth for the shapes stored in Firestore and passed through the UI.
 
@@ -163,6 +164,12 @@ export interface NannyProfile {
    */
   funFact?: string
   introVideoURL?: string | null
+  /**
+   * Captions + transcript for the intro video (WCAG 1.2.2; DECISIONS D82). Written by the
+   * onIntroVideoFinalized Cloud Function; cue text is editable by the nanny. Optional: videos
+   * uploaded before captions existed have none until they are re-uploaded.
+   */
+  introVideoCaptions?: IntroVideoCaptions | null
   /**
    * Free-text years of experience (legacy). Kept for backward compatibility: pre-2026-11 nannies
    * have this. New signups set `experienceBand` instead (a selected range). Readers should prefer
