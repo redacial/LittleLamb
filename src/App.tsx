@@ -23,6 +23,7 @@ import { NannyHoldingPage } from './pages/onboarding/NannyHoldingPage'
 import { DeclinedPage } from './pages/onboarding/DeclinedPage'
 import { MfaVerifyEmailPage } from './pages/auth/MfaVerifyEmailPage'
 import { MfaEnrollPage } from './pages/auth/MfaEnrollPage'
+import { useRouteTitle } from './lib/pageTitles'
 
 // Everything behind auth is code-split. Public routes above stay eager: they are the first
 // paint for real visitors, so pushing them into a lazy chunk would only add a round trip.
@@ -103,6 +104,8 @@ const AdminSettingsPage = lazy(() =>
  * Every screen is a real component; the app is fully navigable for all three roles.
  */
 export function App() {
+  // WCAG 2.4.2: a distinct document title per route (see lib/pageTitles).
+  useRouteTitle()
   return (
     // Outermost so a throw in AuthProvider itself is caught too — otherwise the one
     // component every route depends on is the only one that can still white-screen.
