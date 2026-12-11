@@ -344,7 +344,7 @@ export function FamilyCalendarPage() {
                 <p>
                   {(selectedNanny?.fullName?.split(' ')[0] ?? 'This sitter')} isn’t available for this
                   time. Pick a time within their shaded hours, or{' '}
-                  <Link to="/family/nannies" className="font-semibold text-ll-terra-deep underline-offset-2 hover:underline">
+                  <Link to="/family/nannies" className="font-semibold text-ll-terra-deep underline underline-offset-2 hover:decoration-2">
                     browse other sitters
                   </Link>
                   .
@@ -439,7 +439,7 @@ function ViewToggle({ view, onChange }: { view: 'week' | 'month'; onChange: (v: 
           aria-pressed={view === v}
           className={cn(
             'rounded-full px-3 py-1 text-label font-medium capitalize transition-colors',
-            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ll-sage',
+            'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ll-sage-mid',
             view === v ? 'bg-ll-sage text-ll-sage-deep' : 'text-ll-ink hover:text-ll-ink',
           )}
         >

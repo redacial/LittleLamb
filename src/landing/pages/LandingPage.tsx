@@ -265,7 +265,7 @@ function CareCard({
   const tilt = useTiltHover()
   const border = tone === 'sage' ? 'border-ll-sage-light' : 'border-ll-terra-soft'
   const shadow = tone === 'sage' ? 'hover:shadow-pop-sage' : 'hover:shadow-pop-terra'
-  const label = tone === 'sage' ? 'text-ll-sage-deep' : 'text-ll-terra-deep'
+  const label = tone === 'sage' ? 'text-ll-sage-deep' : 'text-ll-terra-ink'
   return (
     <motion.article
       {...tilt}
@@ -448,7 +448,7 @@ function ForNannies() {
         {/* All true today: availability gates auto-confirm, the job board is open to every
             approved nanny, and nannies are never billed (wages are paid privately). */}
         <article className="rounded-ll-card border-1.5 border-ll-peri-soft bg-ll-cream p-7 shadow-soft sm:p-8">
-          <p className="font-mono text-mono-sm font-medium uppercase tracking-wide text-ll-terra-deep">
+          <p className="font-mono text-mono-sm font-medium uppercase tracking-wide text-ll-terra-ink">
             A note for nannies
           </p>
           <Checklist

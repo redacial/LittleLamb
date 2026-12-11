@@ -146,7 +146,7 @@ export function ApplicationPage() {
     <PublicShell>
       <section className="relative overflow-hidden bg-ll-paper">
         <div className="mx-auto grid max-w-6xl items-start gap-12 px-5 py-12 sm:px-8 lg:grid-cols-[0.9fr_1.1fr] lg:py-16">
-          <aside className="lg:sticky lg:top-24">
+          <div className="lg:sticky lg:top-24">
             <p className="eyebrow">{isFamily ? 'Join as a family' : 'Join as a sitter'}</p>
             <h1 className="mt-3 font-display text-display-lg leading-[0.95] text-ll-ink">
               {isFamily ? 'Find a sitter you trust' : 'Join the sitter board'}
@@ -198,7 +198,7 @@ export function ApplicationPage() {
                 </li>
               ))}
             </ul>
-          </aside>
+          </div>
 
           {/* The form — clean, straight-bordered inputs, tilt only on the submit card */}
           <div>
@@ -282,7 +282,7 @@ export function ApplicationPage() {
                     ? 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing, interviewing, and hiring my own sitter. '
                     : 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing which families I work with. '}
                   I agree to the{' '}
-                  <Link to="/terms" className="text-ll-sage-deep underline-offset-2 hover:underline">
+                  <Link to="/terms" className="text-ll-sage-deep underline underline-offset-2 hover:decoration-2">
                     Terms of Service
                   </Link>
                   .

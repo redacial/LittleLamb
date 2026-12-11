@@ -109,7 +109,7 @@ export function SignupPage() {
       footer={
         <p>
           Already have an account?{' '}
-          <Link to="/login" className="font-bold text-ll-sage-deep underline-offset-2 hover:underline">
+          <Link to="/login" className="font-bold text-ll-sage-deep underline underline-offset-2 hover:decoration-2">
             Log in
           </Link>
         </p>
@@ -187,11 +187,11 @@ export function SignupPage() {
               ? 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing, interviewing, and hiring my own sitter. '
               : 'I understand Little Lamb is a listing service, not an agency, and that I’m responsible for choosing which families I work with. '}
             I agree to the{' '}
-            <Link to="/terms" className="font-semibold text-ll-sage-deep underline-offset-2 hover:underline">
+            <Link to="/terms" className="font-semibold text-ll-sage-deep underline underline-offset-2 hover:decoration-2">
               Terms of Service
             </Link>{' '}
             and{' '}
-            <Link to="/privacy" className="font-semibold text-ll-sage-deep underline-offset-2 hover:underline">
+            <Link to="/privacy" className="font-semibold text-ll-sage-deep underline underline-offset-2 hover:decoration-2">
               Privacy Policy
             </Link>
             .

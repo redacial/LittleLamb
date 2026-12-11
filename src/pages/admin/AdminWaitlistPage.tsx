@@ -41,7 +41,7 @@ export function AdminWaitlistPage() {
                 aria-selected={selected}
                 onClick={() => setTab(t)}
                 className={cn(
-                  'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage focus-visible:ring-offset-2 focus-visible:ring-offset-ll-sand',
+                  'flex-1 rounded-full px-3 py-1.5 text-sm font-bold capitalize transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage-mid focus-visible:ring-offset-2 focus-visible:ring-offset-ll-sand',
                   selected ? 'bg-ll-paper text-ll-ink shadow-sm' : 'text-ll-ink hover:text-ll-ink',
                 )}
               >

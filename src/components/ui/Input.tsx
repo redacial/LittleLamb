@@ -3,8 +3,10 @@ import type { InputHTMLAttributes, TextareaHTMLAttributes, SelectHTMLAttributes 
 import { cn } from '../../lib/cn'
 
 // 14px radius, white field, 1.5px warm-gray border → sage on focus. DESIGN_SYSTEM.md §Form Inputs.
+// A11y (D83): border warm-gray/75 = 3.57:1 on white (WCAG 1.4.11 needs 3:1 to see the field);
+// placeholder full warm-gray = 6.29:1; focus = sage-deep border + solid sage-mid ring (≥4.2:1).
 const fieldBase =
-  'w-full rounded-ll-input bg-white px-4 py-2.5 text-ll-ink border-1.5 border-ll-warm-gray/40 placeholder:text-ll-warm-gray/60 focus:outline-none focus:border-ll-sage focus:ring-2 focus:ring-ll-sage/30 disabled:opacity-60'
+  'w-full rounded-ll-input bg-white px-4 py-2.5 text-ll-ink border-1.5 border-ll-warm-gray/75 placeholder:text-ll-warm-gray focus:outline-none focus:border-ll-sage-deep focus:ring-2 focus:ring-ll-sage-mid disabled:opacity-60'
 
 interface FieldWrap {
   label?: string

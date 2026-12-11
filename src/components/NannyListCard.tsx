@@ -58,8 +58,8 @@ export function NannyListCard({ nanny, profileBase, budget, selected, onSelect }
         onClick={selectInPlace}
         aria-current={selected ? 'true' : undefined}
         className={cn(
-          'block rounded-ll-card border-1.5 bg-ll-paper p-4 shadow-soft transition-shadow hover:shadow-pop-peri focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage',
-          selected ? 'border-ll-sage ring-2 ring-ll-sage' : 'border-ll-peri-soft',
+          'block rounded-ll-card border-1.5 bg-ll-paper p-4 shadow-soft transition-shadow hover:shadow-pop-peri focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage-mid',
+          selected ? 'border-ll-sage-mid ring-2 ring-ll-sage-mid' : 'border-ll-peri-soft',
         )}
       >
         <div className="flex gap-4">
