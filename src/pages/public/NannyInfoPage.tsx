@@ -77,7 +77,7 @@ function Hero() {
         <div className="order-1 lg:order-2">
           <p
             className={cn(
-              'inline-flex -rotate-2 items-center gap-2 rounded-full bg-ll-note-blush px-4 py-1.5 font-display text-xl leading-none text-ll-brand-terra-ink',
+              'inline-flex -rotate-2 items-center gap-2 rounded-full bg-ll-note-blush px-4 py-1.5 font-display text-xl leading-none text-ll-terra-ink',
               rise,
             )}
             style={delay(0)}

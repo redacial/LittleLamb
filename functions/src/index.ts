@@ -25,3 +25,6 @@ export { recurringAutoCancel } from './scheduled/recurringAutoCancel'
 export { createSetupIntent, savePaymentMethod } from './billing/setupIntent'
 export { quarterlyCharge } from './billing/quarterlyCharge'
 export { stripeWebhook, onInvoiceCreated } from './billing/webhook'
+
+// Intro-video captions (WCAG 1.2.2, DECISIONS D82)
+export { onIntroVideoFinalized } from './captions/onIntroVideoFinalized'

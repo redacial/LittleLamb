@@ -1,10 +1,11 @@
 // Profile data hooks — read/write families/{uid} and nannies/{uid}. All Firestore access for
 // onboarding + My Profile flows funnels through here (CLAUDE.md: Firebase calls live in hooks).
 import { useEffect, useState, useCallback } from 'react'
-import { doc, getDoc, setDoc, updateDoc, serverTimestamp } from 'firebase/firestore'
+import { doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from 'firebase/firestore'
 import { db } from '../lib/firebase'
 import { parseRateDollars, nannyFloorRange, familyCeilingRange } from '../lib/rates'
 import type { Child, FamilyProfile, NannyProfile } from '../types'
+import type { IntroVideoCaptions } from '../lib/captions'
 
 function stripUndefined<T extends object>(obj: T): Partial<T> {
   return Object.fromEntries(Object.entries(obj).filter(([, v]) => v !== undefined)) as Partial<T>
@@ -66,6 +67,37 @@ export function useNannyProfile(uid: string | undefined) {
   )
 
   return { profile, loading, save }
+}
+
+// ---- Intro-video captions (WCAG 1.2.2; DECISIONS D82) ------------------------
+/**
+ * Live view of nannies/{uid}.introVideoCaptions. Live (onSnapshot), unlike useNannyProfile,
+ * because the Cloud Function fills it in a minute after upload and the nanny is usually still
+ * on the page watching "captions are being made" turn into editable captions.
+ */
+export function useIntroVideoCaptions(uid: string | undefined) {
+  const [captions, setCaptions] = useState<IntroVideoCaptions | null>(null)
+  useEffect(() => {
+    if (!uid) return
+    return onSnapshot(
+      doc(db, 'nannies', uid),
+      (snap) => setCaptions((snap.get('introVideoCaptions') as IntroVideoCaptions | undefined) ?? null),
+      () => setCaptions(null),
+    )
+  }, [uid])
+  return captions
+}
+
+/**
+ * Replace the whole introVideoCaptions map (mergeFields, not a deep merge), so switching between
+ * cues and a typed transcript never leaves the other one behind.
+ */
+export async function saveIntroVideoCaptions(uid: string, captions: IntroVideoCaptions) {
+  await setDoc(
+    doc(db, 'nannies', uid),
+    { uid, introVideoCaptions: stripUndefined({ ...captions }), updatedAt: serverTimestamp() },
+    { mergeFields: ['uid', 'introVideoCaptions', 'updatedAt'] },
+  )
 }
 
 // ---- Mark onboarding wizard complete (flips users/{uid}.wizardComplete) -----

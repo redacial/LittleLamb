@@ -266,3 +266,17 @@ so per the sweep protocol the loop stops here.
 **Token-level a11y fixes (propagate everywhere):** sage-mid→sage-deep for small text on cream (3.6→5.6:1); pending pill terra-deep-on-terra-light→ink-on-terra-soft (3.4→AA); self-reported badge selected terra→sage; SummaryCard accent hint + AvailabilityEditor "to" warm-gray→sage-deep on sage-light; wizard step indicators white-on-sage/peri→deep grounds; family greeting handles "The X Family".
 
 **Remaining (heuristic, non-blocking):** taste audit flags the 3 equal nanny-preview cards (mitigated with varied tilt; a bento break is a future option) and grid-constrained paragraphs measured as wide (false positive). Content still needs real nanny photos/testimonials (product, not design).
+
+---
+
+## WCAG 2.1 AA pass — 2026-12-11 (branch `a11y/wcag-21-aa-fixes`)
+
+Re-audit for ADA Title III / California Unruh exposure. axe (2.0/2.1/2.2 A+AA + best practice) on
+8 public routes × desktop/mobile went from **24 failing nodes across 6 rules → 0**. Code review of
+the authed app found and fixed: uncaptioned intro videos (1.2.2), weak focus overrides (2.4.7),
+invisible field borders (1.4.11), 5-second error toasts (2.2.1), the still-open K-3 radiogroup
+keyboard gap (4.1.2), identical page titles (2.4.2), and an aria-hidden-but-focusable region on
+login/signup (4.1.2). CC-6 (placeholder) is now fixed; D81's placeholder exception is superseded
+by D83. Details: session-log/2026-12-11-wcag-aa-and-captions.md. Still needed: manual
+VoiceOver/NVDA pass and an authed-screen browser sweep (Backlog A11Y-3, A11Y-4).
+

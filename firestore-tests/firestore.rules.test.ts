@@ -693,3 +693,49 @@ describe('families — profile field caps', () => {
     )
   })
 })
+
+// Intro-video captions (a11y plan Task 1; DECISIONS D82). The nanny may correct her own caption
+// text, so the owner path must bound what she can store: a capped cue list and a capped typed
+// transcript. The Cloud Function writes with the Admin SDK and is not subject to these rules.
+describe('nannies — introVideoCaptions caps', () => {
+  const cue = (i: number) => ({ start: i, end: i + 1, text: 'hello' })
+
+  it('accepts normal captions and a normal typed transcript', async () => {
+    await assertSucceeds(
+      setDoc(doc(as(NANNY), 'nannies', NANNY), {
+        uid: NANNY,
+        introVideoCaptions: { status: 'ready', source: 'edited', videoPath: 'intro-videos/n/intro.mp4', cues: [cue(0), cue(1)] },
+      }),
+    )
+    await assertSucceeds(
+      setDoc(doc(as(NANNY), 'nannies', NANNY), {
+        uid: NANNY,
+        introVideoCaptions: { status: 'failed', cues: [], manualTranscript: 'Hi, I am Maya.' },
+      }),
+    )
+  })
+
+  it('rejects more than 300 cues', async () => {
+    await assertFails(
+      setDoc(doc(as(NANNY), 'nannies', NANNY), {
+        uid: NANNY,
+        introVideoCaptions: { status: 'ready', cues: Array.from({ length: 301 }, (_, i) => cue(i)) },
+      }),
+    )
+  })
+
+  it('rejects a typed transcript over 2000 characters', async () => {
+    await assertFails(
+      setDoc(doc(as(NANNY), 'nannies', NANNY), {
+        uid: NANNY,
+        introVideoCaptions: { status: 'failed', cues: [], manualTranscript: 'x'.repeat(2001) },
+      }),
+    )
+  })
+
+  it('rejects an unknown status', async () => {
+    await assertFails(
+      setDoc(doc(as(NANNY), 'nannies', NANNY), { uid: NANNY, introVideoCaptions: { status: 'hacked', cues: [] } }),
+    )
+  })
+})

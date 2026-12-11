@@ -71,7 +71,7 @@ function Hero() {
         <div>
           <p
             className={cn(
-              'inline-flex -rotate-2 items-center gap-2 rounded-full bg-ll-note-sage px-4 py-1.5 font-display text-xl leading-none text-ll-brand-sage-ink',
+              'inline-flex -rotate-2 items-center gap-2 rounded-full bg-ll-note-sage px-4 py-1.5 font-display text-xl leading-none text-ll-sage-deep',
               rise,
             )}
             style={delay(0)}
@@ -219,7 +219,7 @@ function Included() {
         </h2>
         <div className="mt-14 grid gap-10 sm:grid-cols-[1.1fr_0.9fr] sm:gap-8">
           <StickyNote tone="sage" rotate={-1} as="article">
-            <h3 className="font-display text-display-sm text-ll-brand-sage-ink">What you get</h3>
+            <h3 className="font-display text-display-sm text-ll-sage-deep">What you get</h3>
             <ul className="mt-4 space-y-3">
               {included.map((item) => (
                 <li key={item} className="flex items-start gap-2.5 text-sm text-ll-ink">

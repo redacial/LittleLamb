@@ -1,5 +1,33 @@
 # Backlog.md — Resume Point
 
+## ♿ Accessibility follow-ups (from the 2026-12-11 WCAG 2.1 AA pass, branch a11y/wcag-21-aa-fixes)
+Done on that branch: captions pipeline (D82), token rules (D83), toasts, radio keyboard, page
+titles, auth landmarks, contrast/focus/borders. 0 axe violations on all public routes. Left:
+
+### A11Y-1. Enable Video Intelligence API + deploy captions (David) — BLOCKING captions going live
+See `docs/captions-runbook.md`. Until done, uploads land in `failed` and nannies type a transcript.
+
+### A11Y-2. Backfill captions for intro videos uploaded before 2026-12-11
+One-off admin script: for each nanny with `introVideoURL` and no `introVideoCaptions`, call the
+same `processIntroVideo` with the real deps. Or ask those nannies to re-upload.
+
+### A11Y-3. Manual screen-reader pass (VoiceOver iOS + NVDA)
+Automated scans catch roughly a third of issues. Walk: sign up → setup wizard (video step,
+caption editor) → book a sitter (week grid drag has a "+" keyboard path) → cancel → billing.
+
+### A11Y-4. Authed-screen contrast sweep in a real browser
+The authed screens were reviewed in code only this pass (no emulator data here). Run
+`scripts/auth-shots.mjs` + `scripts/probe-contrast.mjs` against the demo data.
+
+### A11Y-5. Accessibility statement page
+A short /accessibility page: standard targeted (WCAG 2.1 AA), known limits, and a contact for
+problems. Copy needs Lucy + David sign-off.
+
+### A11Y-6. Rules tests for introVideoCaptions caps
+Written in firestore-tests (nannies — introVideoCaptions caps) but could not run locally (the
+emulator jar download is blocked in that sandbox). CI's rules job must go green on the PR.
+
+
 ## ⭐ TOP — Booking UX + Onboarding: major UI overhaul (David, 2026-09)
 Walking the redesigned demo, David flagged that the **booking user experience needs a major UI
 change** — not the logic (25h window / job-board routing / rate matching all work), the *flow and

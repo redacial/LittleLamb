@@ -75,7 +75,7 @@ export function NannyDashboard() {
           {/* Open bookings now live on the Job Board tab; this note is a count that links there. */}
           <Link
             to="/nanny/job-board"
-            className="block rounded-ll-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage"
+            className="block rounded-ll-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ll-sage-mid"
           >
             <NoteSummary tone="sage" rotate={1} label="Job Board" value={open.length} hint="Open bookings to claim" />
           </Link>

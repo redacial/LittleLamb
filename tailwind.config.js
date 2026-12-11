@@ -27,6 +27,9 @@ export default {
         'll-terra-soft': '#D4AA85',
         'll-terra':      '#C4956A',
         'll-terra-deep': '#9B6A3F',
+        // AA (≥5.3:1) terracotta for SMALL text on every cream/sand/blush ground — 12px mono
+        // eyebrows and sticker labels, where terra-deep (3.7–4.1:1) fails 1.4.3. D83.
+        'll-terra-ink':  '#8E4A2F',
         // Sticky-note design system (D76) — paper surfaces, saturated brand bands, and the
         // three note-paper tints. Restored from the D73 brand kit; these drive the marketing
         // pages and the warm paper surfaces app-wide. Brand hues fail AA under white text, so

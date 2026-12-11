@@ -160,7 +160,7 @@ export function WeekGrid({
                   data-new-booking={date}
                   onClick={() => onCreateSlot?.(date, DEFAULT_START, DEFAULT_END)}
                   aria-label={`New booking on ${d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}`}
-                  className="grid h-6 w-6 place-items-center rounded-full border-1.5 border-ll-sage text-ll-sage-deep transition-colors hover:bg-ll-sage-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ll-sage"
+                  className="grid h-6 w-6 place-items-center rounded-full border-1.5 border-ll-sage text-ll-sage-deep transition-colors hover:bg-ll-sage-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ll-sage-mid"
                 >
                   <span aria-hidden="true" className="text-sm leading-none">+</span>
                 </button>

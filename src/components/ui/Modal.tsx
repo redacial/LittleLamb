@@ -153,7 +153,7 @@ export function Modal({ open, onClose, title, children, className }: ModalProps)
                 'absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full',
                 'text-xl leading-none text-ll-ink transition-colors',
                 'hover:bg-ll-sand hover:text-ll-ink',
-                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ll-sage',
+                'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ll-sage-mid',
               )}
             >
               <span aria-hidden="true">✕</span>

@@ -98,3 +98,56 @@ describe('useToast — auto-dismiss', () => {
     await waitFor(() => expect(screen.queryByText('temporary')).toBeNull(), { timeout: 7000 })
   }, 9000)
 })
+
+// WCAG 2.2.1 Timing Adjustable + 4.1.3 Status Messages (a11y plan Task 5, 2026-12-11).
+// An error that vanishes after 5 s is gone before a screen-reader user, a slow reader, or someone
+// who looked away can act on it. Errors must persist until dismissed; other toasts must pause
+// while the user is hovering or has focus inside them; errors must interrupt (role="alert").
+describe('useToast — timing is adjustable (WCAG 2.2.1)', () => {
+  function Capture({ onReady }: { onReady: (show: (m: string, v?: 'success' | 'info' | 'error') => void) => void }) {
+    onReady(useToast().show)
+    return null
+  }
+  const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+  it('never auto-dismisses an error toast', { timeout: 8000 }, async () => {
+    let show: (m: string, v?: 'success' | 'info' | 'error') => void = () => {}
+    render(
+      <ToastProvider timeoutMs={150}>
+        <Capture onReady={(s) => (show = s)} />
+      </ToastProvider>,
+    )
+    act(() => show('Card declined', 'error'))
+    await wait(2500)
+    expect(screen.getByText('Card declined')).toBeTruthy()
+  })
+
+  it('announces errors assertively in an alert region, not the polite status region', () => {
+    let show: (m: string, v?: 'success' | 'info' | 'error') => void = () => {}
+    render(
+      <ToastProvider>
+        <Capture onReady={(s) => (show = s)} />
+      </ToastProvider>,
+    )
+    act(() => show('Card declined', 'error'))
+    const node = screen.getByText('Card declined')
+    expect(node.closest('[role="alert"]')).toBeTruthy()
+    expect(node.closest('[role="status"]')).toBeNull()
+  })
+
+  it('pauses a success toast while hovered and resumes on leave', { timeout: 8000 }, async () => {
+    const user = userEvent.setup()
+    let show: (m: string, v?: 'success' | 'info' | 'error') => void = () => {}
+    render(
+      <ToastProvider timeoutMs={200}>
+        <Capture onReady={(s) => (show = s)} />
+      </ToastProvider>,
+    )
+    act(() => show('Saved'))
+    await user.hover(screen.getByText('Saved'))
+    await wait(2500)
+    expect(screen.getByText('Saved')).toBeTruthy()
+    await user.unhover(screen.getByText('Saved'))
+    await waitFor(() => expect(screen.queryByText('Saved')).toBeNull(), { timeout: 2000 })
+  })
+})

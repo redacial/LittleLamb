@@ -849,3 +849,41 @@ David asked for descriptive text to be black instead of the greyish `ll-warm-gra
 (a black placeholder reads as a typed value); the faded `text-ll-ink/20` of the unfilled review
 stars. Hierarchy now comes from size, weight and font (Caveat / DM Sans / DM Mono), not grey.
 DESIGN_SYSTEM.md's `ll-warm-gray` row now says it is not for text.
+
+### D82. Intro-video captions: Video Intelligence API → cues on the nanny doc → blob-URL `<track>` (2026-12-11)
+Intro videos are prerecorded speech with no captions or transcript, which fails WCAG 1.2.2 /
+1.2.3 (and uncaptioned video is a known Unruh/ADA suit trigger). Chosen design:
+- **Generate** with a Storage trigger (`onIntroVideoFinalized`) calling the **Video Intelligence
+  API** `SPEECH_TRANSCRIPTION` on the `gs://` object. Picked over Speech-to-Text because it reads
+  video containers directly: no ffmpeg/audio extraction step in a Cloud Function.
+- **Store cues on `nannies/{uid}.introVideoCaptions`** (`status`, `cues[]`, `source`,
+  `videoPath`, `manualTranscript`), not a `.vtt` in Storage. A cross-origin `<track>` needs
+  bucket CORS config we don't have; a 60 s clip is a few KB of cues; it rides along with the
+  profile read families already do. The client builds WebVTT and serves it from a same-origin
+  `blob:` URL.
+- **Humans correct it:** the nanny's own profile and the wizard show a caption editor (text only,
+  timings fixed). If transcription fails or hears nothing, she types a transcript instead, shown
+  under the video as the text alternative.
+- **Staleness:** the function re-checks the object generation AND the doc's `videoPath` before
+  its final write, so a result for a replaced video (even one with a different extension) is
+  dropped.
+- **Never throws:** API errors record `status: 'failed'` (no retry storm, `retry: false`).
+- **Rules:** owner writes capped at 300 cues / 2000-char transcript / known statuses.
+- **Prereq:** enable `videointelligence.googleapis.com` per project (docs/captions-runbook.md).
+  Until then every upload lands in `failed` and the nanny is offered the typed-transcript path.
+- Existing videos have no captions until re-uploaded (or a backfill: Backlog A11Y-2).
+
+### D83. Accessibility token rules (2026-12-11)
+- **Focus indicators** use `ll-sage-mid` (≥ 4.2:1 on paper/white) or darker. `ring-ll-sage` /
+  `outline-ll-sage` (~2.3:1) are banned for focus.
+- **Form-control boundaries** (inputs, toggles) use `ll-warm-gray/75` (3.57:1 on white) or
+  darker. WCAG 1.4.11 needs 3:1 to see where a field is.
+- **Placeholder** is full `ll-warm-gray` (6.29:1). Supersedes D81's "kept on purpose:
+  placeholder `/60`": that was 2.64:1 and failed 1.4.3. Still visibly lighter than typed ink.
+- **New `ll-terra-ink` (#8E4A2F)** for small terracotta text (12px mono eyebrows, sticker labels,
+  rating text): ≥ 5.3:1 on every cream/sand/blush ground. `ll-terra-deep` stays for large text.
+- **Inline links inside body copy are always underlined** (1.4.1); hover thickens the underline.
+- **Error toasts never auto-dismiss** and announce via `role="alert"`; other toasts pause on
+  hover/focus (2.2.1).
+- **Custom radio groups** use `lib/rovingRadio.ts` (one tab stop, Arrow/Home/End).
+- **Every route has its own title** via `lib/pageTitles.ts`; add new routes there.

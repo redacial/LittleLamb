@@ -80,7 +80,7 @@ function ReviewRow({ review: r }: { review: Review }) {
   return (
     <Card surface="paper" inset={false} className="px-4 py-3">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <p className="font-mono text-mono-sm text-ll-terra-deep">{r.rating} / 5</p>
+        <p className="font-mono text-mono-sm text-ll-terra-ink">{r.rating} / 5</p>
         <p className="text-sm text-ll-ink">
           {/* Who wrote it. The role is the load-bearing half: a family reviewing a nanny
               and a nanny reviewing a family are completely different signals. */}

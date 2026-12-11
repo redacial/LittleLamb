@@ -37,7 +37,7 @@ export function AppLayout() {
           <p className="text-xs capitalize text-ll-ink">{profile.role}</p>
         </div>
       </div>
-      <nav className="flex-1 space-y-1 px-3">
+      <nav aria-label="Main" className="flex-1 space-y-1 px-3">
         {items.map((item) => (
           <NavLink
             key={item.to}
