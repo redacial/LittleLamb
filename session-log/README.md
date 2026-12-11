@@ -129,3 +129,6 @@ was built, and what's left. This is the human-readable memory of the project's e
   + signup consent; **admin Waitlist page**. Verified waitlist→hello@ email and pre-approval wizard
   already built. **Beta target = staging; staging is on SPARK and David can't upgrade to Blaze yet —
   that's the critical path.** Local `npm run demo` (MFA off) is running for a Lucy walkthrough. 459 green, nothing pushed.
+- `2026-12-11-wcag-aa-and-captions.md` — WCAG 2.1 AA pass for ADA/Unruh: intro-video captions
+  pipeline (D82), focus/border/contrast token rules (D83), persistent error toasts, radio-group
+  keyboard, per-route titles, auth landmarks. axe 0 violations on all public routes. Not deployed.
